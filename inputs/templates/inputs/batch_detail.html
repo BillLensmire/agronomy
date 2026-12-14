@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🫙 {{ b.recipe.name }}</h1>
+    <span class="muted">made {{ b.made_on|date:"D M j, Y H:i" }}{% if b.made_by %} by {{ b.made_by.name }}{% endif %}</span>
+    <div class="actions">{% if membership.can_log %}<a class="btn" href="{{ fb }}inputs/batches/{{ b.pk }}/edit/">Edit</a>
+      <a class="btn primary" href="{{ fb }}inputs/applications/new/?batch={{ b.pk }}&method=foliar">💦 Log an application</a>{% endif %}</div></div>
+  {% if not b.is_ready %}<div class="banner">⏱ Stabilizing — ready <b>{{ b.ready_at|date:"D M j, H:i" }}</b>. There's a reminder on your list.</div>{% else %}<div class="badge-ok" style="display:inline-block;margin-bottom:10px">Ready to use</div>{% endif %}
+  {% if r.safety_notes %}<div class="safety"><b>⚠ Safety:</b> {{ r.safety_notes|md }}</div>{% endif %}
+  <div class="grid-cards">
+    <section class="panel"><h2>This batch</h2><dl class="kv">
+      <dt>Volume</dt><dd>{{ b.volume|floatformat:"-2" }} {{ b.get_unit_display }}</dd>
+      <dt>Remaining</dt><dd>{{ b.remaining_ml|num:0 }} mL ({{ remaining_gal|num:2 }} gal)</dd>
+      <dt>Cost</dt><dd>{{ b.cost|money }} ({{ b.cost_per_ml|money }} per mL)</dd>
+      {% if b.expires_on %}<dt>Use by</dt><dd>{{ b.expires_on|date:"M j, Y" }}</dd>{% endif %}
+      {% if b.label %}<dt>Label</dt><dd>{{ b.label }}</dd>{% endif %}
+      {% if b.ph %}<dt>pH</dt><dd>{{ b.ph }}</dd>{% endif %}{% if b.ec_us_cm %}<dt>EC</dt><dd>{{ b.ec_us_cm }} µS/cm</dd>{% endif %}
+    </dl>{% if b.notes %}<div class="prose">{{ b.notes|md }}</div>{% endif %}
+    <p class="small"><a href="{{ fb }}inputs/recipes/{{ r.pk }}/">Recipe, dilution table →</a></p></section>
+    <section class="panel"><h2>Weigh out</h2><table class="plain">{% for x in comps %}<tr><td>{{ x.c.material.name }}</td><td class="num"><b>{{ x.amount|num:2 }} {{ x.c.get_unit_display }}</b></td></tr>{% endfor %}</table></section>
+  </div>
+  {% if steps %}<section class="panel"><h2>Checklist</h2><ol class="step-list">{% for s in steps %}<li><label><input type="checkbox"><span>{{ s|md }}</span></label></li>{% endfor %}</ol></section>{% endif %}
+  <section class="panel"><h2>Used in</h2>{% for a in apps %}<div><a href="{{ fb }}inputs/applications/{{ a.pk }}/edit/">{{ a.date|date:"M j" }} · {{ a.quantity|floatformat:"-1" }} {{ a.unit }} on {% for bed in a.beds.all %}{{ bed.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</a> · {{ a.cost|money }}</div>{% empty %}<p class="muted">Not used yet.</p>{% endfor %}</section>
+</div>
+{% endblock %}

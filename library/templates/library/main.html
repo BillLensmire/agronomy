@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}{% if item %}{{ item.display_title|truncatechars:40 }} · {% endif %}Library · {{ farm.name }}{% endblock %}
+{% block body %}
+{% if membership.can_edit %}
+<form id="quickadd" method="post" action="{{ fb }}library/add/" enctype="multipart/form-data" style="padding:8px 14px;background:var(--pane);border-bottom:1px solid var(--line);max-width:none">
+  {% csrf_token %}
+  <textarea name="text" placeholder="Paste a link, text or notes — or drop files here (press a)…" rows="1"></textarea>
+  <button class="primary" type="submit">Save</button>
+  <div class="qa-opts">
+    <select name="shelf">{% for v, l in shelf_choices %}<option value="{{ v }}" {% if f.shelf == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <input type="text" name="tags" placeholder="tags, comma separated">
+    <label class="small"><input type="checkbox" name="archive" value="1"> keep a full copy of web pages</label>
+    <label class="small"><input type="checkbox" name="as_note" value="1"> save as a note (first line = title)</label>
+    {% if can_curate %}<label class="small"><input type="checkbox" name="to_core" value="1" {% if f.scope == 'core' %}checked{% endif %}> save to <b>Core</b> (shared)</label>{% endif %}
+    <label class="btn small">📎 Files<input type="file" name="files" multiple hidden></label><span id="qa-files-list"></span>
+    <a class="small" href="/capture/bookmarklet/">Bookmarklet…</a>
+  </div>
+</form>
+{% endif %}
+<div id="dropzone">Drop files to add them to the library</div>
+<div class="panes" {% if processing %}data-processing{% endif %}>
+  <nav id="nav" class="pane">
+    <h4>Library</h4>
+    <ul class="navlist">
+      <li><a href="?" class="{% if not f.scope and not f.shelf and not f.tag %}active{% endif %}">📚 Everything <span class="count">{{ counts.all }}</span></a></li>
+      <li><a href="?scope=core" class="{% if f.scope == 'core' %}active{% endif %}">🌐 Core Library <span class="count">{{ counts.core }}</span></a></li>
+      <li><a href="?scope=farm" class="{% if f.scope == 'farm' %}active{% endif %}">🏡 My farm <span class="count">{{ counts.farm }}</span></a></li>
+      <li><a href="?pinned=1">📌 Pinned</a></li>
+    </ul>
+    <h4>Shelves</h4>
+    <ul class="navlist">
+      {% for s in shelves %}<li><a href="?shelf={{ s.key }}{% if f.scope %}&scope={{ f.scope }}{% endif %}" class="{% if f.shelf == s.key %}active{% endif %}">{{ s.icon }} {{ s.label }} <span class="count">{{ s.n }}</span></a></li>{% endfor %}
+    </ul>
+    <h4>Also</h4>
+    <ul class="navlist">
+      <li><a href="{{ fb }}knowledge/">🧠 Claims &amp; physiology</a></li>
+      <li><a href="{{ fb }}inputs/recipes/">🫙 Recipes &amp; formulas</a></li>
+      <li><a href="{{ fb }}inputs/materials/">🧪 Materials catalog</a></li>
+      <li><a href="{{ fb }}garden/crops/">🌱 Crops &amp; calendar</a></li>
+    </ul>
+    {% if tags %}<h4>Tags</h4><div class="tagcloud">{% for t in tags %}<a class="chip tag {% if f.tag == t.name %}active{% endif %}" href="?tag={{ t.name|urlencode }}">{{ t.name }}</a>{% endfor %}</div>{% endif %}
+  </nav>
+
+  <section id="listpane" class="pane {% if item %}has-detail{% endif %}">
+    <form id="filters" method="get">
+      {% for k, v in f.items %}{% if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search the library (press /)…">
+      <div class="row">
+        <select name="mode" onchange="this.form.submit()">
+          <option value="both" {% if mode == 'both' %}selected{% endif %}>Words + meaning</option>
+          <option value="keyword" {% if mode == 'keyword' %}selected{% endif %}>Exact words</option>
+          <option value="semantic" {% if mode == 'semantic' %}selected{% endif %}>Meaning only</option>
+        </select>
+        <select name="kind" onchange="this.form.submit()"><option value="">All kinds</option>{% for v, l in kinds %}<option value="{{ v }}" {% if f.kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      </div>
+    </form>
+    <div class="list-head"><h2>{% if q %}Results{% elif f.shelf %}Shelf{% else %}Items{% endif %}</h2><span class="muted small">{{ items|length }}</span>
+      <div class="actions">{% if membership.can_edit %}<form method="post" action="{{ fb }}library/note/">{% csrf_token %}<input type="hidden" name="shelf" value="{{ f.shelf }}">{% if f.scope == 'core' and can_curate %}<input type="hidden" name="to_core" value="1">{% endif %}<button class="link">+ Note</button></form>{% endif %}</div></div>
+    <div id="list">
+      {% for i in items %}
+      <a class="item-row {% if item and item.pk == i.pk %}active{% endif %}" href="?{% for k, v in f.items %}{% if v %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}{% if q %}q={{ q|urlencode }}&{% endif %}item={{ i.pk }}" style="color:inherit;text-decoration:none">
+        <div class="thumb">{% with img=i.first_image %}{% if img and img.thumb_path %}<img src="{{ img.thumb_url }}" alt="">{% else %}{{ i.icon }}{% endif %}{% endwith %}</div>
+        <div>
+          <div class="title">{% if i.pinned %}<span class="pin">📌</span> {% endif %}{{ i.display_title }}</div>
+          {% with snip=snippets|get:i.pk %}<div class="snip">{% if snip %}{{ snip|safe }}{% else %}{{ i.notes|default:i.content_text|truncatechars:140 }}{% endif %}</div>{% endwith %}
+          <div class="meta">{% if i.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}
+            <span>{{ i.get_shelf_display }}</span>{% if i.processing == 'pending' %}<span class="spinner"></span>{% elif i.processing == 'error' %}<span class="error-text">⚠ problem</span>{% endif %}
+            {% if i.pk in info.semantic_only %}<span class="semantic-badge">≈ meaning match</span>{% endif %}</div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty">{% if q %}No matches. Try other words, or "Meaning only".{% else %}Nothing here yet.{% if membership.can_edit %} Paste a link or text above, or drop a file.{% endif %}{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="detail" class="pane {% if item %}open{% endif %}">
+    {% if item %}{% include "library/_detail.html" %}{% else %}
+    <div class="empty-detail"><div><div style="font-size:42px">📚</div><p>Pick an item, or paste a link or notes above.<br>
+      <span class="small">Core = shared regenerative knowledge for every farm · My farm = yours only.</span></p></div></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

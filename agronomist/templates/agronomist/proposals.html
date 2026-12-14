@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Proposals · Agronomist{% endblock %}
+{% block body %}
+<div class="page">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1>📋 Proposals</h1>
+    <div class="actions"><form method="get"><select name="status" onchange="this.form.submit()">
+      <option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></form>{% if membership.can_edit %}<a class="btn primary" href="{{ fb }}agronomist/plan/">＋ Make a plan</a>{% endif %}</div></div>
+  <p class="muted">Tasks and plantings the agronomist suggested. Nothing becomes real until a manager approves it.</p>
+  {% if proposals %}
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Proposal</th><th>From</th><th>Tasks</th><th>Plantings</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>{% for p in proposals %}
+      <tr><td><a href="{{ p.url }}">{{ p.title }}</a></td><td>{{ p.get_source_display }}</td><td>{{ p.nt }}</td><td>{{ p.np }}</td>
+        <td>{% if p.busy %}Thinking…{% elif p.run_status == "failed" %}<span class="badge-bad">failed</span>{% else %}{{ p.get_status_display }}{% endif %}</td>
+        <td>{{ p.created|date:"M j, Y" }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<div class="empty panel">No proposals yet.</div>{% endif %}
+</div>
+{% endblock %}

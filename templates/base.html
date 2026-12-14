@@ -1,0 +1,68 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="{{ farm.color|default:'#2f6f4f' }}">
+<title>{% block title %}{% if farm %}{{ farm.name }} · {% endif %}RegenAgro{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'app/app.css' %}?v={{ asset_version }}">
+<link rel="icon" href="{% static 'app/icons/favicon-64.png' %}" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="{% static 'app/icons/apple-touch-icon.png' %}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RegenAgro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{--accent: {{ farm.color|default:'#2f6f4f' }};}</style>
+<script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+<script src="{% static 'app/app.js' %}?v={{ asset_version }}" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-farm-base="{{ fb }}">
+{% block topbar %}
+{% with sec=request.resolver_match.namespace|default:'' path=request.path %}
+<header class="topbar">
+  {% if farm %}
+  <a class="farm-switch" href="/?list=1" title="Switch farm"><span class="dot"></span>{{ farm.name }}</a>
+  <nav class="topnav">
+    <a href="{{ fb }}" class="{% if path == fb %}active{% endif %}">Today</a>
+    <a href="{{ fb }}reminders/" class="{% if '/reminders/' in path %}active{% endif %}">Reminders</a>
+    <a href="{{ fb }}planner/" class="{% if '/planner/' in path %}active{% endif %}">Planner</a>
+    <a href="{{ fb }}library/" class="{% if '/library/' in path %}active{% endif %}">Library</a>
+    <a href="{{ fb }}knowledge/" class="{% if '/knowledge/' in path %}active{% endif %}">Claims</a>
+    <a href="{{ fb }}trials/" class="{% if '/trials/' in path %}active{% endif %}">Trials</a>
+    <a href="{{ fb }}alerts/" class="{% if '/alerts/' in path %}active{% endif %}">Alerts</a>
+    <a href="{{ fb }}garden/" class="{% if '/garden/' in path %}active{% endif %}">Garden</a>
+    <a href="{{ fb }}inputs/" class="{% if '/inputs/' in path %}active{% endif %}">Inputs &amp; Recipes</a>
+    <a href="{{ fb }}weather/" class="{% if '/weather/' in path %}active{% endif %}">Weather</a>
+    <a href="{{ fb }}agronomist/" class="{% if '/agronomist/' in path %}active{% endif %}">Agronomist</a>
+    <a href="{{ fb }}garden/log/" class="{% if '/garden/log/' in path %}active{% endif %}">Quick Log</a>
+    <a href="{{ fb }}search/" class="{% if '/search/' in path %}active{% endif %}" title="Search everything">🔎</a>
+  </nav>
+  {% else %}
+  <a class="farm-switch" href="/"><span class="dot"></span>RegenAgro</a>
+  {% endif %}
+  <div class="user-menu">
+    {% if user.is_authenticated %}
+      {% if farm and membership.is_owner %}<a class="hide-sm btn" href="{{ fb }}members/" title="Users &amp; invitations">👥</a><a class="hide-sm btn" href="{{ fb }}audit/" title="Activity log">📜</a><a class="hide-sm btn" href="{{ fb }}settings/" title="Farm settings">⚙️</a>{% endif %}
+      {% if can_curate %}<a class="hide-sm btn" href="/core/suggestions/" title="Core Library curation">📚 Curate</a>{% endif %}
+      <a class="hide-sm btn" href="/help/" title="Help">?</a>
+      <a class="btn" href="/accounts/profile/" title="{{ user.email }}">👤 <span class="hide-sm">{{ user.name }}</span></a>
+    {% endif %}
+  </div>
+</header>
+{% endwith %}
+{% endblock %}
+{% block body %}{% endblock %}
+{% if farm %}
+<nav class="bottom-nav">
+  <a href="{{ fb }}" class="{% if request.path == fb %}active{% endif %}"><span class="ico">🏡</span>Today</a>
+  <a href="{{ fb }}reminders/" class="{% if '/reminders/' in request.path %}active{% endif %}"><span class="ico">✅</span>Reminders</a>
+  <a href="{{ fb }}planner/calendar/" class="{% if '/planner/' in request.path %}active{% endif %}"><span class="ico">📅</span>Plan</a>
+  <a href="{{ fb }}garden/log/" class="{% if '/garden/log/' in request.path %}active{% endif %}"><span class="ico">➕</span>Log</a>
+  <a href="{{ fb }}garden/" class="{% if '/garden/' in request.path and '/garden/log/' not in request.path %}active{% endif %}"><span class="ico">🌱</span>Garden</a>
+  <a href="{{ fb }}library/" class="{% if '/library/' in request.path or '/inputs/' in request.path %}active{% endif %}"><span class="ico">📚</span>Library</a>
+</nav>
+{% endif %}
+<div id="toasts">{% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}</div>{% endfor %}</div>
+</body>
+</html>

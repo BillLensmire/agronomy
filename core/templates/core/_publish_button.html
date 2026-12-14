@@ -1,0 +1,13 @@
+{% comment %}Curators: publish a farm item to Core. Needs obj and kind (recipes, tank-mixes, materials, suppliers, crops, varieties).{% endcomment %}
+{% if can_curate and obj.farm_id %}
+<form method="post" action="{{ fb }}publish/{{ kind }}/{{ obj.pk }}/" style="display:inline"
+      data-confirm="Publish this to the shared Core Library? Every farm will be able to see and copy it. Farm-only ingredients it uses are published too.">
+  {% csrf_token %}
+  {% if obj.copied_from_id and not obj.copied_from.farm_id %}
+    <button class="btn" name="mode" value="update" title="Overwrite the Core original ({{ obj.copied_from }}) with this version">⬆ Update Core original</button>
+    <button class="btn" name="mode" value="new" title="Keep the Core original and add this as a separate Core item">⬆ Publish as new Core item</button>
+  {% else %}
+    <button class="btn" name="mode" value="new" title="Share this with every farm">⬆ Publish to Core</button>
+  {% endif %}
+</form>
+{% endif %}

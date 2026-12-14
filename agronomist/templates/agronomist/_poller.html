@@ -1,0 +1,3 @@
+{# While Claude works: poll; the server answers 204 until done, then HX-Refresh reloads the page once. #}
+<div hx-get="?poll=1" hx-trigger="every 3s" hx-swap="none"></div>
+<div class="thinking"><span class="spinner"></span> {{ label|default:"The agronomist is thinking…" }} <span class="tiny muted">This usually takes 20 seconds to 2 minutes. You can leave this page; the result will be here.</span></div>

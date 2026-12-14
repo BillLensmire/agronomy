@@ -1,0 +1,86 @@
+<div class="detail">
+  <a class="small" href="?{{ back_qs }}">← Back to list</a>
+  {% if claim.status == 'draft' %}<div class="banner">📝 Draft from Claude — check it against the source, then accept or discard.</div>{% endif %}
+
+  {% if editable %}
+  <form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/save/">
+    {% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}">
+    <section><h3>Claim</h3><textarea name="statement" rows="3" {% if request.GET.edit %}autofocus{% endif %}>{{ claim.statement }}</textarea></section>
+    <section><h3>Why it is thought to be true <span class="muted tiny">the physiology</span></h3><textarea name="mechanism" data-md="1" rows="4">{{ claim.mechanism }}</textarea></section>
+    <div class="grid2">
+      <label>Topic<select name="topic">{% for v, l in topic_choices %}<option value="{{ v }}" {% if claim.topic == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Crop <span class="muted tiny">(blank = plants in general)</span><select name="crop"><option value="">—</option>{% for c in crops %}<option value="{{ c.pk }}" {% if claim.crop_id == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+      <label>Confidence <span class="muted tiny">your rating</span><select name="confidence">{% for v, l in confidence_choices %}<option value="{{ v }}" {% if claim.confidence == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    </div>
+    <p><button class="primary">Save</button></p>
+  </form>
+  {% else %}
+    <h1 style="font-size:1.2rem">{{ claim.statement }}</h1>
+    {% if claim.mechanism %}<p>{{ claim.mechanism }}</p>{% endif %}
+    <div class="bar">{% if claim.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}
+      <span class="chip">{{ claim.get_topic_display }}</span>{% if claim.crop %}<span class="chip">{{ claim.crop.name }}</span>{% endif %}
+      <span class="chip">{{ claim.get_confidence_display }}</span></div>
+  {% endif %}
+
+  {% if claim.ai_confidence %}
+  <div class="banner" style="margin-top:10px">🤖 Claude suggests <b>{{ claim.get_ai_confidence_display }}</b>{% if claim.ai_confidence_note %} — {{ claim.ai_confidence_note }}{% endif %}.
+    {% if claim.ai_suggestion_open and editable %}<form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/accept-ai/" style="display:inline">{% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}"><button class="link">Use this rating</button></form>{% elif not claim.ai_suggestion_open %}<span class="muted">(matches your rating)</span>{% endif %}</div>
+  {% endif %}
+
+  <section><h3>Sources</h3>
+    {% for s in sources %}
+    <div class="small" style="margin:6px 0;padding:6px 8px;border-left:3px solid var(--line)">
+      <a href="{{ fb }}library/?item={{ s.item_id }}">{{ s.item.display_title|truncatechars:90 }}</a>{% if s.locator %} <span class="muted">· {{ s.locator }}</span>{% endif %}
+      {% if s.quote %}<div>“{{ s.quote }}” {% if s.quote_verified %}<span class="chip" title="Found word-for-word in the source text">✓ quote found</span>{% else %}<span class="chip" title="Not found in the source text. Check it before relying on it.">⚠ not found in text</span>{% endif %}</div>{% endif %}
+      {% if editable %}<form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/source/{{ s.pk }}/remove/" style="display:inline">{% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}"><button class="link tiny">remove</button></form>{% endif %}
+    </div>
+    {% empty %}<p class="small muted">No sources yet. A claim without a source is only an opinion.</p>{% endfor %}
+    {% if editable %}
+    <details><summary>+ Add a source</summary>
+      <form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/source/" class="stack" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}">
+        <select name="item">{% for i in source_items %}<option value="{{ i.pk }}">{{ i.display_title|truncatechars:80 }}</option>{% endfor %}</select>
+        <textarea name="quote" rows="2" placeholder="Exact quote (optional — it is checked against the item's text)"></textarea>
+        <input type="text" name="locator" placeholder="Page, timestamp or section (optional)">
+        <button>Add source</button></form>
+    </details>{% endif %}
+  </section>
+
+  {% if claim.status == 'accepted' %}<section><h3>On this farm</h3>
+    {% if evidence_total %}<p class="small">Your trials of this claim: {% for k, n in evidence.items %}<span class="chip">{{ k }} {{ n }}</span> {% endfor %}</p>
+    {% else %}<p class="small muted">Not tested here yet.</p>{% endif %}
+    {% for h in claim_hypotheses %}<div class="small"><a href="{{ h.url }}">🧪 {{ h.statement|truncatechars:100 }}</a> <span class="chip">{{ h.get_status_display }}</span></div>{% endfor %}
+    {% if membership.can_edit %}<a class="btn small" href="{{ fb }}trials/new/?claim={{ claim.pk }}">🧪 Test this on my farm</a>
+    <a class="btn small" href="{{ fb }}alerts/rules/new/?claim={{ claim.pk }}">🔔 Alert me</a>{% endif %}
+  </section>{% endif %}
+
+  <section><h3>Related claims</h3>
+    {% for l in links_out %}<div class="small">this {{ l.get_relation_display }} → <a href="?claim={{ l.to_claim_id }}">{{ l.to_claim.statement|truncatechars:90 }}</a>
+      {% if editable %}<form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/link/{{ l.pk }}/remove/" style="display:inline">{% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}"><button class="link tiny">remove</button></form>{% endif %}</div>{% endfor %}
+    {% for l in links_in %}<div class="small"><a href="?claim={{ l.from_claim_id }}">{{ l.from_claim.statement|truncatechars:90 }}</a> {{ l.get_relation_display }} → this
+      {% if editable %}<form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/link/{{ l.pk }}/remove/" style="display:inline">{% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}"><button class="link tiny">remove</button></form>{% endif %}</div>{% endfor %}
+    {% if not links_out and not links_in %}<p class="small muted">None linked.</p>{% endif %}
+    {% if editable and claim.status == 'accepted' %}
+    <details><summary>+ Link to another claim</summary>
+      <form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/link/" class="stack" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="keep" value="{{ qs_keep }}">
+        <select name="relation">{% for v, l in relations %}<option value="{{ v }}">This claim {{ l }}…</option>{% endfor %}</select>
+        <select name="to">{% for c in link_targets %}<option value="{{ c.pk }}">{{ c.statement|truncatechars:90 }}</option>{% endfor %}</select>
+        <button>Link</button></form>
+    </details>{% endif %}
+  </section>
+
+  <section class="row" style="margin-top:20px">
+    {% if claim.status == 'draft' and editable %}
+      <form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/accept/">{% csrf_token %}<input type="hidden" name="next" value="drafts"><label class="small"><input type="checkbox" name="use_ai" value="1" checked> use Claude's rating</label> <button class="primary">✓ Accept</button></form>
+      <form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/accept/">{% csrf_token %}<input type="hidden" name="action" value="reject"><button class="danger">Discard</button></form>
+    {% endif %}
+    {% if membership.can_log and claim.status == 'accepted' %}
+      <form method="post" action="{{ fb }}agronomist/chat/new/">{% csrf_token %}<input type="hidden" name="q" value="Teach me the plant physiology behind this claim, step by step in plain words, and tell me what I could look for or measure in my own beds to check it: {{ claim.statement }}{% if claim.mechanism %} (Mechanism noted: {{ claim.mechanism }}){% endif %}"><button title="Start a chat that explains this claim and how to test it on your farm">🎓 Teach me this</button></form>{% endif %}
+    {% if not claim.farm_id and membership.can_edit and claim.status == 'accepted' %}
+      <form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/copy/">{% csrf_token %}<button>📋 Copy to my farm</button></form>
+      {% for c in copies_here %}<a class="small" href="?claim={{ c.pk }}">Your copy</a>{% endfor %}
+    {% endif %}
+    {% if claim.farm_id and claim.copied_from_id %}<span class="small muted">Copied from Core: <a href="?claim={{ claim.copied_from_id }}">original</a>{% if claim.core_updated_since_copy %} — <b>Core updated since you copied it</b>{% endif %}</span>{% endif %}
+    {% if editable and claim.status == 'accepted' %}<form method="post" action="{{ fb }}knowledge/{{ claim.pk }}/delete/" data-confirm="Delete this claim permanently?">{% csrf_token %}<button class="danger">Delete</button></form>{% endif %}
+  </section>
+  <p class="tiny muted" style="margin-top:20px">Added {{ claim.created|date:"M j, Y" }}{% if claim.created_by %} by {{ claim.created_by.name }}{% endif %}{% if not claim.farm_id %} · Core version {{ claim.version }}{% endif %}</p>
+</div>

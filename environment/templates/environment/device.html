@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ d.name }} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">{% include "weather/_subnav.html" %}
+  <div class="page-head"><h1>📡 {{ d.name }}</h1>
+    {% if membership.can_edit %}<div class="actions"><a class="btn" href="{{ fb }}weather/sensors/{{ d.pk }}/edit/">Edit</a>
+      <form method="post" action="{{ fb }}weather/sensors/{{ d.pk }}/token/" data-confirm="Make a new token? The device stops working until you give it the new one.">{% csrf_token %}<button>🔑 New token</button></form>
+      <a class="btn danger-text" href="{{ fb }}weather/sensors/{{ d.pk }}/delete/">Delete</a></div>{% endif %}</div>
+
+  {% if token %}
+  <div class="panel token-box">
+    <h3>🔑 Device token (shown only this once)</h3>
+    <input type="text" readonly value="{{ token }}" onclick="this.select()" style="font-family:monospace">
+    <p class="small">Put it on the device, e.g. in <code>/etc/regenagro.env</code>:</p>
+<pre class="small">REGENAGRO_URL={{ api_url }}
+REGENAGRO_TOKEN={{ token }}</pre>
+    <p class="small">Test from any computer:</p>
+<pre class="small">curl -X POST {{ api_url }} \
+  -H "Authorization: Token {{ token }}" -H "Content-Type: application/json" \
+  -d '{"metric": "soil_moisture", "value": 31.5, "unit": "%"}'</pre>
+  </div>
+  {% endif %}
+
+  <p class="muted small">{% if d.bed %}Bed {{ d.bed.name }} · {% elif d.block %}{{ d.block.name }} · {% endif %}token {{ d.token_prefix }}… ·
+    {% if d.last_seen %}last report {{ d.last_seen|timesince }} ago{% if d.last_ip %} from {{ d.last_ip }}{% endif %}{% else %}no reports yet{% endif %}{% if not d.active %} · <b>switched off</b> (its posts are refused){% endif %}</p>
+  {% if d.notes %}<div class="panel small">{{ d.notes|linebreaksbr }}</div>{% endif %}
+
+  <div class="chipbar"><a href="?" class="{% if not metric %}on{% endif %}">All metrics</a>
+    {% for r in latest %}<a href="?metric={{ r.metric }}" class="{% if metric == r.metric %}on{% endif %}">{{ r.metric }}: <b>{{ r.value|floatformat:"-1" }}</b>{{ r.unit }}</a>{% endfor %}</div>
+  <div class="table-wrap"><table class="plain small">
+    <thead><tr><th>Taken</th><th>Metric</th><th>Value</th></tr></thead>
+    {% for r in readings %}<tr><td>{{ r.taken_at|date:"D M j, g:i A" }}</td><td>{{ r.metric }}</td><td>{{ r.value|floatformat:"-2" }} {{ r.unit }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">No readings yet.</td></tr>{% endfor %}
+  </table></div>
+  <p class="tiny muted">Newest 300 shown. Script for a Raspberry Pi: <code>tools/pi_sensor_post.py</code> (see Help → Weather &amp; sensors).</p>
+</div>
+{% endblock %}

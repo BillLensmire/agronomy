@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>⚙️ Farm settings</h1><div class="actions"><a class="btn" href="{{ fb }}members/">👥 Users</a></div></div>
+  <form method="post" class="stack-form panel">{% csrf_token %}
+    {% include "core/_fields.html" %}
+    <p class="small muted">Anthropic key: {% if farm.anthropic_key_enc %}<b>{{ farm.anthropic_key_masked }}</b> (stored encrypted){% else %}not set — the AI Agronomist features need it.{% endif %}</p>
+    <div class="form-actions"><button class="primary big">Save</button></div>
+  </form>
+  <div class="panel small muted">Frost dates for ZIP 53036 (Ixonia, WI, zone 5b) average about <b>May 10–15</b> (last) and <b>Oct 1–5</b> (first).
+  Crop seeding and transplant windows are placed relative to these dates.</div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page wide">
+  {% include "garden/_subnav.html" %}
+  <div class="page-head"><h1>📈 Trends {{ year }}</h1>
+    <form method="get" class="actions"><select name="year" onchange="this.form.submit()" style="width:auto">
+      {% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form></div>
+  <p class="muted small" style="margin-top:-8px">Brix rises as plants move up the health pyramid; watch the trend more than any one reading
+    (time of day, tissue and weather all move it). Hover or tap a point for details.</p>
+
+  {% if not t.weekly and not t.brix_beds and not t.yield_beds and not t.monthly %}
+    <div class="panel"><p>No Brix readings or weighed harvests for {{ year }} yet. Log them from <a href="{{ fb }}garden/log/">Quick Log</a> and the charts fill in.</p></div>
+  {% endif %}
+
+  <div class="chart-grid">
+  {% if t.weekly %}
+  <div class="panel"><h2>🍬 Average Brix by week</h2>
+    {% if t.weekly.legend|length > 1 %}<div class="chart-legend small">{% for c, n in t.weekly.legend %}<span><i style="background:{{ c }}"></i>{{ n }}</span>{% endfor %}</div>{% endif %}
+    {{ t.weekly.svg }}
+    <p class="tiny muted">Week of the year along the bottom (week 20 ≈ mid-May, 30 ≈ late July). All beds and crops together.</p>
+    <details class="chart-table"><summary>Table</summary><table class="plain"><tr><th>Year</th><th>Week</th><th>°Brix (avg)</th></tr>
+      {% for s in t.weekly.series %}{% for wk, v, tip in s.points %}<tr><td>{{ s.name }}</td><td>{{ wk }}</td><td>{{ v|floatformat:1 }}</td></tr>{% endfor %}{% endfor %}</table></details>
+  </div>{% endif %}
+
+  {% if t.monthly %}
+  <div class="panel"><h2>🧺 Harvest by month (lb)</h2>{{ t.monthly.svg }}
+    {% if t.unweighed %}<p class="tiny muted">{{ t.unweighed }} harvest{{ t.unweighed|pluralize }} counted in bunches, pints, stems… are not in the pounds.</p>{% endif %}
+    <details class="chart-table"><summary>Table</summary><table class="plain"><tr><th>Month</th><th>lb</th></tr>
+      {% for c in t.monthly.cols %}<tr><td>{{ c.label }}</td><td>{{ c.value|floatformat:1 }}</td></tr>{% endfor %}</table></details>
+  </div>{% endif %}
+
+  {% if t.brix_beds %}
+  <div class="panel"><h2>🍬 Average Brix per bed</h2>{{ t.brix_beds.svg }}
+    <details class="chart-table"><summary>Table</summary><table class="plain"><tr><th>Bed</th><th>Crop</th><th>°Brix (avg)</th><th>Excellent</th></tr>
+      {% for r in t.brix_beds.rows %}<tr><td><a href="{{ r.href }}">{{ r.label }}</a></td><td>{{ r.crop }}</td><td>{{ r.value|floatformat:1 }}</td><td>{{ r.target|default_if_none:"" }}</td></tr>{% endfor %}</table></details>
+  </div>{% endif %}
+
+  {% if t.yield_beds %}
+  <div class="panel"><h2>🧺 Harvest per 100 bed-feet</h2>{{ t.yield_beds.svg }}
+    <p class="tiny muted">Pounds per 100 feet of bed, so short and long beds compare fairly.</p>
+    <details class="chart-table"><summary>Table</summary><table class="plain"><tr><th>Bed</th><th>Crop</th><th>lb</th><th>lb / 100 ft</th></tr>
+      {% for r in t.yield_beds.rows %}<tr><td><a href="{{ r.href }}">{{ r.label }}</a></td><td>{{ r.crop }}</td><td>{{ r.lb|floatformat:1 }}</td><td>{{ r.value|floatformat:0 }}</td></tr>{% endfor %}</table></details>
+  </div>{% endif %}
+  </div>
+</div>
+{% endblock %}

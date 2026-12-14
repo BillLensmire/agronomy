@@ -1,0 +1,43 @@
+[Unit]
+Description=__APP_NAME__ background worker (jobs, reminders, embeddings, Claude calls)
+After=network.target __DB_SERVICE_AFTER__
+
+# Install as /etc/systemd/system/__APP_NAME__-worker.service (deploy/local-install.sh does it). Same sandbox as the
+# web unit (service.template, STANDARD.md E.6); it only differs in what it runs and in needing outbound internet.
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=__APP_DIR__
+StateDirectory=__APP_NAME__
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/__APP_NAME__
+ExecStart=__APP_DIR__/venv/bin/python manage.py worker
+Restart=on-failure
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectProc=invisible
+ProtectClock=true
+ProtectHostname=true
+RestrictRealtime=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

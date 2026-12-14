@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">
+  <div class="panel">
+    <h1>Delete {{ what|lower }}?</h1>
+    <p><b>{{ obj }}</b> will be permanently deleted.</p>
+    <form method="post" class="form-actions">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="primary" style="background:var(--danger);border-color:var(--danger)" type="submit">Delete</button>
+      <a href="{% if next %}{{ next }}{% else %}{{ cancel }}{% endif %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

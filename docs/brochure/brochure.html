@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RegenAgro: Features for Market Gardeners</title>
+<style>
+@page { size: Letter; margin: 0; }
+:root {
+  --g: #2f6f4f; --g-dark: #1f4d37; --g-deep: #163828; --g-soft: #e7f0ea; --g-mist: #f3f7f4;
+  --soil: #8a5a3b; --soil-soft: #f5ece4; --sun: #e0a526; --sun-soft: #fbf3dc; --sky: #3c7ea6; --sky-soft: #e5f0f6;
+  --berry: #b0444f; --text: #1f2421; --muted: #5f665f; --line: #dfe5df;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 10.4pt/1.5 "Fira Sans", "Noto Sans", sans-serif; color: var(--text); background: #fff; }
+h1, h2, h3, .serif { font-family: "Noto Serif", "DejaVu Serif", serif; }
+.page { width: 8.5in; height: 11in; position: relative; overflow: hidden; page-break-after: always; padding: 0.6in 0.65in 0.75in; }
+.page:last-child { page-break-after: auto; }
+.footer { position: absolute; left: 0.65in; right: 0.65in; bottom: 0.35in; display: flex; justify-content: space-between;
+  font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; letter-spacing: .02em; }
+.footer b { color: var(--g); font-weight: 600; }
+
+/* ---------- Section header ---------- */
+.kicker { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .16em; color: var(--g); font-weight: 600; margin-bottom: 4px; }
+h2 { font-size: 25pt; line-height: 1.12; color: var(--g-deep); font-weight: 700; margin-bottom: 8px; }
+.lede { font-size: 11.6pt; line-height: 1.5; color: #3a423c; margin-bottom: 16px; max-width: 6.6in; }
+h3 { font-size: 12.5pt; color: var(--g-dark); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+p + p { margin-top: 6px; }
+ul.ticks { list-style: none; }
+ul.ticks li { position: relative; padding-left: 16px; margin: 3px 0; }
+ul.ticks li::before { content: ""; position: absolute; left: 1px; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--g); opacity: .8; }
+
+.ico { width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 15pt; background: var(--g-soft); flex: none; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.card { background: var(--g-mist); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.card.white { background: #fff; }
+.card p, .card li { font-size: 9.7pt; }
+
+.why { margin-top: 14px; background: linear-gradient(135deg, var(--sun-soft), #fff8e8); border-left: 5px solid var(--sun);
+  border-radius: 0 12px 12px 0; padding: 12px 16px; }
+.why .label { font-size: 8.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9a6c08; margin-bottom: 3px; }
+.why p { font-size: 10pt; color: #3d3622; }
+.why ul.ticks li::before { background: var(--sun); }
+
+.quote { font-family: "Noto Serif", serif; font-style: italic; font-size: 12pt; color: var(--g-dark); border-left: 3px solid var(--g); padding: 2px 0 2px 14px; margin: 12px 0; }
+
+/* ---------- Cover ---------- */
+.cover { padding: 0; background: var(--g-deep); color: #fff; }
+.cover .art { position: absolute; inset: 0; }
+.cover .content { position: absolute; left: 0.75in; right: 0.75in; top: 0.95in; }
+.cover .brand { display: flex; align-items: center; gap: 12px; font-size: 13pt; font-weight: 600; letter-spacing: .06em; opacity: .95; }
+.cover .brand img { width: 46px; height: 46px; border-radius: 12px; }
+.cover h1 { font-size: 44pt; line-height: 1.05; margin: 34px 0 18px; font-weight: 700; }
+.cover h1 em { color: #b9e0c5; font-style: italic; }
+.cover .sub { font-size: 14pt; line-height: 1.5; max-width: 5.6in; color: #dcebe1; }
+.cover .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; max-width: 6in; }
+.cover .pills span { border: 1px solid rgba(255,255,255,.35); border-radius: 99px; padding: 5px 13px; font-size: 9.5pt; background: rgba(255,255,255,.07); }
+.cover .bottom { position: absolute; left: 0.75in; right: 0.75in; bottom: 0.6in; display: flex; justify-content: space-between; align-items: flex-end; font-size: 9.5pt; color: #cfe3d6; }
+.cover .bottom b { color: #fff; font-size: 11pt; }
+
+/* ---------- Overview ---------- */
+.loop { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 10px 0 18px; }
+.loop .step { flex: 1; text-align: center; background: var(--g-mist); border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px 8px; }
+.loop .step .e { font-size: 19pt; }
+.loop .step b { display: block; font-size: 10.5pt; color: var(--g-dark); }
+.loop .step small { font-size: 8.3pt; color: var(--muted); line-height: 1.3; display: block; margin-top: 2px; }
+.loop .arrow { color: var(--g); font-size: 15pt; flex: none; }
+
+.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+.area { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.area b { color: var(--g-dark); font-size: 10.5pt; }
+.area div { font-size: 9pt; line-height: 1.3; }
+.area .pg { margin-left: auto; color: var(--muted); font-size: 8.5pt; white-space: nowrap; padding-top: 2px; }
+
+/* ---------- Mockups ---------- */
+.mock { border: 1px solid #cfd8d0; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(22,56,40,.10); overflow: hidden; }
+.mock .bar { background: #eef2ee; padding: 5px 10px; font-size: 8pt; color: var(--muted); display: flex; gap: 6px; align-items: center; border-bottom: 1px solid #dde4de; }
+.mock .bar i { width: 7px; height: 7px; border-radius: 50%; background: #cdd5ce; display: inline-block; }
+.mock .bar span { margin-left: 6px; }
+.mock .body { padding: 10px; }
+.caption { font-size: 8.3pt; color: var(--muted); margin-top: 5px; font-style: italic; text-align: center; }
+
+.rem { font-size: 8.6pt; }
+.rem .sec { font-weight: 700; font-size: 7.8pt; letter-spacing: .08em; text-transform: uppercase; margin: 6px 0 3px; }
+.rem .row { display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 6px; background: #f7f9f7; margin-bottom: 3px; }
+.rem .sw { width: 20px; height: 11px; border-radius: 99px; background: #d5dcd6; position: relative; flex: none; }
+.rem .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.rem .chip { margin-left: auto; font-size: 7pt; padding: 1px 6px; border-radius: 99px; color: #fff; }
+
+.kanban { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; font-size: 7.4pt; }
+.kanban .col { background: #f1f4f1; border-radius: 7px; padding: 5px; min-height: 120px; }
+.kanban .col h6 { font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.kanban .k { background: #fff; border-radius: 5px; padding: 4px 5px; margin-bottom: 4px; border-left: 3px solid var(--g); box-shadow: 0 1px 2px rgba(0,0,0,.06); line-height: 1.25; }
+
+.stat-row { display: flex; gap: 10px; margin-top: 10px; }
+.stat { flex: 1; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; }
+.stat b { display: block; font-family: "Noto Serif", serif; font-size: 17pt; color: var(--g); line-height: 1.1; }
+.stat span { font-size: 8pt; color: var(--muted); }
+
+table.rec { width: 100%; border-collapse: collapse; font-size: 9.3pt; }
+table.rec th { text-align: left; font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 5px 8px; border-bottom: 2px solid var(--g); }
+table.rec td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.rec td:first-child { font-weight: 600; color: var(--g-dark); white-space: nowrap; }
+table.rec tr:nth-child(even) td { background: var(--g-mist); }
+
+.mixsheet { font-size: 8.4pt; }
+.mixsheet table { width: 100%; border-collapse: collapse; }
+.mixsheet td, .mixsheet th { padding: 3px 5px; border-bottom: 1px solid #eef1ee; text-align: left; }
+.mixsheet th { font-size: 7.4pt; text-transform: uppercase; color: var(--muted); letter-spacing: .05em; }
+.mixsheet .warn { background: #fff4e0; color: #8a5a00; border-radius: 6px; padding: 4px 7px; margin-top: 6px; font-size: 7.9pt; }
+
+.chat { font-size: 8.6pt; display: flex; flex-direction: column; gap: 6px; }
+.chat .q { align-self: flex-end; background: var(--g); color: #fff; padding: 6px 9px; border-radius: 10px 10px 2px 10px; max-width: 80%; }
+.chat .a { background: #f1f4f1; padding: 7px 9px; border-radius: 10px 10px 10px 2px; max-width: 92%; line-height: 1.4; }
+.chat .s { display: inline-block; background: var(--g-soft); color: var(--g-dark); font-weight: 700; font-size: 7pt; padding: 0 4px; border-radius: 4px; }
+
+.steps { counter-reset: s; list-style: none; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 9px 38px; font-size: 9.8pt; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 25px; height: 25px; border-radius: 50%;
+  background: var(--g); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 10pt; }
+.steps li b { color: var(--g-dark); }
+
+.roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.roles .card { padding: 9px 10px; text-align: left; }
+.roles .card b { color: var(--g-dark); font-size: 10.3pt; display: block; margin-bottom: 2px; }
+.roles .card span { font-size: 8.7pt; line-height: 1.35; display: block; }
+
+.contact { margin-top: 16px; border: 2px dashed #a9c4b2; border-radius: 14px; padding: 14px 18px; background: var(--g-mist); }
+.contact .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; margin-top: 10px; }
+.contact .lines div { border-bottom: 1px solid #9fb6a6; height: 22px; font-size: 8.5pt; color: var(--muted); display: flex; align-items: flex-end; padding-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="page cover">
+  <svg class="art" viewBox="0 0 816 1056" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#163828"/><stop offset=".62" stop-color="#1f4d37"/><stop offset="1" stop-color="#2f6f4f"/>
+      </linearGradient>
+      <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5b3b26"/><stop offset="1" stop-color="#3b2618"/>
+      </linearGradient>
+    </defs>
+    <rect width="816" height="1056" fill="url(#sky)"/>
+    <circle cx="690" cy="120" r="230" fill="#e0a526" opacity=".09"/>
+    <circle cx="690" cy="120" r="140" fill="#e0a526" opacity=".10"/>
+    <!-- rolling hills -->
+    <path d="M0 760 C 160 700, 330 740, 470 710 S 720 670, 816 700 L816 1056 L0 1056Z" fill="#2f6f4f" opacity=".55"/>
+    <path d="M0 820 C 200 780, 380 820, 560 790 S 760 770, 816 785 L816 1056 L0 1056Z" fill="#3d8560" opacity=".6"/>
+    <!-- beds in perspective -->
+    <path d="M0 880 L816 860 L816 1056 L0 1056Z" fill="url(#soil)"/>
+    <g fill="#4a9a6a">
+      <path d="M-40 1056 L150 880 L205 879 L60 1056Z"/>
+      <path d="M120 1056 L250 878 L305 877 L230 1056Z"/>
+      <path d="M300 1056 L350 876 L405 875 L410 1056Z"/>
+      <path d="M480 1056 L450 874 L505 873 L590 1056Z"/>
+      <path d="M660 1056 L550 872 L605 871 L770 1056Z"/>
+      <path d="M840 1056 L650 870 L705 869 L950 1056Z"/>
+    </g>
+    <g fill="#7cc196" opacity=".75">
+      <circle cx="60" cy="1010" r="16"/><circle cx="110" cy="960" r="12"/><circle cx="150" cy="925" r="9"/><circle cx="182" cy="900" r="6"/>
+      <circle cx="225" cy="1010" r="16"/><circle cx="248" cy="960" r="12"/><circle cx="265" cy="925" r="9"/><circle cx="280" cy="900" r="6"/>
+      <circle cx="400" cy="1010" r="16"/><circle cx="393" cy="960" r="12"/><circle cx="385" cy="925" r="9"/><circle cx="380" cy="900" r="6"/>
+      <circle cx="560" cy="1010" r="16"/><circle cx="532" cy="960" r="12"/><circle cx="505" cy="925" r="9"/><circle cx="485" cy="900" r="6"/>
+      <circle cx="725" cy="1010" r="16"/><circle cx="680" cy="960" r="12"/><circle cx="630" cy="925" r="9"/><circle cx="595" cy="900" r="6"/>
+    </g>
+    <!-- leaf sprigs -->
+    <g fill="#b9e0c5" opacity=".12">
+      <path d="M700 380 C 760 330, 800 360, 800 420 C 740 430, 710 410, 700 380Z"/>
+      <path d="M690 470 C 640 420, 600 450, 600 500 C 650 510, 680 495, 690 470Z"/>
+      <rect x="693" y="360" width="4" height="200" rx="2"/>
+    </g>
+  </svg>
+  <div class="content">
+    <div class="brand"><img src="../../static/app/icons/icon-192.png" alt="">REGENAGRO</div>
+    <h1>Grow healthier plants.<br><em>Keep the whole story.</em></h1>
+    <p class="sub">A record book, season planner and AI agronomist built for regenerative, organic market gardens.
+      Plan every bed, log every spray, mix your own minerals with confidence, and finally <b>see what's working</b>.</p>
+    <div class="pills">
+      <span>📅 Reminders &amp; planner</span><span>🗺️ Farm map</span><span>🍬 Brix &amp; yield trends</span>
+      <span>🧪 Chelate calculator</span><span>💦 Spray programs</span><span>📦 Inventory</span>
+      <span>🌦️ Weather &amp; frost alerts</span><span>🧑‍🌾 AI agronomist</span><span>📚 Shared library</span><span>🧬 Claims</span><span>🧫 Trials &amp; alerts</span><span>📱 Phone app</span>
+    </div>
+  </div>
+  <div class="bottom">
+    <div><b>Feature guide for local growers</b><br>Made for small farms with 30-inch beds and a lot to remember</div>
+    <div style="text-align:right">Zone 5b ready<br>Organic &amp; regenerative only</div>
+  </div>
+</section>
+
+<!-- ======================= WHY ======================= -->
+<section class="page">
+  <div class="kicker">Why RegenAgro</div>
+  <h2 style="font-size:22pt">Your garden already teaches you something every week. This is where you keep it.</h2>
+  <p class="lede">Most of us run our market gardens from a muddy notebook, three spreadsheets, a phone full of photos and
+    our memory. By August nobody remembers which beds got the calcium spray, what the Brix was before it, or whether it
+    helped. RegenAgro puts all of that in one place, organised by bed, so each season builds on the last one instead
+    of starting over.</p>
+
+  <p style="font-weight:600;color:var(--g-dark);margin-bottom:2px">It's built around the regenerative learning loop:</p>
+  <div class="loop">
+    <div class="step"><div class="e">🔬</div><b>Test</b><small>Brix, sap or soil test before you act</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">💧</div><b>Apply</b><small>Log the spray and the test that justified it</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">👀</div><b>Observe</b><small>Brix after, plant health a few days later</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">📝</div><b>Record</b><small>Yield, Brix and quality at harvest</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">📈</div><b>Compare</b><small>See the whole story on one bed timeline</small></div>
+  </div>
+
+  <div class="kicker" style="margin-top:4px">Everything in the box</div>
+  <div class="areas">
+    <div class="area"><span class="ico">✅</span><div><b>Today &amp; Reminders</b><br>A daily to-do list that fills itself from your plantings, sprays, batches and frost forecasts.</div><span class="pg">p. 3</span></div>
+    <div class="area"><span class="ico">🗂️</span><div><b>Planner</b><br>Kanban boards by area, a combined calendar and ready-made regenerative season templates.</div><span class="pg">p. 3–4</span></div>
+    <div class="area"><span class="ico">🌱</span><div><b>Garden records</b><br>Blocks, beds, plantings, observations, Brix, lab and field tests, harvests.</div><span class="pg">p. 5</span></div>
+    <div class="area"><span class="ico">🗺️</span><div><b>Farm map &amp; trends</b><br>A to-scale map of your beds, plus Brix and yield charts year over year.</div><span class="pg">p. 6</span></div>
+    <div class="area"><span class="ico">🧪</span><div><b>Inputs &amp; recipes</b><br>Materials, KNF/JADAM ferments, teas, chelated mineral stocks with a calculator.</div><span class="pg">p. 7</span></div>
+    <div class="area"><span class="ico">💦</span><div><b>Spray programs</b><br>Plan a season of foliars, print mix sheets, record sprays in one tap.</div><span class="pg">p. 8</span></div>
+    <div class="area"><span class="ico">📦</span><div><b>Inventory &amp; costs</b><br>Stock that counts itself down, reorder alerts, cost per 100 bed-feet.</div><span class="pg">p. 9</span></div>
+    <div class="area"><span class="ico">🌦️</span><div><b>Weather &amp; sensors</b><br>Automatic forecast, frost warnings, growing degree days, soil sensors.</div><span class="pg">p. 10</span></div>
+    <div class="area"><span class="ico">🧑‍🌾</span><div><b>AI agronomist</b><br>Ask questions, interpret lab tests, diagnose photos, build plans.</div><span class="pg">p. 11</span></div>
+    <div class="area"><span class="ico">📚</span><div><b>Library</b><br>A shared regenerative library plus your own private farm notes.</div><span class="pg">p. 12</span></div>
+    <div class="area"><span class="ico">🧬</span><div><b>Claims</b><br>Sourced, checkable statements about plant physiology, with confidence ratings.</div><span class="pg">p. 13</span></div>
+    <div class="area"><span class="ico">🧫</span><div><b>Trials &amp; alerts</b><br>Test ideas on your own beds, get reasoned recommendations and rule-based alerts.</div><span class="pg">p. 14</span></div>
+    <div class="area"><span class="ico">📱</span><div><b>Phone app &amp; Quick Log</b><br>Install on your phone, log from the field, get notifications.</div><span class="pg">p. 15</span></div>
+    <div class="area"><span class="ico">👥</span><div><b>Your team, your data</b><br>Invite helpers with the right permissions. Your records stay private.</div><span class="pg">p. 16</span></div>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>2</span></div>
+</section>
+
+<!-- ======================= REMINDERS & PLANNER ======================= -->
+<section class="page">
+  <div class="kicker">Stay on top of the season</div>
+  <h2>Today, Reminders &amp; the Planner</h2>
+  <p class="lede">One list of what needs doing, which you can view as a to-do list, a set of boards or a calendar. Change a task in
+    one place and the other two update. Much of the list writes itself, so you spend less time remembering and more time growing.</p>
+
+  <div class="grid2">
+    <div>
+      <h3><span class="ico">✅</span>The daily reminder list</h3>
+      <ul class="ticks">
+        <li><b>Past Due, Today, Tomorrow, Upcoming</b>: colour-coded sections show you at a glance what's slipping.</li>
+        <li><b>Tick to complete.</b> Repeating jobs (daily, weekly, every 10th day, "second Tuesday", yearly…) schedule their next round straight away.</li>
+        <li><b>Drag to reschedule</b>, or push to tomorrow or next week from the menu.</li>
+        <li>Filter by area (Soil, Crops, Pest &amp; Weed, General) or show only <b>Mine</b>.</li>
+        <li><b>Private reminders</b> ("just me") that nobody else on the farm sees.</li>
+        <li>Phone or email <b>alerts</b> 2 h, 1 h or 15 min before a timed reminder.</li>
+        <li><b>Import a calendar file</b> from Google, Apple or Outlook. Importing the same file twice doesn't create duplicates.</li>
+      </ul>
+      <h3 style="margin-top:12px"><span class="ico">⚡</span>Reminders that write themselves</h3>
+      <ul class="ticks">
+        <li><b>Plantings</b>: seed-indoors, direct-sow, transplant and first-harvest dates. Change the planting and they move with it.</li>
+        <li><b>Recipe batches</b>: "Ready to use" and "Use up or discard".</li>
+        <li><b>Spray programs</b>: every planned foliar or drench.</li>
+        <li><b>Frost</b>: "cover tender crops" when the forecast drops to 33 °F.</li>
+        <li><b>Low stock</b>: "Reorder…" with the last supplier and price.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="bar"><i></i><i></i><i></i><span>Reminders</span></div>
+        <div class="body rem">
+          <div class="sec" style="color:#b3261e">Past due</div>
+          <div class="row"><span class="sw"></span>Turn the JADAM leaf mould batch<span class="chip" style="background:#8a5a3b">Soil</span></div>
+          <div class="sec" style="color:#2a62b3">Today · Tue</div>
+          <div class="row"><span class="sw"></span>Spray: Ca + B foliar → North block<span class="chip" style="background:#2f6f4f">Crops</span></div>
+          <div class="row"><span class="sw"></span>Weekly Brix walk (tomatoes, peppers)<span class="chip" style="background:#2f6f4f">Crops</span></div>
+          <div class="row"><span class="sw"></span>Reorder kelp meal, last $68 / 50 lb<span class="chip" style="background:#6b716d">General</span></div>
+          <div class="sec" style="color:#0f8a9c">Tomorrow · Wed</div>
+          <div class="row"><span class="sw"></span>❄ Frost risk: cover tender crops<span class="chip" style="background:#2f6f4f">Crops</span></div>
+          <div class="row"><span class="sw"></span>Transplant: Sungold → bed A-07<span class="chip" style="background:#2f6f4f">Crops</span></div>
+          <div class="row"><span class="sw"></span>Scout squash for cucumber beetle<span class="chip" style="background:#b0444f">Pest</span></div>
+        </div>
+      </div>
+      <p class="caption">Illustration: a typical morning's list, mostly filled in automatically.</p>
+
+      <div class="card" style="margin-top:12px">
+        <h3><span class="ico">☀️</span>Morning summary</h3>
+        <p>Every morning after 6 am, each team member gets one email or phone notification listing what's overdue, today's and
+          tomorrow's jobs, plus any frost risk in the next three days. If there's nothing to report, nothing is sent.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Market gardening is hundreds of small, time-sensitive jobs. Miss a transplant window or a frost night and a whole bed
+      suffers. RegenAgro builds most of the list for you from your plantings, your sprays and the forecast, and reminds the
+      right person at the right time.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>3</span></div>
+</section>
+
+<!-- ======================= PLANNER 2 ======================= -->
+<section class="page">
+  <div class="kicker">Plan the work, see the season</div>
+  <h2>Boards, calendar &amp; regenerative templates</h2>
+  <p class="lede">Plan the bigger projects on boards, see the whole season on a calendar with the weather, and switch on a
+    ready-made regenerative routine instead of building one from scratch.</p>
+
+  <div class="mock">
+    <div class="bar"><i></i><i></i><i></i><span>Planner · Soil board</span></div>
+    <div class="body kanban">
+      <div class="col"><h6>Ideas</h6><div class="k" style="border-color:#8a5a3b">Try silvopasture strip on east edge</div><div class="k" style="border-color:#8a5a3b">Build a 2nd IMO station</div></div>
+      <div class="col"><h6>Planned</h6><div class="k" style="border-color:#8a5a3b">Fall soil samples: all blocks</div><div class="k" style="border-color:#8a5a3b">Order oyster shell flour</div></div>
+      <div class="col"><h6>This week</h6><div class="k" style="border-color:#8a5a3b">Slake &amp; infiltration tests, B block</div><div class="k" style="border-color:#8a5a3b">Drench: IMO-4 → beds C-01…C-12</div></div>
+      <div class="col"><h6>Doing</h6><div class="k" style="border-color:#8a5a3b">Compost turn #3</div></div>
+      <div class="col"><h6>Done</h6><div class="k" style="border-color:#8a5a3b;opacity:.6">Spring soil temp check</div><div class="k" style="border-color:#8a5a3b;opacity:.6">Cover crop seed in</div></div>
+    </div>
+  </div>
+  <p class="caption">Illustration: drag cards between columns. Dropping a card on Done completes it everywhere.</p>
+
+  <div class="grid3" style="margin-top:14px">
+    <div class="card">
+      <h3><span class="ico">🗂️</span>Boards</h3>
+      <ul class="ticks">
+        <li>One board per area: <b>Soil, Crops, Pest &amp; Weed, General</b>, plus any you add (Water, U-Pick…).</li>
+        <li>Ideas → Planned → This Week → Doing → Done.</li>
+        <li><b>All boards</b> view and a <b>My tasks</b> view across everything.</li>
+        <li>Tag work that spans areas, like a Ca/Mn spray that is also pest prevention.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="ico">📅</span>Calendar</h3>
+      <ul class="ticks">
+        <li>Month, week and 60-day agenda views, colour-coded by area.</li>
+        <li><b>Weather on every day</b>: highs, lows, rain and ❄ frost marks.</li>
+        <li><b>🌱 Planting windows</b> overlay for the crops you're growing.</li>
+        <li>Drag an entry to move it. Moving a planned spray moves the spray itself.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🔁</span>Regen templates</h3>
+      <ul class="ticks">
+        <li>Ready-made recurring jobs: fall soil samples, weekly Brix walks, sap tests every two weeks, scouting, cover crops, garlic, irrigation start-up and winterizing.</li>
+        <li>Each one explains <b>why and how</b>.</li>
+        <li>Timed by date or by <b>your frost dates</b> ("4 weeks after last frost"). In-season repeats stop at first fall frost.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card white" style="margin-top:14px;display:flex;gap:14px;align-items:center">
+    <span class="ico" style="width:44px;height:44px;font-size:20pt">🌱</span>
+    <div><h3 style="margin-bottom:2px">Crop calendar → reminders in one click</h3>
+      <p>Enter your ZIP code and frost dates once. RegenAgro works out this year's seed-indoors, transplant, direct-sow and
+        last-sowing windows for about 45 crops already set up for zone 5b. Tick the crops you want and press one button to
+        put every window on your Crops board. If your frost dates change, press it again and the dates move without
+        creating duplicates.</p></div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>The templates give you a <b>regenerative season plan out of the box</b>: the soil tests, Brix walks and cover crop
+      timings that experienced growers rely on, scheduled around your own frost dates. New growers get a mentor's checklist,
+      and experienced growers get their routine back without having to remember it.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>4</span></div>
+</section>
+
+<!-- ======================= GARDEN RECORDS ======================= -->
+<section class="page">
+  <div class="kicker">Know every bed</div>
+  <h2>Garden records: the story of each bed</h2>
+  <p class="lede">Organise your farm the way you actually work it: <b>Farm → Block → Bed → Planting</b>. Create 30 beds in one
+    go ("A-01 to A-30, 50 ft, 30″ wide"). Rates and costs are shown per <b>100 bed-feet</b>, so short and long beds compare fairly.</p>
+
+  <table class="rec">
+    <tr><th style="width:19%">Record</th><th style="width:45%">What you capture</th><th>Why it matters</th></tr>
+    <tr><td>🌱 Planting</td><td>Crop, variety, bed, seeding / transplant / first-harvest dates, rows and spacing</td><td>Dates fill in from your crop calendar and frost dates, then go onto the reminder list.</td></tr>
+    <tr><td>👀 Observation</td><td><b>Plant Health Pyramid</b> level (1–4), vigour, pest / disease / weed pressure, notes, photos</td><td>Track how far up the pyramid each crop has climbed. Pests are messengers.</td></tr>
+    <tr><td>🍬 Brix</td><td>Refractometer reading, tissue, time of day</td><td>Your daily health dashboard, scored against each crop's poor → excellent range.</td></tr>
+    <tr><td>🧫 Lab test</td><td>Soil, sap (new and old leaf), tissue, water, soil biology, nutrient density. Attach the PDF.</td><td>Justifies inputs, satisfies organic paperwork and shows change over the years.</td></tr>
+    <tr><td>🪱 Field test</td><td>pH, EC, soil temp, moisture, penetrometer, infiltration, slake, worm count, smell</td><td>Cheap, do-it-yourself soil-health scores, repeated every year.</td></tr>
+    <tr><td>🧺 Harvest</td><td>Quantity, unit, Brix, quality 1–5, shelf life</td><td>The outcome you're working for, including clues to nutrient density.</td></tr>
+  </table>
+
+  <div class="grid2" style="margin-top:16px">
+    <div>
+      <h3><span class="ico">🧵</span>One timeline per bed</h3>
+      <p>Open any bed and see <b>everything that ever happened there</b>, across every year, on one page: plantings, tests,
+        sprays, observations and harvests in order. Two charts sit on top: <b>Brix over time</b>, with the crop's target range
+        shaded, and <b>Harvest by year</b>.</p>
+      <p>When a bed does brilliantly, you can see why. When it struggles, the history is right there to diagnose it, for you or
+        for the AI agronomist.</p>
+    </div>
+    <div class="mock">
+      <div class="bar"><i></i><i></i><i></i><span>Bed A-07 · Brix over time</span></div>
+      <div class="body">
+        <svg viewBox="0 0 300 130" width="100%">
+          <rect x="30" y="18" width="262" height="38" fill="#e7f0ea"/>
+          <text x="288" y="30" font-size="7" text-anchor="end" fill="#2f6f4f">excellent</text>
+          <text x="288" y="52" font-size="7" text-anchor="end" fill="#2f6f4f">good</text>
+          <line x1="30" y1="110" x2="292" y2="110" stroke="#cfd8d0"/>
+          <line x1="30" y1="10" x2="30" y2="110" stroke="#cfd8d0"/>
+          <g font-size="7" fill="#6b716d"><text x="24" y="112" text-anchor="end">4</text><text x="24" y="62" text-anchor="end">8</text><text x="24" y="16" text-anchor="end">12</text>
+          <text x="40" y="122">Jun</text><text x="120" y="122">Jul</text><text x="200" y="122">Aug</text><text x="268" y="122">Sep</text></g>
+          <polyline points="40,92 70,88 100,80 130,74 160,66 190,58 220,50 250,44 280,40" fill="none" stroke="#2f6f4f" stroke-width="2.4"/>
+          <g fill="#2f6f4f"><circle cx="40" cy="92" r="3"/><circle cx="70" cy="88" r="3"/><circle cx="100" cy="80" r="3"/><circle cx="130" cy="74" r="3"/><circle cx="160" cy="66" r="3"/><circle cx="190" cy="58" r="3"/><circle cx="220" cy="50" r="3"/><circle cx="250" cy="44" r="3"/><circle cx="280" cy="40" r="3"/></g>
+          <g><line x1="100" y1="15" x2="100" y2="110" stroke="#e0a526" stroke-dasharray="3 3"/><text x="103" y="104" font-size="7" fill="#9a6c08">Ca + B foliar</text></g>
+          <g><line x1="190" y1="15" x2="190" y2="110" stroke="#e0a526" stroke-dasharray="3 3"/><text x="193" y="104" font-size="7" fill="#9a6c08">sap test</text></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Regenerative growing is about <b>cause and effect</b>. When your test, your spray and the plant's response all sit on
+      the same timeline, you stop guessing. You'll know which inputs pay for themselves on your soil, and you'll have the
+      records ready when your organic certifier asks.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>5</span></div>
+</section>
+
+<!-- ======================= MAP & TRENDS ======================= -->
+<section class="page">
+  <div class="kicker">See the whole farm at once</div>
+  <h2>The farm map &amp; season trends</h2>
+  <p class="lede">A to-scale map of every bed that you lay out to match the real ground, coloured by what you need to know today.
+    Beside it are trend charts that answer the big question: <b>is plant health actually improving?</b></p>
+
+  <div class="grid2">
+    <div>
+      <div class="mock">
+        <div class="bar"><i></i><i></i><i></i><span>Garden → Map · colour by Brix vs crop target</span></div>
+        <div class="body">
+          <svg viewBox="0 0 300 170" width="100%">
+            <text x="4" y="10" font-size="8" fill="#6b716d" font-weight="600">NORTH BLOCK</text>
+            <g>
+              <rect x="4"   y="16" width="16" height="64" rx="2" fill="#1f4d37"/><rect x="24"  y="16" width="16" height="64" rx="2" fill="#2f6f4f"/>
+              <rect x="44"  y="16" width="16" height="64" rx="2" fill="#4a9a6a"/><rect x="64"  y="16" width="16" height="64" rx="2" fill="#1f4d37"/>
+              <rect x="84"  y="16" width="16" height="64" rx="2" fill="#8cc3a0"/><rect x="104" y="16" width="16" height="64" rx="2" fill="#2f6f4f"/>
+              <rect x="124" y="16" width="16" height="64" rx="2" fill="#cfd8d0"/><rect x="144" y="16" width="16" height="64" rx="2" fill="#4a9a6a"/>
+            </g>
+            <text x="176" y="10" font-size="8" fill="#6b716d" font-weight="600">HOOP HOUSE</text>
+            <rect x="174" y="14" width="122" height="68" rx="8" fill="none" stroke="#cfd8d0" stroke-dasharray="3 2"/>
+            <rect x="180" y="22" width="110" height="14" rx="2" fill="#1f4d37"/><rect x="180" y="41" width="110" height="14" rx="2" fill="#2f6f4f"/><rect x="180" y="60" width="110" height="14" rx="2" fill="#8cc3a0"/>
+            <text x="4" y="100" font-size="8" fill="#6b716d" font-weight="600">U-PICK BERRIES</text>
+            <g>
+              <rect x="4" y="106" width="60" height="12" rx="2" fill="#4a9a6a"/><rect x="4" y="122" width="60" height="12" rx="2" fill="#2f6f4f"/><rect x="4" y="138" width="60" height="12" rx="2" fill="#8cc3a0"/>
+              <rect x="70" y="106" width="60" height="12" rx="2" fill="#cfd8d0"/><rect x="70" y="122" width="60" height="12" rx="2" fill="#1f4d37"/><rect x="70" y="138" width="60" height="12" rx="2" fill="#4a9a6a"/>
+            </g>
+            <g font-size="7" fill="#3a423c">
+              <rect x="174" y="110" width="10" height="8" fill="#1f4d37"/><text x="188" y="117">at / above excellent</text>
+              <rect x="174" y="122" width="10" height="8" fill="#4a9a6a"/><text x="188" y="129">good</text>
+              <rect x="174" y="134" width="10" height="8" fill="#8cc3a0"/><text x="188" y="141">below target</text>
+              <rect x="174" y="146" width="10" height="8" fill="#cfd8d0"/><text x="188" y="153">no reading yet</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <p class="caption">Illustration: tap any bed to open its full history.</p>
+      <h3 style="margin-top:10px"><span class="ico">🎨</span>Four ways to colour the map</h3>
+      <ul class="ticks">
+        <li><b>What's growing</b>: planted or empty, with the crop name on each bed.</li>
+        <li><b>Brix vs crop target</b>: each bed scored against <i>its own crop's</i> range, so lettuce and melons compare fairly.</li>
+        <li><b>Days since checked</b>: the beds nobody has looked at lately stand out. Walk those first.</li>
+        <li><b>Harvest per 100 ft</b>: your most productive ground at a glance.</li>
+      </ul>
+      <p style="font-size:9.3pt;margin-top:6px">Drag beds into their real positions, turn beds that run east-west, and zoom or pinch on a phone.</p>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="bar"><i></i><i></i><i></i><span>Garden → Trends · Average Brix by week</span></div>
+        <div class="body">
+          <svg viewBox="0 0 300 140" width="100%">
+            <line x1="26" y1="118" x2="294" y2="118" stroke="#cfd8d0"/>
+            <g font-size="7" fill="#6b716d"><text x="30" y="130">May</text><text x="95" y="130">Jun</text><text x="160" y="130">Jul</text><text x="225" y="130">Aug</text><text x="275" y="130">Sep</text>
+            <text x="20" y="120" text-anchor="end">4</text><text x="20" y="70" text-anchor="end">8</text><text x="20" y="22" text-anchor="end">12</text></g>
+            <polyline points="30,104 60,102 90,96 120,92 150,90 180,86 210,84 240,82 270,80 290,80" fill="none" stroke="#b6c3b9" stroke-width="2" stroke-dasharray="4 3"/>
+            <polyline points="30,98 60,92 90,82 120,72 150,62 180,54 210,46 240,40 270,36 290,34" fill="none" stroke="#2f6f4f" stroke-width="2.6"/>
+            <g font-size="7.5"><rect x="36" y="14" width="10" height="3" fill="#2f6f4f"/><text x="50" y="18" fill="#1f2421">This year</text>
+            <rect x="100" y="14" width="10" height="3" fill="#b6c3b9"/><text x="114" y="18" fill="#6b716d">Last year</text></g>
+          </svg>
+          <svg viewBox="0 0 300 90" width="100%" style="margin-top:6px">
+            <text x="4" y="10" font-size="7.5" fill="#6b716d" font-weight="600">HARVEST BY MONTH (LB)</text>
+            <g fill="#4a9a6a">
+              <rect x="20" y="64" width="26" height="16" rx="2"/><rect x="58" y="46" width="26" height="34" rx="2"/><rect x="96" y="28" width="26" height="52" rx="2"/>
+              <rect x="134" y="18" width="26" height="62" rx="2" fill="#2f6f4f"/><rect x="172" y="24" width="26" height="56" rx="2"/><rect x="210" y="44" width="26" height="36" rx="2"/><rect x="248" y="66" width="26" height="14" rx="2"/>
+            </g>
+            <line x1="14" y1="80" x2="290" y2="80" stroke="#cfd8d0"/>
+          </svg>
+        </div>
+      </div>
+      <p class="caption">Illustration: this year against last year, same weeks.</p>
+      <h3 style="margin-top:10px"><span class="ico">📈</span>Trends, year over year</h3>
+      <ul class="ticks">
+        <li><b>Average Brix by week</b>, this year against last. A rising line means plant health is climbing.</li>
+        <li><b>Harvest by month</b> in pounds.</li>
+        <li><b>Average Brix per bed</b>, with a marker at each crop's "excellent".</li>
+        <li><b>Harvest per 100 bed-feet</b>, a fair comparison between beds.</li>
+        <li>Tap any point for details. Every chart has a table view underneath.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>You can't walk 60 beds every day. The map tells you <b>where to look first</b>, and the trends show whether your
+      regenerative practices are paying off. That's useful for planning, and it's very satisfying when the line climbs.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>6</span></div>
+</section>
+
+<!-- ======================= INPUTS & RECIPES ======================= -->
+<section class="page">
+  <div class="kicker">Make your own inputs with confidence</div>
+  <h2>Inputs, DIY recipes &amp; the chelate calculator</h2>
+  <p class="lede">Homemade ferments and mineral stocks can save a lot of money, but only if the math is right. RegenAgro
+    includes a starter catalog of materials and proven recipes, and a calculator that checks every recipe's numbers before you mix.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="ico">🧂</span>Materials catalog</h3>
+      <p>About <b>45 organic inputs</b> are already entered: mineral salts, chelating agents, carbon buffers, biologicals and
+        amendments. Each one lists its chemistry (formula, % of each element), organic status, safety notes and typical
+        rates. Prices come from <b>your own latest purchase</b>.</p>
+      <p style="font-size:8.8pt;color:var(--muted)">Micronutrient salts are flagged: organic only with a documented deficiency, so you can link each spray to its test.</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🫙</span>Recipes of every kind</h3>
+      <ul class="ticks">
+        <li><b>Chelated mineral stocks</b> (calcium, zinc, manganese and more) with structured ingredients.</li>
+        <li><b>KNF ferments</b>: IMO, FPJ, FFJ, OHN, LAB, WCA, WCaP.</li>
+        <li><b>JADAM</b>: JMS, JLF. Fish hydrolysate.</li>
+        <li><b>Compost teas &amp; extracts</b>: AACT, compost extract.</li>
+        <li>Your own recipes, or <b>copy a shared one</b> and adjust it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px;grid-template-columns:1.15fr 1fr">
+    <div>
+      <h3><span class="ico">🧮</span>The formulation calculator</h3>
+      <ul class="ticks">
+        <li><b>Scale any batch</b>: 1 gal → 5 gal, or litres. Weights shown in grams and ounces.</li>
+        <li><b>Stock analysis</b>: grams of the target element, ligand-to-metal ratio, stock ppm and batch cost.</li>
+        <li><b>Audit badges</b>: if a recipe states its own figures, the calculator recomputes them and flags any difference
+          over 2 %. It already caught a real error in a widely shared chelate sheet: <i>50 g of calcium acetate that should have been 219.8 g</i>.</li>
+        <li><b>Dilution table</b>: mL of stock per gallon (or per tank) at low, mid and high targets, passes per batch and cost per pass.</li>
+        <li>A <b>step-by-step checklist</b> and a <b>safety banner</b> to follow while you mix.</li>
+      </ul>
+    </div>
+    <div>
+      <h3><span class="ico">🥣</span>Batches</h3>
+      <p>Record each batch you make with its date, volume and real cost. If it needs time (24 h for a chelate to stabilise, days for a
+        ferment), a <b>"Ready to use"</b> reminder appears, and later a <b>"Use up or discard"</b>. Every spray drawn from the batch
+        counts down what's left.</p>
+      <h3 style="margin-top:12px"><span class="ico">🪣</span>Tank mixes</h3>
+      <p>Combine stocks and materials, pick the beds, and see gallons needed, mL of each stock, ppm of each element in the tank and
+        the cost. Built-in <b>warnings</b> flag copper above 50 ppm, calcium mixed with sulfates or phosphates, boron limits, and
+        "jar test first".</p>
+    </div>
+  </div>
+
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>A homemade calcium chelate can cost a fraction of the bottled product, but a weighing mistake wastes a season's foliar
+      program or burns leaves. The calculator, audit badges and safety checklist give you <b>the savings of DIY without the guesswork</b>.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>7</span></div>
+</section>
+
+<!-- ======================= SPRAY PROGRAMS ======================= -->
+<section class="page">
+  <div class="kicker">Foliar sprays without the clipboard</div>
+  <h2>Spray programs &amp; printable mix sheets</h2>
+  <p class="lede">Plan a whole season of foliar sprays or soil drenches in a couple of minutes. Each spray lands on your reminders and
+    calendar, comes with a mix sheet you can read on a phone, and is recorded with one tap when it's done.</p>
+
+  <div class="grid2" style="grid-template-columns:1fr 1.05fr">
+    <div>
+      <h3><span class="ico">📆</span>Plan the season</h3>
+      <ul class="ticks">
+        <li><b>Where</b>: whole blocks, single beds, or <b>"wherever tomatoes are planted this year"</b>. Crop targets are
+          worked out fresh on each spray date, counting only the planted length.</li>
+        <li><b>How much water</b>: by area (gallons per 100 bed-feet) or a fixed volume. Leave it blank to use your sprayer's calibrated output.</li>
+        <li><b>When</b>: a start date, a repeat (weekly, every 10 days, bi-weekly…) and an end date, or <b>stop at first fall frost</b>.</li>
+        <li><b>Label rates per acre</b> (1 qt/acre, 2 lb/acre) scale with the area sprayed, not the water.</li>
+      </ul>
+
+      <h3 style="margin-top:12px"><span class="ico">🎯</span>Calibrate your sprayer</h3>
+      <p>Core sprayer profiles are included (backpack, hand pump, ATV boom, hose-end, watering can, drip injector). Copy yours and enter
+        three numbers: seconds to spray 100 bed-feet, and fluid ounces collected in a timed catch. RegenAgro works out your real
+        gallons per 100 bed-feet and records the date you calibrated.</p>
+
+      <h3 style="margin-top:12px"><span class="ico">✔️</span>Record in one tap</h3>
+      <p>Tick the reminder, or drop the card on Done, and the planned amounts are logged as an application with the beds, sprayer,
+        weather and the test that justified it. Or enter what you <b>actually</b> used. Materials come off inventory and stocks come out
+        of the oldest ready batch. <b>Skip</b> a spray if it rains, or <b>Plan again</b> to undo.</p>
+    </div>
+    <div>
+      <div class="mock mixsheet">
+        <div class="bar"><i></i><i></i><i></i><span>Mix sheet · Ca + B foliar → North block</span></div>
+        <div class="body">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <div><b>8 beds · 400 bed-ft</b><br><span style="color:var(--muted)">Backpack 4 gal · 0.9 gal/100 ft</span></div>
+            <div style="text-align:right"><b>3.6 gal</b><br><span style="color:var(--muted)">0 full tanks + 1 partial</span></div>
+          </div>
+          <table>
+            <tr><th>Add in order</th><th>Partial tank (3.6 gal)</th></tr>
+            <tr><td>1. Fulvic acid</td><td>1 tbsp</td></tr>
+            <tr><td>2. Kelp extract</td><td>2 tbsp + 1 tsp</td></tr>
+            <tr><td>3. Boron stock</td><td>18 mL</td></tr>
+            <tr><td>4. Calcium chelate stock <i>(last)</i></td><td>¼ cup + 2 tsp</td></tr>
+          </table>
+          <div class="warn">⚠ Add stocks one at a time to a mostly full tank, calcium last. Jar test first.</div>
+          <div style="margin-top:6px;color:var(--muted)">🌤 Now: 68 °F · humidity 62 % · wind 4 mph. Good spray conditions.</div>
+        </div>
+      </div>
+      <p class="caption">Illustration: amounts in kitchen units, ready to print or read in the field.</p>
+
+      <div class="card" style="margin-top:12px">
+        <h3><span class="ico">📋</span>"What do we need?"</h3>
+        <p>Total every planned spray for the next 30 days or the rest of the season, compared with what's on the shelf, what's in
+          your batches and what's already on order. Shortfalls become <b>batches to make</b> and <b>purchase orders grouped by supplier</b>,
+          created with one button. Mark them received when the boxes arrive.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>A foliar program only works if it's done on schedule, at the right rate, in the right weather. RegenAgro does the
+      <b>tank math, the timing and the record-keeping</b>, and tells you what to order before you run out mid-season.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>8</span></div>
+</section>
+
+<!-- ======================= INVENTORY & COSTS ======================= -->
+<section class="page">
+  <div class="kicker">Know what you have and what it costs</div>
+  <h2>Inventory, reorder alerts &amp; cost per application</h2>
+  <p class="lede">Your shelf of kelp, minerals and molasses keeps count of itself. RegenAgro also tells you what each spray
+    really cost per 100 bed-feet, which is the number that decides whether an input is worth it.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h3><span class="ico">🧾</span>Purchases</h3>
+      <p>Record what you bought, from whom and at what price. Received purchases go onto the shelf, and their prices drive every cost
+        calculation. Orders that haven't arrived yet are tracked separately until you mark them <b>received</b>.</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">📉</span>Automatic draw-down</h3>
+      <p>Stock goes down by itself when you log an application straight from the shelf, or when you make a batch (the recipe's
+        ingredients are taken, scaled to the batch size). Delete a batch and the stock goes back. <b>Units convert automatically</b>, for example oz used from a stock counted in lb.</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🔔</span>Reorder alerts</h3>
+      <p>Set a <b>reorder level</b> on any item. When stock drops to it, a "Reorder…" reminder appears with the last supplier and
+        price, and owners and managers get a phone notification or email. It alerts once for each dip, so you won't be nagged.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px;align-items:start">
+    <div>
+      <h3><span class="ico">💲</span>Cost per application</h3>
+      <p>Every application is priced automatically from the batch cost per mL or the material's purchase price, plus any extra cost
+        you add. The application log shows the <b>cost per 100 bed-feet</b> across the beds treated.</p>
+      <p>Next to the bed's Brix and harvest numbers, that's a real return on investment for each input on <i>your</i> farm.</p>
+
+      <h3 style="margin-top:12px"><span class="ico">🌤️</span>Weather recorded on every spray</h3>
+      <p>A new application fills in its own weather: temperature, humidity, wind and sky right now, plus the day's high and low.
+        That helps explain why one spray worked better than another.</p>
+    </div>
+    <div class="card white">
+      <div class="kicker" style="margin-bottom:6px">Example season snapshot</div>
+      <div class="stat-row" style="margin-top:0">
+        <div class="stat"><b>$0.38</b><span>per 100 ft<br>calcium foliar</span></div>
+        <div class="stat"><b>+2.4</b><span>avg Brix gain<br>treated beds</span></div>
+        <div class="stat"><b>3</b><span>reorders caught<br>before running out</span></div>
+      </div>
+      <p class="caption" style="margin-top:8px">Illustrative figures. Yours come from your own records.</p>
+      <div class="quote" style="font-size:10.5pt;margin-bottom:0">"Is this input worth it on my soil?" Now you can answer that with your own numbers.</div>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Margins on a market garden are thin. Running out of a key input in July costs you a spray window, and over-buying ties up cash.
+      With RegenAgro you <b>order on time, buy what you'll actually use and know what each practice costs</b>.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>9</span></div>
+</section>
+
+<!-- ======================= WEATHER ======================= -->
+<section class="page">
+  <div class="kicker">Your farm's own forecast</div>
+  <h2>Weather, frost warnings &amp; soil sensors</h2>
+  <p class="lede">Enter your ZIP code and the weather for your location starts arriving automatically. No subscription or setup is needed.
+    For extra detail you can add hand readings or a low-cost Raspberry Pi soil sensor.</p>
+
+  <div class="grid2">
+    <div>
+      <h3><span class="ico">🌦️</span>Automatic weather</h3>
+      <ul class="ticks">
+        <li>Refreshed every 6 hours: the past two weeks and a <b>10-day forecast</b>.</li>
+        <li>Highs and lows, rain, <b>soil temperature at 2.5″</b>, wind and evapotranspiration (how much water your crops are losing).</li>
+        <li>Shown on every day of the planner calendar.</li>
+      </ul>
+      <h3 style="margin-top:12px"><span class="ico">❄️</span>Frost warnings</h3>
+      <p>A forecast low of <b>33 °F or colder</b> during the growing season puts a "Frost risk: cover tender crops" reminder on your list
+        the day before, and in the morning summary. If the forecast warms up, the reminder removes itself.</p>
+      <h3 style="margin-top:12px"><span class="ico">🌡️</span>Growing degree days</h3>
+      <p>GDD are counted from January 1 (base 50 °F). They help you time pest emergence, plantings and harvests by heat rather than by the calendar.</p>
+    </div>
+    <div>
+      <h3><span class="ico">📏</span>Manual readings</h3>
+      <p>Rain gauge, soil thermometer, moisture meter, water pH or EC. Helpers can log a reading in seconds, and there's a
+        <b>rain gauge button</b> right on the Today screen.</p>
+      <h3 style="margin-top:12px"><span class="ico">📡</span>Soil sensors (optional)</h3>
+      <p>Put a <b>Raspberry Pi</b> with soil-temperature probes and a moisture sensor in a bed and it will report every 15 minutes. A
+        ready-to-run script is included. If the farm Wi-Fi drops, readings are saved and sent later. Any other device that can
+        send a simple web request works too.</p>
+      <div class="card" style="margin-top:10px">
+        <div style="display:flex;justify-content:space-around;text-align:center">
+          <div><div style="font-size:20pt">🌡️</div><b style="color:var(--g)">58.1 °F</b><br><span style="font-size:8pt;color:var(--muted)">soil temp, bed C-04</span></div>
+          <div><div style="font-size:20pt">💧</div><b style="color:var(--g)">31.5 %</b><br><span style="font-size:8pt;color:var(--muted)">soil moisture</span></div>
+          <div><div style="font-size:20pt">🌧️</div><b style="color:var(--g)">0.42 in</b><br><span style="font-size:8pt;color:var(--muted)">rain gauge</span></div>
+        </div>
+      </div>
+      <p class="caption">Illustration</p>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>One frost night can wipe out a planting of tomatoes. RegenAgro <b>watches the forecast for you</b> and puts the warning on your
+      list. Soil temperature tells you when it's truly warm enough to direct-sow, and the weather saved with each spray helps
+      you learn which conditions work best.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>10</span></div>
+</section>
+
+<!-- ======================= AGRONOMIST ======================= -->
+<section class="page">
+  <div class="kicker">A regenerative advisor in your pocket</div>
+  <h2>The AI agronomist</h2>
+  <p class="lede">An optional built-in advisor (Claude, from Anthropic) that is set up to think like a regenerative agronomist. It
+    draws on John Kempf, Elaine Ingham, Gabe Brown, Reams/Andersen, KNF and JADAM. It also reads <b>your own records</b>, so its
+    advice is about <i>your</i> beds and not a generic farm.</p>
+
+  <div class="grid2" style="grid-template-columns:1fr 1fr">
+    <div>
+      <div class="mock">
+        <div class="bar"><i></i><i></i><i></i><span>Agronomist · Ask</span></div>
+        <div class="body chat">
+          <div class="q">Leaves on the A-07 tomatoes are curling and the Brix dropped this week. What should I check?</div>
+          <div class="a">A-07's last sap test showed calcium at the low end, and Brix fell from 9 to 6 after three days over 88 °F
+            <span class="s">S1</span>. Leaf curl with falling Brix often points to calcium not reaching new growth
+            <span class="s">S2</span>. Before you spray, check… <br><span style="color:var(--muted);font-size:7.6pt">S1: Bed A-07 records · S2: Core Library, "Sap analysis guide"</span></div>
+        </div>
+      </div>
+      <p class="caption">Illustration: answers cite their sources. Tap one to open it.</p>
+    </div>
+    <div>
+      <div class="card" style="padding:10px 12px">
+        <h3><span class="ico">💬</span>Ask anything</h3>
+        <p>Add photos if you like. Answers cite their sources (<b>S1, S2…</b>) from the library and your records.</p>
+      </div>
+      <div class="card" style="padding:10px 12px;margin-top:8px">
+        <h3><span class="ico">🧫</span>Interpret a lab test</h3>
+        <p>Attach the lab's PDF. It reads the values, explains what stands out and proposes an organic plan using <b>inputs you already have</b>.</p>
+      </div>
+      <div class="card" style="padding:10px 12px;margin-top:8px">
+        <h3><span class="ico">📷</span>Photo diagnosis</h3>
+        <p>Up to 4 photos. You get likely causes, what to check to confirm, and a Health Pyramid estimate.</p>
+      </div>
+      <div class="card" style="padding:10px 12px;margin-top:8px">
+        <h3><span class="ico">🗓️</span>Make a plan</h3>
+        <p>"Fall cover crops for every bed that finishes before October." It proposes tasks and plantings for your beds and frost dates.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card white">
+      <h3><span class="ico">🛡️</span>Nothing happens without you</h3>
+      <p>Plans, lab interpretations and diagnoses arrive as a <b>proposal</b>. Untick what you don't want and only then are the tasks and
+        plantings created. Your conversations are private unless you share them with the farm.</p>
+    </div>
+    <div class="card white">
+      <h3><span class="ico">🔑</span>You stay in control of cost</h3>
+      <p>Each farm uses its own Anthropic account and pays only for what it uses, typically a few cents an answer. A usage page shows spending. It's entirely optional.</p>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Most small growers can't afford a consulting agronomist on call, and generic advice doesn't know your soil test or what you
+      sprayed last week. This advisor knows both, explains its reasons and <b>teaches as it goes</b>. Like any advisor it can be wrong,
+      so check rates before mixing and always jar-test.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>11</span></div>
+</section>
+
+<!-- ======================= LIBRARY ======================= -->
+<section class="page">
+  <div class="kicker">Learn from the best, keep what you learn</div>
+  <h2>The regenerative library</h2>
+  <p class="lede">Two libraries in one place. The <b>Core Library</b> is shared by every farm and kept up to date by curators.
+    <b>My Farm</b> is your private shelf for your own notes, articles and files. Both are organised the same way: Soil, Crops,
+    Water &amp; Climate, Pest &amp; Weed, Sustainability, Materials &amp; Inputs, DIY Recipes, and Teachers &amp; Sources.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="ico">🎓</span>Already on the shelves</h3>
+      <p><b>The teachers:</b> John Kempf (Plant Health Pyramid), Elaine Ingham, Gabe Brown, Reams/Andersen, Albrecht/Kinsey,
+        Jean-Martin Fortier, Dan Kittredge, Christine Jones, Cho Han Kyu (KNF), JADAM, and more.</p>
+      <p><b>Practical guides:</b> using a Brix refractometer, sap analysis, foliar technique, DIY field tests, weeds as soil indicators,
+        zone 5 cover crops and local growing conditions.</p>
+    </div>
+    <div class="card">
+      <h3><span class="ico">📥</span>Adding is effortless</h3>
+      <ul class="ticks">
+        <li><b>Paste a link</b> and the article text is saved, with an optional full copy of the page.</li>
+        <li><b>Drop files</b>: PDFs, images, documents. PDF text becomes searchable.</li>
+        <li><b>Write notes</b> of your own.</li>
+        <li><b>Browser button</b>: one click saves the page you're reading, or just the text you've highlighted.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card white" style="margin-top:14px;display:flex;gap:14px;align-items:center">
+    <span class="ico" style="width:46px;height:46px;font-size:21pt">🔎</span>
+    <div><h3>Search that understands what you mean</h3>
+      <p>Search matches the words you type and <b>what they mean</b>. Search for <i>"leaf curl calcium"</i> and it also finds
+        articles about <i>"blossom-end rot"</i>, even though the words differ. Results cover notes, web pages and PDFs in both
+        libraries, with the matching passages highlighted.</p></div>
+  </div>
+
+  <div class="card white" style="margin-top:12px;display:flex;gap:14px;align-items:center">
+    <span class="ico" style="width:46px;height:46px;font-size:21pt">🌍</span>
+    <div><h3>A library that grows with the community</h3>
+      <p>Copy anything from Core to make your own version. If you write a great guide or perfect a recipe, <b>suggest it to Core</b>;
+        a curator reviews it and every farm benefits. Local growers sharing what works on local soil is how a regional
+        regenerative community gets started.</p></div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Most of us learn regenerative growing from podcasts, books and forum threads, and lose half of it. Here the
+      <b>best material is curated and searchable</b>, your own discoveries sit beside it, and the AI agronomist reads both when it answers you.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>12</span></div>
+</section>
+
+<!-- ======================= CLAIMS ======================= -->
+<section class="page">
+  <div class="kicker">From reading to knowing</div>
+  <h2>Claims: the science behind the advice</h2>
+  <p class="lede">The library holds documents. <b>Claims</b> pull out what those documents actually say, one checkable
+    statement at a time, with the plant physiology behind it, how sure we are, and the passage that supports it.</p>
+
+  <div class="grid2" style="align-items:start">
+    <div>
+      <div class="mock"><div class="bar"><i></i><i></i><i></i><span>Claims</span></div>
+        <div class="body" style="font-size:8.8pt">
+          <div class="quote" style="font-size:10.5pt;margin-top:2px">“Boron is needed to move calcium into developing fruit.”</div>
+          <p><b>Why:</b> boron helps build cell walls and carries calcium into new tissue, so a shortage can look like a calcium problem.</p>
+          <p style="margin-top:6px"><span class="chip" style="background:#e7f0ea;color:#1f4d37;padding:1px 7px;border-radius:99px;font-size:7.8pt;font-weight:700">Plausible</span>
+            &nbsp;<span style="font-size:7.8pt;color:var(--muted)">Topic: nutrient uptake · Crop: tomato</span></p>
+          <p style="margin-top:6px;font-size:8.2pt"><b>Source:</b> Library item, p. 12<br>
+            <span style="color:#2f6f4f;font-weight:700">✓ quote found</span> word for word in the text</p>
+          <p style="margin-top:6px;font-size:8.2pt;background:var(--sun-soft);border-radius:6px;padding:4px 7px"><b>Claude suggests:</b> Practitioner experience (“teacher's observation, no data”) · <u>Use this rating</u></p>
+          <p style="margin-top:6px;font-size:8.2pt"><b>On this farm:</b> worked 2, didn't work 1</p>
+        </div></div>
+      <div class="caption">A claim, as you'd see it. Your rating comes first; Claude's is only a suggestion.</div>
+    </div>
+    <div>
+      <h3><span class="ico">✨</span>How claims get made</h3>
+      <ol class="steps" style="margin-top:8px">
+        <li><b>Press “Extract claims”</b> on a paper, article or talk transcript in your library.</li>
+        <li><b>Claude proposes up to 15 drafts</b> in the background. Drafts are private to editors and never reach the agronomist.</li>
+        <li><b>You review.</b> Check each against its quote, fix the wording, then Accept or Discard.</li>
+        <li><b>Rate your confidence:</b> Established, Plausible, Practitioner experience or Contested.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3><span class="ico">🔍</span>Quotes are checked</h3>
+      <p>Each quote is matched word for word against the source text. A <b>⚠ not found</b> flag tells you to check it before you trust it.</p></div>
+    <div class="card"><h3><span class="ico">🔗</span>Claims connect</h3>
+      <p>Link claims as <i>supports</i>, <i>contradicts</i>, <i>leads to</i> or <i>requires</i>, and see how an idea fits the bigger picture.</p></div>
+    <div class="card"><h3><span class="ico">🌍</span>Core and My Farm</h3>
+      <p>Curated <b>Core claims</b> are shared by every farm. Copy one to adapt it; your changes stay yours.</p></div>
+  </div>
+
+  <div class="card white" style="margin-top:12px;display:flex;gap:14px;align-items:center">
+    <span class="ico" style="width:46px;height:46px;font-size:21pt">🧑‍🌾</span>
+    <div><h3>The agronomist uses them</h3>
+      <p>When you ask a question, the best-matching accepted claims go in alongside the library excerpts, with their
+        mechanism and confidence, and the answer cites them like any other source.</p></div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Regenerative advice is full of confident one-liners. Here every one has its <b>reason, its source and an honest
+      confidence rating</b>, and <b>nothing from the AI is kept until a person accepts it</b>.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>13</span></div>
+</section>
+
+<!-- ======================= TRIALS & ALERTS ======================= -->
+<section class="page">
+  <div class="kicker">Test it on your own beds</div>
+  <h2>Trials, recommendations &amp; alerts</h2>
+  <p class="lede">Turn an idea you read into a small test, see what happened, and let your farm's own results guide the next
+    decision. Then set rules so the app speaks up before a problem grows.</p>
+
+  <div class="loop" style="margin-top:4px">
+    <div class="step"><div class="e">💡</div><b>Hypothesis</b><small>“Kelp at first flower will raise tomato Brix”</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">🧪</div><b>Trial</b><small>Treated beds vs similar control beds</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">📊</div><b>Result</b><small>Plain averages, in plain words</small></div>
+    <div class="arrow">➜</div>
+    <div class="step"><div class="e">✅</div><b>Outcome</b><small>Worked, didn't, mixed. It stays on record</small></div>
+  </div>
+
+  <div class="grid2" style="align-items:start">
+    <div>
+      <div class="mock"><div class="bar"><i></i><i></i><i></i><span>Trial · Kelp at first flower</span></div>
+        <div class="body">
+          <div class="stat-row" style="margin-top:0">
+            <div class="stat"><b>10.0°</b><span>Treated beds</span></div>
+            <div class="stat"><b>8.0°</b><span>Control beds</span></div>
+            <div class="stat"><b>+25%</b><span>Brix difference</span></div>
+          </div>
+          <p class="quote" style="font-size:9.3pt;margin:10px 0 2px">The treated beds average 10.0°, 2.0° higher (25%) than control beds (8.0°). That is the direction you predicted.</p>
+        </div></div>
+      <div class="caption">Example only. Numbers are the averages of your own records.</div>
+    </div>
+    <div>
+      <h3><span class="ico">🤝</span>Honest about small numbers</h3>
+      <p>With only a few beds per side, the trial says <b>“take it as an indication, not proof.”</b> It never claims
+        statistical certainty from a handful of beds, because weather and season explain a lot. Repeat a good result
+        before you rely on it.</p>
+      <h3 style="margin-top:10px"><span class="ico">📈</span>Season by season</h3>
+      <p>See one crop year by year across every bed that grew it: Brix, yield, vigor, pests, disease, weeds and what was applied.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3><span class="ico">📌</span>Recommendations with reasons</h3>
+      <p>Advice from the agronomist comes with the <b>claims and farm records it rests on</b>. Nothing is kept until a
+        manager presses Save. Afterwards, rate it: <i>It worked / Partly / It didn't help</i>, and the agronomist learns
+        what works on <b>your</b> farm.</p></div>
+    <div class="card"><h3><span class="ico">🔔</span>Alerts you define</h3>
+      <p>Rules like <i>Brix below 8</i>, <i>soil firmer than 300 psi</i>, <i>forecast low under 34°F</i> or a lab value
+        under a target. Each alert shows its reason and a next step, appears once, and stays quiet when dismissed until
+        the condition clears.</p></div>
+  </div>
+
+  <div class="card white" style="margin-top:12px;display:flex;gap:14px;align-items:center">
+    <span class="ico" style="width:46px;height:46px;font-size:21pt">🔄</span>
+    <div><h3>Crop rotation check</h3>
+      <p>Lists beds where the same crop family (tomato and pepper are both nightshades) grew in the previous three years,
+        so you can plan around disease carry-over before you plant.</p></div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Instead of wondering whether last year's experiment helped, you have the <b>answer on record</b>, the beds it was
+      tested on, and the reasoning behind every recommendation.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>14</span></div>
+</section>
+
+<!-- ======================= PHONE APP ======================= -->
+<section class="page">
+  <div class="kicker">Built for muddy hands</div>
+  <h2>Phone app, Quick Log &amp; notifications</h2>
+  <p class="lede">Most record keeping fails because the notebook is in the truck and your hands are dirty. RegenAgro installs on
+    your phone like an app, with big buttons for logging in the field.</p>
+
+  <div class="grid2" style="grid-template-columns:0.9fr 1.1fr;align-items:start">
+    <div style="display:flex;justify-content:center">
+      <svg viewBox="0 0 200 380" width="215" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="192" height="372" rx="28" fill="#163828"/>
+        <rect x="14" y="16" width="172" height="348" rx="20" fill="#f3f7f4"/>
+        <rect x="74" y="22" width="52" height="7" rx="3.5" fill="#163828"/>
+        <text x="100" y="56" font-family="Noto Serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1f4d37">Quick Log</text>
+        <text x="100" y="72" font-family="Fira Sans" font-size="8.5" text-anchor="middle" fill="#6b716d">Bed A-07 · Sungold tomato</text>
+        <g font-family="Fira Sans" font-size="10" font-weight="600" text-anchor="middle">
+          <rect x="26" y="86"  width="70" height="70" rx="14" fill="#2f6f4f"/><text x="61" y="118" font-size="20">👀</text><text x="61" y="144" fill="#fff">Observation</text>
+          <rect x="104" y="86" width="70" height="70" rx="14" fill="#e0a526"/><text x="139" y="118" font-size="20">🍬</text><text x="139" y="144" fill="#fff">Brix</text>
+          <rect x="26" y="164" width="70" height="70" rx="14" fill="#b0444f"/><text x="61" y="196" font-size="20">🧺</text><text x="61" y="222" fill="#fff">Harvest</text>
+          <rect x="104" y="164" width="70" height="70" rx="14" fill="#3c7ea6"/><text x="139" y="196" font-size="20">💦</text><text x="139" y="222" fill="#fff">Application</text>
+          <rect x="26" y="242" width="70" height="70" rx="14" fill="#8a5a3b"/><text x="61" y="274" font-size="20">🪱</text><text x="61" y="300" fill="#fff">Field test</text>
+          <rect x="104" y="242" width="70" height="70" rx="14" fill="#6b716d"/><text x="139" y="274" font-size="20">⏰</text><text x="139" y="300" fill="#fff">Reminder</text>
+        </g>
+        <rect x="26" y="324" width="148" height="26" rx="13" fill="#fff" stroke="#dfe5df"/>
+        <text x="100" y="341" font-family="Fira Sans" font-size="8.5" text-anchor="middle" fill="#6b716d">🔔 Ca + B foliar due today</text>
+      </svg>
+    </div>
+    <div>
+      <h3><span class="ico">⚡</span>Quick Log</h3>
+      <p>Six big buttons for <b>Observation, Brix, Harvest, Application, Field test and Reminder</b>. Stand at the bed, tap, type a number
+        and you're done. Long-press the app icon to jump straight to Quick Log or Reminders.</p>
+
+      <h3 style="margin-top:12px"><span class="ico">📲</span>Install it like an app</h3>
+      <p>Works on <b>Android, iPhone and iPad</b>, and on computers. It opens full-screen from its own icon, with no app store and no updates to install.</p>
+
+      <h3 style="margin-top:12px"><span class="ico">🔔</span>Notifications you choose</h3>
+      <ul class="ticks">
+        <li><b>Reminder alerts</b> 2 h, 1 h or 15 min before a timed job.</li>
+        <li><b>Morning summary</b>: what's due and any frost risk.</li>
+        <li><b>Low stock</b> alerts for owners and managers.</li>
+        <li>Get them by push, email or both. Tapping one opens the right page.</li>
+      </ul>
+
+      <h3 style="margin-top:12px"><span class="ico">📶</span>Works at the far end of the field</h3>
+      <p>Pages you've opened recently still open with no signal, so you can check a mix sheet or a bed's history where the Wi-Fi doesn't reach.</p>
+    </div>
+  </div>
+
+  <div class="why">
+    <div class="label">Why you'll love it</div>
+    <p>Records only help if they get made. Logging a Brix reading takes <b>about ten seconds standing at the bed</b>, so it actually
+      happens, and your helpers can do it too.</p>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>15</span></div>
+</section>
+
+<!-- ======================= TEAM, PRIVACY, GET STARTED ======================= -->
+<section class="page">
+  <div class="kicker">Your team, your data</div>
+  <h2>Bring your crew. Keep your records private.</h2>
+  <p class="lede">RegenAgro is <b>invite-only</b>. Each farm's records belong to that farm and are never visible to other farms.
+    Only the shared Core Library is common to everyone. Invite helpers and give each person the access they need.</p>
+
+  <div class="roles">
+    <div class="card"><b>👁️ Viewer</b><span>Reads everything on the farm. Good for a partner, an investor or a mentor.</span></div>
+    <div class="card"><b>🧤 Helper</b><span>Logs observations, Brix, harvests, tests, sprays and batches, and ticks off reminders.</span></div>
+    <div class="card"><b>🧭 Manager</b><span>Edits beds, plantings, recipes, materials, purchases and the farm library.</span></div>
+    <div class="card"><b>🔑 Owner</b><span>Controls farm settings, frost dates, the AI key and who's a member.</span></div>
+  </div>
+
+  <h3 style="margin-top:20px"><span class="ico">🚀</span>Getting started takes an afternoon</h3>
+  <div class="grid2" style="margin-top:8px">
+    <ol class="steps">
+      <li><b>Farm settings</b>: your ZIP code, average last spring and first fall frost dates, and time zone.</li>
+      <li><b>Add your beds</b> all at once, for example A-01 to A-30, 50 ft long, 30″ wide. Group them into blocks.</li>
+      <li><b>Crop calendar</b>: see this year's planting windows and put crops into beds. Their dates become reminders.</li>
+      <li><b>Lay out the map</b>: drag beds to where they really are.</li>
+    </ol>
+    <ol class="steps" start="5" style="counter-reset: s 4">
+      <li><b>Switch on templates</b>: soil tests, Brix walks, cover crops and other recurring jobs.</li>
+      <li><b>Look through the recipes</b> and copy the ones you'll use to your farm.</li>
+      <li><b>Install it on your phone</b> and turn on notifications.</li>
+      <li><b>Invite your helpers</b>, and add the AI agronomist if you'd like it.</li>
+    </ol>
+  </div>
+
+  <div class="grid3" style="grid-template-columns:repeat(4,1fr);margin-top:6px">
+    <div class="card" style="text-align:center"><div style="font-size:20pt">🌿</div><b style="color:var(--g-dark)">Organic &amp; regenerative</b><p>Recipes, rates and advice stay within organic practice.</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:20pt">📍</div><b style="color:var(--g-dark)">Local from day one</b><p>Crops and timings set up for zone 5b. Adjust any of them.</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:20pt">📱</div><b style="color:var(--g-dark)">Any device</b><p>Phone, tablet or computer. Nothing to install from a store.</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:20pt">🔒</div><b style="color:var(--g-dark)">Private by default</b><p>Your farm's records are only seen by people you invite.</p></div>
+  </div>
+
+  <div class="quote" style="margin-top:16px">"Every season your farm teaches you something. RegenAgro makes sure you remember it."</div>
+
+  <div class="contact">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h3 style="font-size:14pt">Interested? Let's get your farm set up.</h3>
+      <span style="font-size:9pt;color:var(--muted)">Organic &amp; regenerative growers welcome</span>
+    </div>
+    <div class="lines">
+      <div>Contact</div><div>Phone</div>
+      <div>Email</div><div>Website</div>
+    </div>
+  </div>
+  <div class="footer"><span><b>RegenAgro</b> · Feature guide</span><span>16</span></div>
+</section>
+
+</body>
+</html>

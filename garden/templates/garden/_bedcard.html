@@ -1,0 +1,8 @@
+{% load agro %}<div class="card bedcard">
+  <a href="{{ fb }}garden/beds/{{ bed.pk }}/" class="bedcard-link">
+  <b>{{ bed.name }}{% if bed.perennial %} 🌳{% endif %}</b>
+  <span class="tiny muted">{{ bed.length_ft|num:0 }} ft × {{ bed.width_in }}″</span>
+  {% with ps=by_bed|get:bed.pk %}{% for p in ps %}<span class="small">🌿 {{ p.crop.name }} <span class="muted tiny">{{ p.get_status_display }}</span></span>{% empty %}<span class="small muted">— empty —</span>{% endfor %}{% endwith %}
+  </a>
+  {% if membership.can_edit %}<form method="post" action="{{ fb }}garden/beds/{{ bed.pk }}/duplicate/" class="bedcard-dup">{% csrf_token %}<button title="Duplicate bed {{ bed.name }}" aria-label="Duplicate bed {{ bed.name }}">⧉</button></form>{% endif %}
+</div>

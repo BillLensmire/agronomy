@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block topbar %}{% endblock %}
+{% block body %}
+<div class="page narrow" style="text-align:center;padding-top:15vh">
+  <h1>🌱 You're offline</h1>
+  <p class="muted">This page hasn't been opened on this device yet, so there's no saved copy.
+    Pages you've visited recently still open without a signal.</p>
+  <p><button class="big primary" onclick="location.reload()">Try again</button></p>
+</div>
+{% endblock %}

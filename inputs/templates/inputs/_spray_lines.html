@@ -1,0 +1,15 @@
+{% load agro %}<p class="small">Fill each tank about ¾ with clean water, add the products one at a time in this order (agitating between), then top up.</p>
+<div class="table-wrap"><table class="plain calc-table">
+  <thead><tr><th>#</th><th>Add</th>{% if plan.full_tanks %}<th class="num">Per full tank<div class="tiny">{{ plan.tank_gal|num:2 }} gal × {{ plan.full_tanks }}</div></th>{% endif %}{% if plan.partial_gal > 0.005 %}<th class="num">Partial tank<div class="tiny">{{ plan.partial_gal|num:2 }} gal</div></th>{% endif %}<th class="num">Total</th><th>Rate</th><th class="num">Cost</th></tr></thead>
+  {% for ln in plan.lines %}<tr><td>{{ forloop.counter }}</td>
+    <td>{% if ln.recipe %}<a href="{{ fb }}inputs/recipes/{{ ln.recipe.pk }}/">{{ ln.name }}</a> <span class="tiny muted">stock</span>{% else %}{{ ln.name }}{% endif %}</td>
+    {% if plan.full_tanks %}<td class="num"><b>{{ ln.per_tank_text }}</b></td>{% endif %}
+    {% if plan.partial_gal > 0.005 %}<td class="num"><b>{{ ln.partial_text }}</b></td>{% endif %}
+    <td class="num">{% if ln.needs_area %}<span class="badge-warn">pick beds</span>{% else %}{{ ln.total_text }}{% endif %}</td>
+    <td class="small">{{ ln.rate }}</td>
+    <td class="num">{{ ln.cost|money }}</td></tr>
+  {% empty %}<tr><td></td><td colspan="5" class="muted">Nothing to mix — no beds in this spray, or the tank mix has no lines.</td></tr>{% endfor %}
+  <tr><td></td><td>Water, total</td>{% if plan.full_tanks %}<td></td>{% endif %}{% if plan.partial_gal > 0.005 %}<td></td>{% endif %}<td class="num">{{ plan.gallons|num:2 }} gal</td><td></td><td class="num"><b>{{ plan.cost|money }}</b></td></tr>
+</table></div>
+{% if plan.element_ppm %}<p class="small">In the tank: {% for el, p in plan.element_ppm.items %}<b>{{ el }}</b> {{ p|num:1 }} ppm{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% for w in plan.warnings %}<div class="safety">⚠ {{ w }}</div>{% endfor %}

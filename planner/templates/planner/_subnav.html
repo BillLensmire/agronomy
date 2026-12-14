@@ -1,0 +1,9 @@
+<div class="subnav">
+  <a href="{{ fb }}reminders/">Reminders</a>
+  <a href="{{ fb }}planner/" class="{% if request.path == fb|add:'planner/' %}active{% endif %}">All boards</a>
+  {% for a, label, color in nav_areas %}<a href="{{ fb }}planner/b/{{ a }}/" class="{% if area == a %}active{% endif %}"><span style="color:{{ color }}">●</span> {{ label }}</a>{% endfor %}
+  <a href="{{ fb }}planner/mine/" class="{% if '/planner/mine/' in request.path %}active{% endif %}">My tasks</a>
+  <a href="{{ fb }}planner/calendar/" class="{% if '/planner/calendar/' in request.path %}active{% endif %}">📅 Calendar</a>
+  <a href="{{ fb }}planner/templates/" class="{% if '/planner/templates/' in request.path or '/template-library/' in request.path %}active{% endif %}">🔁 Templates</a>
+  {% if membership.can_edit %}<a href="{{ fb }}planner/boards-setup/" class="{% if '/boards-setup/' in request.path %}active{% endif %}">⚙️ Boards</a>{% endif %}
+</div>

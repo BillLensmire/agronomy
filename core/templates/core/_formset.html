@@ -1,0 +1,12 @@
+{{ fs.management_form }}
+{% if fs.non_form_errors %}<div class="errorbox">{{ fs.non_form_errors }}</div>{% endif %}
+<div class="table-wrap"><table class="plain">
+  <thead><tr>{% for field in fs.empty_form.visible_fields %}<th>{% if field.name == 'DELETE' %}Remove{% else %}{{ field.label }}{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for form in fs %}
+    <tr>{% for field in form.visible_fields %}<td>{{ field }}{{ field.errors }}</td>{% endfor %}{% for h in form.hidden_fields %}{{ h }}{% endfor %}</tr>
+  {% endfor %}
+  <template id="{{ fs.prefix }}-empty"><tr>{% for field in fs.empty_form.visible_fields %}<td>{{ field }}</td>{% endfor %}{% for h in fs.empty_form.hidden_fields %}{{ h }}{% endfor %}</tr></template>
+  </tbody>
+</table></div>
+<button type="button" class="small" data-add-row="{{ fs.prefix }}">+ Add a row</button>

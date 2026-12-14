@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load ai %}
+{% block title %}{{ session }} · Agronomist{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1 class="small-h">💬 {{ session }}</h1>
+    <div class="actions">
+      {% if mine %}<form method="post" action="{{ session.url }}share/">{% csrf_token %}<button class="small" title="Let everyone on the farm read this conversation">{% if session.shared %}🔓 Shared{% else %}🔒 Private{% endif %}</button></form>{% endif %}
+      {% if can_plan and not busy %}<form method="post" action="{{ session.url }}plan/">{% csrf_token %}<button class="small" title="Have the agronomist turn this advice into tasks for you to review">🗓️ Turn into a plan</button></form>{% endif %}
+      {% if mine or membership.is_owner %}<form method="post" action="{{ session.url }}delete/" onsubmit="return confirm('Delete this conversation?')">{% csrf_token %}<button class="small">🗑</button></form>{% endif %}
+    </div></div>
+  {% if not mine %}<p class="tiny muted">Started by {{ session.owner }} and shared with the farm.</p>{% endif %}
+
+  <div class="chat">
+  {% for m in msgs %}
+    <div class="msg {{ m.role }}">
+      {% if m.role == "user" %}
+        <div class="bubble">{{ m.content|linebreaksbr }}
+          {% if m.photos.all %}<div class="row">{% for f in m.photos.all %}<a href="{{ f.url }}" target="_blank"><img class="thumb" src="{{ f.thumb_url|default:f.url }}" alt=""></a>{% endfor %}</div>{% endif %}</div>
+      {% elif m.busy %}{% include "agronomist/_poller.html" %}
+      {% elif m.status == "failed" %}
+        <div class="banner error">{{ m.error }}</div>
+        {% if mine %}<form method="post" action="{{ session.url }}m/{{ m.pk }}/retry/">{% csrf_token %}<button>Try again</button></form>{% endif %}
+      {% else %}
+        <div class="bubble prose">{{ m|ai_answer }}</div>
+        {% for d in m.drafts.all %}
+        <div class="panel draft {{ d.status }}" style="margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span>{% if d.kind == 'brix' %}🍬{% elif d.kind == 'harvest' %}🧺{% elif d.kind == 'hypothesis' %}🧪{% elif d.kind == 'recommendation' %}💡{% else %}👀{% endif %}</span>
+          <span class="grow"><b>{{ d.get_kind_display }}</b>: {{ d.summary }}{% if d.kind == 'observation' and d.data.notes %}<div class="tiny muted">{{ d.data.notes|truncatechars:200 }}</div>{% endif %}</span>
+          {% if d.status == 'pending' %}
+            {% if mine and membership.can_log %}
+            <form method="post" action="{{ session.url }}draft/{{ d.pk }}/save/">{% csrf_token %}<button class="primary">Save</button></form>
+            <form method="post" action="{{ session.url }}draft/{{ d.pk }}/discard/">{% csrf_token %}<button>Discard</button></form>{% endif %}
+          {% elif d.status == 'saved' %}<span class="chip">✓ Saved</span>{% if d.record_url %}<a class="small" href="{{ d.record_url }}">view</a>{% endif %}
+          {% else %}<span class="chip">discarded</span>{% endif %}
+        </div>{% endfor %}
+        {% if m.sources %}<div class="sources tiny">Sources: {% for s in m.sources %}<a href="{{ s.url }}">S{{ s.n }} {{ s.label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+        {% if can_plan %}<form method="post" action="{{ session.url }}m/{{ m.pk }}/note/" style="margin-top:4px">{% csrf_token %}<button class="link tiny" title="Keep this answer, with its sources, as a note in your library">📚 Save answer to library</button></form>{% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+
+  {% if mine and membership.can_log %}
+  <form method="post" enctype="multipart/form-data" class="panel ask-box">{% csrf_token %}
+    {% include "agronomist/_nokey.html" %}
+    <textarea name="q" rows="2" required placeholder="Ask a follow-up…" {% if busy %}disabled{% endif %}></textarea>
+    <div class="form-actions"><button class="primary" {% if busy or not key_ok %}disabled{% endif %}>Send</button>
+      <label class="small">📷 <input type="file" name="photos" accept="image/*" multiple {% if busy %}disabled{% endif %}></label></div>
+  </form>
+  {% endif %}
+  <p class="tiny muted">The agronomist is an AI. It can be wrong: check rates and safety notes before you mix or spray, and jar-test tank mixes.</p>
+</div>
+{% endblock %}

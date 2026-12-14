@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Alerts · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "alerts/_nav.html" %}
+  <div class="page-head"><h1>🔔 Alerts</h1>
+    {% if membership.can_edit %}<form method="post" action="{{ fb }}alerts/run/" style="display:inline">{% csrf_token %}<button>Check now</button></form>
+    <a class="btn primary" href="{{ fb }}alerts/rules/new/">New rule</a>{% endif %}</div>
+  {% if open %}{% for a in open %}
+  <section class="panel"><b>{{ a.message }}</b>
+    {% if a.bed %}<a href="{{ fb }}garden/beds/{{ a.bed_id }}/" class="small">→ bed {{ a.bed.name }}</a>{% endif %}
+    {% if a.rule.action %}<p class="small">👉 {{ a.rule.action }}</p>{% endif %}
+    {% if a.rule.claim %}<p class="tiny muted">Why: <a href="{{ fb }}knowledge/?claim={{ a.rule.claim_id }}">{{ a.rule.claim.statement|truncatechars:140 }}</a></p>{% endif %}
+    {% if membership.can_log %}<form method="post" action="{{ fb }}alerts/a/{{ a.pk }}/">{% csrf_token %}<input type="hidden" name="to" value="dismiss"><button>Dismiss until it clears</button></form>{% endif %}
+  </section>{% endfor %}
+  {% else %}<p class="muted">Nothing needs attention. Alerts are checked every few hours from your Brix, field tests, observations, lab tests and the forecast.</p>{% endif %}
+  {% if quiet %}<details><summary>{{ quiet|length }} dismissed</summary>{% for a in quiet %}<p class="small">{{ a.message }}
+    {% if membership.can_log %}<form method="post" action="{{ fb }}alerts/a/{{ a.pk }}/" style="display:inline">{% csrf_token %}<button>Show again</button></form>{% endif %}</p>{% endfor %}</details>{% endif %}
+  {% if rot %}<section class="panel"><b>🔄 {{ rot|length }} rotation conflict{{ rot|length|pluralize }} in {{ year }}</b> <a href="{{ fb }}alerts/rotation/">See them</a></section>{% endif %}
+  <h2>Rules</h2>
+  {% for r in rules %}<p class="small"><b>{{ r.name }}</b>{% if not r.active %} <span class="chip">off</span>{% endif %}<br>
+    <span class="muted">{{ r.describe }}{% if r.metric == 'frost' or r.metric == 'rain' %} in the next {{ r.days }} days{% else %} · records from the last {{ r.days }} days{% endif %}</span>
+    {% if membership.can_edit %} · <a href="{{ r.url }}">Edit</a>{% endif %}</p>
+  {% empty %}<p class="muted">No rules yet. Start from a claim (“🔔 Alert me”) or add one, e.g. <i>Brix is below 8</i> or <i>Forecast low is below 34</i>.</p>{% endfor %}
+</div>
+{% endblock %}

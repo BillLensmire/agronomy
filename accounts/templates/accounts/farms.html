@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <div class="page-head"><h1>Your farms</h1>
+    <div class="actions">{% if user.is_superuser %}<a class="btn primary" href="/accounts/farms/new/">+ New farm</a>{% endif %}</div></div>
+  <div class="cards">
+  {% for f in farms %}
+    <div class="card lib" style="--c: {{ f.color }}"><h2><a href="{{ f.base_url }}">{{ f.name }}</a></h2>
+      <div class="muted small">{{ f.zip_code }}{% if f.hardiness_zone %} · zone {{ f.hardiness_zone }}{% endif %}</div>
+      <div class="card-actions"><a class="btn" href="{{ f.base_url }}">Open</a></div></div>
+  {% empty %}
+    <div class="panel">You're not a member of any farm yet. Ask a farm owner to invite you{% if user.is_superuser %}, or <a href="/accounts/farms/new/">create a farm</a>{% endif %}.</div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

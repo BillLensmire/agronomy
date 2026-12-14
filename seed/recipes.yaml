@@ -1,0 +1,204 @@
+# Traditional regenerative DIY inputs. Amounts are typical starting points; adjust to your conditions.
+recipes:
+  - name: "IMO 1–4 · Indigenous Microorganisms (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Collect and multiply the local beneficial microbes (mostly fungi) from a healthy nearby woodland or hedgerow."
+    batch_volume: 1
+    batch_unit: lb
+    ferment_days: 14
+    default_area: soil
+    steps: |
+      1. **IMO1:** half-fill a wooden or cardboard box with slightly firm-cooked rice (not mushy). Cover it with paper towel and a loose lid.
+      2. Place it in leaf litter under healthy, undisturbed trees (deciduous is ideal). Protect it from rain and animals with a screen.
+      3. After 3–5 days, collect the rice once it is covered in white fuzzy mould. Discard black, green or orange patches.
+      4. **IMO2:** mix the IMO1 rice with an equal weight of brown sugar. Store in a crock covered with breathable paper for about 7 days (cool, dark).
+      5. **IMO3:** dilute IMO2 1:500 in water. Moisten wheat bran or rice bran (about 65 % moisture: a squeezed handful holds shape and doesn't drip), pile it up to 12 in high, and cover with straw. Turn it when the core passes 120 °F. It is ready when white mycelium runs through and it cools (5–7 days).
+      6. **IMO4:** mix IMO3 50:50 with field soil from your farm, keep it moist and covered 5–7 days, turning as needed.
+    uses: |
+      * Spread IMO4 across beds (about 1–2 lb per 100 ft²) before planting or with compost, ideally right before rain or irrigation.
+      * Microbes collected where you farm are adapted to your climate (ZIP 53036: collect in late spring to early fall, when soil is above 50 °F).
+    notes: "From Cho Han Kyu's Korean Natural Farming (KNF). The principle: use local biology and local materials with low cost and high diversity."
+
+  - name: "FPJ · Fermented Plant Juice (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Growth-stage tonic from fast-growing plant tips (e.g. comfrey, mugwort, nettle, bamboo shoots, weeds) fermented with brown sugar."
+    batch_volume: 1
+    batch_unit: gal
+    ferment_days: 7
+    components:
+      - [Brown sugar / raw sugar, 1000, g, ferment, "Equal weight to the plant material"]
+    steps: |
+      1. Before sunrise, collect vigorous growing tips. Do not wash them (the microbes on them matter).
+      2. Weigh them, chop roughly, and mix with an **equal weight of brown sugar**.
+      3. Pack into a crock, filled about ⅔ full. Put a weight on top for the first day, then cover with breathable paper.
+      4. Ferment 5–7 days in a cool, dark place. Strain. The liquid should smell sweet and alcoholic, not rotten.
+      5. Store in a loosely capped jar (it keeps fermenting).
+    uses: "Foliar or drench at **1:500–1:1000** in water during vegetative growth. Often combined with OHN and LAB."
+
+  - name: "FFJ · Fermented Fruit Juice (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Ripening-stage tonic from sweet ripe fruit (banana, papaya, mango, squash) and brown sugar."
+    batch_volume: 1
+    batch_unit: gal
+    ferment_days: 7
+    steps: |
+      1. Chop ripe sweet fruit and mix it with an equal weight of brown sugar.
+      2. Ferment in a crock ⅔ full, covered with breathable paper, 5–7 days. Strain.
+    uses: "1:500–1:1000 in the transition to flowering and fruiting (reproductive stage)."
+
+  - name: "OHN · Oriental Herbal Nutrient (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Tincture of garlic, ginger, licorice, angelica and cinnamon. Supports plant immunity and repels pests."
+    batch_volume: 1
+    batch_unit: qt
+    ferment_days: 14
+    steps: |
+      1. Ferment each herb separately with brown sugar (1:1 by weight) for 5 days.
+      2. Add beer (about ⅔ of the volume) to each and let stand 5 days. Then add distilled spirit (vodka/soju), filling the jar, and let stand 2 weeks.
+      3. Strain each and combine the tinctures. The traditional ratio is cinnamon 1 : ginger 2 : garlic 2 : licorice 2 : angelica 4.
+    uses: "1:1000 in water as a foliar spray, alone or with FPJ. Often used at the first sign of pests or disease."
+
+  - name: "LAB · Lactic Acid Bacteria serum (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Rice-wash bacteria cultured in milk. Improves decomposition, suppresses some pathogens, and helps with odour."
+    batch_volume: 1
+    batch_unit: qt
+    ferment_days: 10
+    components:
+      - [Brown rice (for IMO / LAB), 200, g, ferment, "Rinse water only"]
+      - [Raw milk, 2, l, ferment, "10 parts milk to 1 part rice-wash"]
+    steps: |
+      1. Rinse rice in water, then leave the cloudy rice-wash water loosely covered 3–5 days until it smells sour.
+      2. Add 1 part of the sour liquid to 10 parts milk. After 5–7 days the curds float.
+      3. Pour off the yellow serum (that is the LAB). Feed the curds to animals or compost them.
+      4. Store the serum refrigerated, or mix it 1:1 with brown sugar to keep it at room temperature.
+    uses: "1:1000 in water as a soil drench, foliar spray or compost inoculant."
+
+  - name: "WCA · Water-soluble Calcium (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Calcium acetate made from roasted eggshells dissolved in brown rice vinegar. The home-made version of the Ca stock."
+    batch_volume: 1
+    batch_unit: l
+    ferment_days: 10
+    components:
+      - [Eggshells, 100, g, ferment, "Membranes removed, roasted until lightly browned"]
+      - [Brown rice vinegar (or raw apple cider vinegar), 1000, ml, ferment, "About 10× the shell weight"]
+    steps: |
+      1. Remove the membranes and roast the shells until just browned (don't burn them to white ash).
+      2. Crush and add them to 10 parts vinegar by weight. Bubbles appear (CO₂ escaping).
+      3. Leave loosely covered until the bubbling stops (7–10 days). Strain.
+    uses: "1:1000 foliar at fruit set, often with WCaP. A low-cost source of complexed calcium."
+    notes: "Chemistry: CaCO₃ + 2 CH₃COOH → Ca(CH₃COO)₂ + H₂O + CO₂. This is the same calcium acetate that the Ca stock recipe uses."
+
+  - name: "WCaP · Water-soluble Calcium Phosphate (KNF)"
+    kind: ferment
+    tradition: "KNF – Cho Han Kyu"
+    summary: "Calcium phosphate from charred bones dissolved in vinegar, for the flowering/fruiting transition."
+    batch_volume: 1
+    batch_unit: l
+    ferment_days: 14
+    components:
+      - [Cooked animal bones, 100, g, ferment, "Charred over a fire until black-grey"]
+      - [Brown rice vinegar (or raw apple cider vinegar), 1000, ml, ferment, ""]
+    steps: |
+      1. Clean and char the bones. Avoid burning them to white ash.
+      2. Add them to 10 parts vinegar and let stand loosely covered for about 2 weeks. Strain.
+    uses: "1:1000 foliar during the switch from vegetative to reproductive growth."
+
+  - name: "JMS · JADAM Microbial Solution"
+    kind: ferment
+    tradition: "JADAM – Youngsang Cho"
+    summary: "Ultra-low-cost multiplication of indigenous microbes from leaf mould using boiled potato and a pinch of sea salt."
+    batch_volume: 5
+    batch_unit: gal
+    ferment_days: 3
+    default_area: soil
+    components:
+      - [Leaf mold / forest soil, 1, lb, ferment, "A handful from under healthy trees"]
+      - [Potatoes (boiled), 200, g, ferment, ""]
+      - [Sea salt, 10, g, ferment, "A pinch only"]
+    steps: |
+      1. Fill a bucket with non-chlorinated water. Leave tap water standing overnight, or use rain water.
+      2. Put the leaf mould in a cloth bag with the boiled potato. Squeeze and knead it in the water until the potato dissolves.
+      3. Add the sea salt and stir.
+      4. Keep at 68–77 °F. It's ready when a foamy film forms and the bubbling slows (1–3 days in summer).
+    uses: "Use the same day, undiluted to 1:10, as a soil drench or with irrigation. It also inoculates JLF."
+
+  - name: "JLF · JADAM Liquid Fertilizer"
+    kind: ferment
+    tradition: "JADAM – Youngsang Cho"
+    summary: "Long-ferment liquid fertiliser from local plants, weeds, fish waste or kelp, with water, leaf mould and a pinch of salt."
+    batch_volume: 30
+    batch_unit: gal
+    ferment_days: 60
+    default_area: soil
+    steps: |
+      1. Fill a drum ⅓ full with plant material (weeds, crop residues, kelp, fish waste).
+      2. Add a handful of leaf mould (or JMS) and a pinch of sea salt, then fill with water.
+      3. Cover tightly (to keep flies out). Stir now and then. Ready when the smell fades (1–6 months depending on temperature).
+    uses: "Dilute 1:20 to 1:100 for drench, 1:200+ for foliar. A JLF made from the same crop returns that crop's own mineral balance."
+
+  - name: "Actively aerated compost tea (AACT)"
+    kind: tea
+    tradition: "Soil Food Web – Elaine Ingham"
+    summary: "Extract and grow the beneficial organisms from good compost or vermicompost in aerated water. Use within hours."
+    batch_volume: 5
+    batch_unit: gal
+    ferment_days: 1
+    components:
+      - [Finished compost (biologically active), 1, lb, amendment, "Or worm castings; quality compost is everything"]
+      - [Blackstrap molasses (unsulfured), 30, ml, carbon, "About 1 oz"]
+      - [Fish hydrolysate (cold-processed), 30, ml, fertility, "Optional fungal food"]
+    steps: |
+      1. Use dechlorinated water: aerate it for an hour, or use rain water. Keep it at 65–75 °F.
+      2. Put the compost in a mesh bag (400 µm) hanging in the bucket, with strong aeration (an aquarium pump is not enough for 5 gal; use a 30–40 L/min pump).
+      3. Add the foods. Brew 18–24 hours. Should smell earthy (never sour).
+      4. Ideally check under a microscope for fungal hyphae, bacteria and protozoa.
+    uses: "Apply within 4 hours. Use it undiluted to 1:5 as a soil drench or foliar spray (filter it), early morning or evening."
+
+  - name: "Compost extract (static)"
+    kind: tea
+    tradition: "Soil Food Web – Elaine Ingham"
+    summary: "Washes the organisms off compost without brewing. Better for fungi and nematodes. Use immediately."
+    batch_volume: 5
+    batch_unit: gal
+    components:
+      - [Finished compost (biologically active), 2, lb, amendment, ""]
+    steps: |
+      1. Put the compost in a 400 µm bag. Massage it in non-chlorinated water for 5–10 minutes.
+      2. Apply right away.
+    uses: "Soil drench to reinoculate beds after tarping, transplanting or compaction. Use larger amounts than tea."
+
+  - name: "Fermented fish (home hydrolysate)"
+    kind: ferment
+    tradition: "Traditional / KNF FAA"
+    summary: "Fish scraps fermented with sugar (KNF fish amino acid) or with enzymes. Gives N and amino acids."
+    batch_volume: 1
+    batch_unit: gal
+    ferment_days: 60
+    steps: |
+      1. Chop fish waste and mix it with an equal weight of brown sugar in a crock ⅔ full (KNF FAA).
+      2. Cover with breathable paper. Ferment 3–6 months somewhere cool until the solids have dissolved.
+      3. Strain. Smell should be sweet-fishy, not putrid.
+    uses: "1:500–1:1000 in vegetative growth (an N source). Strongly attracts animals: store it secured."
+
+  - name: "Seed / transplant soak"
+    kind: general
+    tradition: "Regenerative practice"
+    summary: "Biological seed treatment: kelp + fish + humic, plus inoculants where appropriate."
+    batch_volume: 1
+    batch_unit: gal
+    components:
+      - [Liquid kelp / seaweed extract, 15, ml, fertility, "½ oz"]
+      - [Fish hydrolysate (cold-processed), 15, ml, fertility, ""]
+      - [Fulvic acid, 8, ml, carbon, ""]
+    steps: |
+      1. Mix into 1 gal of non-chlorinated water.
+      2. Soak seeds 2–8 hours (big seeds longer), or dip transplant plugs before planting. Add mycorrhizal inoculant to the dip (not for brassicas).
+    uses: "Better germination and a strong early root system."

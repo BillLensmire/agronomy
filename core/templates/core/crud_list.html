@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ crud.title }} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% block crumbs %}{% include crud.app|add:"/_subnav.html" %}{% endblock %}
+  <div class="page-head">
+    <h1>{{ crud.icon }} {{ crud.title }}</h1>
+    <div class="actions">
+      <form method="get" class="row">
+        {% if crud.search_fields %}<input type="search" name="q" value="{{ q }}" placeholder="Search…" style="width:180px">{% endif %}
+        {% for f in filters %}
+          <select name="{{ f.param }}" onchange="this.form.submit()">
+            <option value="">{{ f.label }}: all</option>
+            {% for v, l in f.choices %}<option value="{{ v }}" {% if f.value == v|stringformat:'s' %}selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        {% endfor %}
+        {% if crud.shared %}
+          <select name="scope" onchange="this.form.submit()">
+            <option value="">Core + my farm</option>
+            <option value="core" {% if scope == 'core' %}selected{% endif %}>Core only</option>
+            <option value="farm" {% if scope == 'farm' %}selected{% endif %}>My farm only</option>
+          </select>
+        {% endif %}
+      </form>
+      {% if can_add %}<a class="btn primary" href="{{ base }}new/">+ Add {{ crud.singular|lower }}</a>{% endif %}
+    </div>
+  </div>
+  {% if crud.intro %}<p class="muted">{{ crud.intro|safe }}</p>{% endif %}
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="plain">
+      <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}{% if crud.shared %}<th></th>{% endif %}{% if is_beds and membership.can_edit %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr class="link-row" onclick="if(!event.target.closest('a,button,form'))location.href='{{ r.url }}'">
+          {% for c in r.cells %}<td>{% if forloop.first %}<a href="{{ r.url }}">{{ c }}</a>{% else %}{{ c }}{% endif %}</td>{% endfor %}
+          {% if crud.shared %}<td>{% if r.core %}<span class="badge-core">CORE</span>{% else %}<span class="badge-farm">MY FARM</span>{% endif %}</td>{% endif %}
+          {% if is_beds and membership.can_edit %}<td><form method="post" action="{{ fb }}garden/beds/{{ r.obj.pk }}/duplicate/">{% csrf_token %}<button type="submit" title="Make a new bed with the same block, size and notes, then edit it">⧉ Duplicate</button></form></td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.has_other_pages %}
+  <p class="row">{% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}&q={{ q }}">← Previous</a>{% endif %}
+     <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+     {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}&q={{ q }}">Next →</a>{% endif %}</p>
+  {% endif %}
+  {% else %}
+  <div class="empty panel">Nothing here yet.{% if can_add %} <a href="{{ base }}new/">Add the first {{ crud.singular|lower }}</a>.{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

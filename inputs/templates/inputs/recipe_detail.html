@@ -1,0 +1,86 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}{{ r.name }} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head">
+    <h1>🫙 {{ r.name }}</h1>
+    {% if r.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}
+    <div class="actions">
+      {% if not r.farm_id and membership.can_edit %}{% include "core/_copy_button.html" with obj=r copy_kind="recipes" %}{% endif %}
+      {% if editable %}<a class="btn" href="{{ fb }}inputs/recipes/{{ r.pk }}/edit/">Edit</a>{% endif %}
+      {% include "core/_publish_button.html" with obj=r kind="recipes" %}
+      {% if membership.can_log %}<a class="btn primary" href="{{ fb }}inputs/batches/new/?recipe={{ r.pk }}&volume={{ vol }}&unit={{ vunit }}">🧑‍🔬 Make a batch</a>{% endif %}
+    </div>
+  </div>
+  <p class="muted">{{ r.get_kind_display }}{% if r.tradition %} · {{ r.tradition }}{% endif %}{% if r.summary %} — {{ r.summary }}{% endif %}</p>
+  {% for c in my_copies %}<div class="banner">You have your own copy: <a href="{{ fb }}inputs/recipes/{{ c.pk }}/">{{ c.name }}</a>{% if c.core_updated_since_copy %} — <b>this Core recipe changed since you copied it</b> (your copy is version {{ c.copied_version }}, Core is now {{ r.version }}).{% endif %}</div>{% endfor %}
+  {% if r.copied_from_id %}<p class="small muted">Copied from Core <a href="{{ fb }}inputs/recipes/{{ r.copied_from_id }}/">{{ r.copied_from.name }}</a>{% if r.core_updated_since_copy %} — <b>the Core original was updated since you copied it</b>; compare and adjust if needed{% endif %}.</p>{% endif %}
+
+  {% if r.safety_notes %}<div class="safety"><b>⚠ Safety:</b> {{ r.safety_notes|md }}</div>{% endif %}
+
+  <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr))">
+    <section class="panel">
+      <h2>Ingredients</h2>
+      <form method="get" class="row small" style="margin-bottom:8px">
+        <label>Batch size <input type="number" step="any" name="volume" value="{{ vol }}" style="width:90px"></label>
+        <select name="unit" style="width:auto">{% for v, l in unit_choices %}<option value="{{ v }}" {% if v == vunit %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <input type="hidden" name="tank" value="{{ tank }}"><input type="hidden" name="tank_unit" value="{{ tunit }}">
+        <button>Scale</button>
+      </form>
+      <table class="plain calc-table">
+        <thead><tr><th>Material</th><th class="num">Amount</th><th class="num">≈ oz</th><th class="num">Cost</th></tr></thead>
+        {% for x in comps %}<tr><td><a href="{{ fb }}inputs/materials/{{ x.c.material.pk }}/edit/">{{ x.c.material.name }}</a>{% if x.c.note %}<div class="tiny muted">{{ x.c.note }}</div>{% endif %}</td>
+          <td class="num"><b>{{ x.amount|num:2 }} {{ x.c.get_unit_display }}</b></td><td class="num muted">{{ x.oz|num:2 }}</td><td class="num">{{ x.cost|money }}</td></tr>{% endfor %}
+        <tr><td colspan="3"><b>Batch cost</b></td><td class="num"><b>{{ batch_cost|money }}</b></td></tr>
+      </table>
+      {% if missing_prices %}<p class="tiny muted">No price yet for: {{ missing_prices|join:", " }}. Add a purchase, or a reference price on the material.</p>{% endif %}
+      {% if r.stabilization_hours %}<p class="small">⏱ Let it stand <b>{{ r.stabilization_hours }} hours</b> before use (a reminder is created when you log a batch).</p>{% endif %}
+      {% if r.ferment_days %}<p class="small">⏱ Ferments for about <b>{{ r.ferment_days }} days</b>.</p>{% endif %}
+    </section>
+
+    {% if stock %}
+    <section class="panel">
+      <h2>Stock solution</h2>
+      <dl class="kv">
+        <dt>Element</dt><dd><b>{{ stock.element }}</b> — {{ stock.element_g|num:3 }} g ({{ stock.metal_mol|num:4 }} mol)</dd>
+        <dt>Ligand : metal</dt><dd>{{ stock.molar_ratio|num:2 }} : 1 ({{ stock.ligand_mol|num:4 }} mol ligand)</dd>
+        <dt>Stock strength</dt><dd><b>{{ stock.stock_ppm|num:0 }} ppm</b> {{ stock.element }} ({{ stock.stock_ppm|num:0 }} mg/L, on the final volume)</dd>
+        <dt>Cost split</dt><dd>{{ stock.mineral_cost|money }} mineral + {{ stock.ligand_cost|money }} chelator</dd>
+      </dl>
+      {% if audit %}<h3 class="small" style="margin-top:12px">Check of the figures the source states</h3>
+        {% for a in audit %}<div class="small">{% if a.ok %}<span class="badge-ok">✔ matches</span>{% else %}<span class="badge-bad">✖ off by {{ a.diff_pct|num:1 }}%</span>{% endif %}
+          {{ a.field|cut:"_" }}: source says {{ a.stated|num:2 }}, calculated {{ a.computed|num:2 }}</div>{% endfor %}{% endif %}
+    </section>
+    <section class="panel" style="grid-column: 1 / -1">
+      <h2>Foliar dilution</h2>
+      <form method="get" class="row small" style="margin-bottom:8px">
+        <input type="hidden" name="volume" value="{{ vol }}"><input type="hidden" name="unit" value="{{ vunit }}">
+        <label>Spray tank <input type="number" step="any" name="tank" value="{{ tank }}" style="width:90px"></label>
+        <select name="tank_unit" style="width:auto">{% for v, l in unit_choices %}<option value="{{ v }}" {% if v == tunit %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <button>Recalculate</button>
+      </form>
+      <div class="table-wrap"><table class="plain calc-table">
+        <thead><tr><th>Target</th><th class="num">ppm {{ stock.element }}</th><th class="num">Stock per tank</th><th class="num">Tanks per batch</th><th class="num">Cost per tank</th></tr></thead>
+        {% for row in table %}<tr {% if row.recommended %}style="font-weight:600;background:#f3faf5"{% endif %}><td>{{ row.label }}{% if row.recommended %} ★{% endif %}</td><td class="num">{{ row.target_ppm|num:0 }}</td>
+          <td class="num">{{ row.stock_ml|num:1 }} mL</td><td class="num">{{ row.passes_per_batch|num:1 }}</td><td class="num">{{ row.cost_per_pass|money }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="muted">No target levels set for this recipe.</td></tr>{% endfor %}
+      </table></div>
+      <p class="tiny muted">Add the stock to the tank, then top up to the full tank volume. One "tank" here is {{ tank }} {{ tunit }}. Real coverage is usually 20–50 gal/acre (about 0.5–1.2 gal per 100 ft of 30″ bed). The <a href="{{ fb }}inputs/tank-mixes/">tank mix</a> page works out gallons for the beds you choose.</p>
+    </section>
+    {% endif %}
+  </div>
+
+  {% if steps %}
+  <section class="panel"><h2>Steps</h2>
+    <ol class="step-list">{% for s in steps %}<li><label><input type="checkbox"><span>{{ s|md }}</span></label></li>{% endfor %}</ol>
+  </section>{% endif %}
+  {% if r.uses %}<section class="panel prose"><h2>How to use it</h2>{{ r.uses|md }}</section>{% endif %}
+  {% if r.notes %}<section class="panel prose"><h2>Notes &amp; corrections</h2>{{ r.notes|md }}</section>{% endif %}
+  {% if r.source_item_id %}<p class="small">📄 Source: <a href="{{ fb }}library/?item={{ r.source_item_id }}">{{ r.source_item.display_title }}</a></p>{% endif %}
+  {% if batches %}<section class="panel"><h2>Your batches</h2>{% for b in batches %}<div><a href="{{ fb }}inputs/batches/{{ b.pk }}/">{{ b }}</a> · {{ b.volume|floatformat:"-2" }} {{ b.unit }} · {{ b.cost|money }}</div>{% endfor %}</section>{% endif %}
+  {% include "inputs/_suggest.html" with obj=r kind="recipes" what="recipe" %}
+  {% if editable %}<form method="post" action="{{ fb }}inputs/recipes/{{ r.pk }}/delete/" data-confirm="Delete this recipe?">{% csrf_token %}<button class="danger">Delete recipe</button></form>{% endif %}
+  <p class="tiny muted">{% if not r.farm_id %}Core version {{ r.version }}. {% endif %}Updated {{ r.updated|date:"M j, Y" }}.</p>
+</div>
+{% endblock %}

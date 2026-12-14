@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}{{ prog.name }} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>💦 {{ prog.name }}</h1>{% if not prog.active %}<span class="badge">paused</span>{% endif %}
+    <div class="actions">
+      {% if next %}<a class="btn primary" href="{{ fb }}inputs/sprays/{{ next.pk }}/">Next spray: {{ next.date|date:"D M j" }} →</a>{% endif %}
+      {% if membership.can_edit %}<a class="btn" href="{{ fb }}inputs/spray-programs/{{ prog.pk }}/edit/">Edit</a>{% endif %}
+    </div></div>
+  <div class="kv">
+    <div><span class="muted">Tank mix</span> <a href="{{ fb }}inputs/tank-mixes/{{ prog.tank_mix.pk }}/">{{ prog.tank_mix.name }}</a> · {{ prog.get_method_display }}</div>
+    <div><span class="muted">Applicator</span> {% if prog.applicator %}<a href="{{ fb }}inputs/applicators/{{ prog.applicator.pk }}/edit/">{{ prog.applicator }}</a>{% else %}—{% endif %}</div>
+    <div><span class="muted">Targets</span> {{ prog.targets_label }}</div>
+    <div><span class="muted">Water</span> {% if prog.water_mode == "fixed" %}{{ prog.fixed_gal|num:2 }} gal each time{% else %}{{ prog.water_rate|num:2 }} gal per 100 bed-ft{% endif %}</div>
+    <div><span class="muted">Schedule</span> {{ prog.get_repeat_display }} from {{ prog.start_date|date:"M j" }} to {{ prog.end_date|date:"M j, Y" }}{% if prog.due_time %} at {{ prog.due_time|time:"g:i A" }}{% endif %}{% if prog.assignee %} · {{ prog.assignee.name }}{% endif %}</div>
+    {% if prog.justified_by %}<div><span class="muted">Justified by</span> {{ prog.justified_by }}</div>{% endif %}
+  </div>
+  {% if prog.notes %}<div class="prose small">{{ prog.notes|md }}</div>{% endif %}
+
+  <div class="row" style="gap:24px;margin:14px 0">
+    <div class="stat"><span class="muted small">Sprays done</span><b>{{ totals.done }}</b></div>
+    <div class="stat"><span class="muted small">Still planned</span><b>{{ totals.open }}</b></div>
+    <div class="stat"><span class="muted small">Spray applied</span><b>{{ totals.gallons|num:1 }} gal</b></div>
+    <div class="stat"><span class="muted small">Cost so far</span><b>{{ totals.cost|money }}</b></div>
+    <div class="stat"><span class="muted small">Planned sprays, est.</span><b>{{ totals.planned_cost|money }}</b></div>
+  </div>
+
+  <section class="panel"><h2>Each spray{% if next %} (as of {{ next.date|date:"M j" }}){% endif %}</h2>
+    <p class="small">{{ plan.coverage.beds|length }} bed{{ plan.coverage.beds|length|pluralize }} · {{ plan.coverage.bed_ft|num:0 }} bed-ft ·
+      {{ plan.coverage.sqft|num:0 }} sq ft ({{ plan.coverage.acres|num:3 }} acre) → <b>{{ plan.gallons|num:2 }} gal</b>, {{ plan.tanks_text }}.</p>
+    {% include "inputs/_spray_lines.html" %}
+    <p class="small"><a href="{{ fb }}inputs/spray-needs/?end={{ prog.end_date|date:'Y-m-d' }}">What the rest of the season needs →</a></p>
+  </section>
+
+  <section class="panel"><h2>Season</h2>
+    <div class="table-wrap"><table class="plain">
+      <thead><tr><th>Date</th><th>Status</th><th class="num">Gallons</th><th class="num">Cost</th><th></th></tr></thead>
+      {% for ev in events %}<tr>
+        <td><a href="{{ fb }}inputs/sprays/{{ ev.pk }}/">{{ ev.date|date:"D M j" }}</a></td>
+        <td>{% if ev.status == "done" %}<span class="badge-ok">done{% if ev.application %} {{ ev.application.date|date:"M j" }}{% endif %}</span>{% elif ev.status == "skipped" %}<span class="badge">skipped</span>{% if ev.note %} <span class="small muted">{{ ev.note }}</span>{% endif %}{% elif ev.date < today %}<span class="badge-bad">overdue</span>{% else %}<span class="muted">planned</span>{% endif %}</td>
+        <td class="num">{% if ev.application %}{{ ev.application.spray_volume_gal|num:2 }}{% endif %}</td>
+        <td class="num">{% if ev.application %}{{ ev.application.cost|money }}{% endif %}</td>
+        <td>{% if ev.is_open and membership.can_log %}<a href="{{ fb }}inputs/sprays/{{ ev.pk }}/record/">record</a>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">No sprays — check the dates, or the program is paused.</td></tr>{% endfor %}
+    </table></div>
+  </section>
+</div>
+{% endblock %}

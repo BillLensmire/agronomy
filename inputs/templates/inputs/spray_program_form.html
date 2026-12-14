@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if prog %}{{ prog.name }}{% else %}New spray program{% endif %} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>💦 {% if prog %}Edit {{ prog.name }}{% else %}New spray program{% endif %}</h1></div>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="errorbox">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="panel"><h2>What</h2>{% include "inputs/_some_fields.html" with names="name tank_mix method applicator" %}</div>
+    <div class="panel"><h2>Where</h2>
+      <p class="small muted">Pick any mix. A block means every active bed in it. A crop means the beds where it is planted
+        that year, worked out again on each spray date (only the planted length of the bed counts).</p>
+      {% include "inputs/_some_fields.html" with names="blocks crops beds" %}</div>
+    <div class="panel"><h2>Water</h2>
+      <p class="small muted">By area: bed-feet ÷ 100 × gallons per 100 ft. Leave the rate blank to use the applicator's
+        calibrated output. Fixed: the same volume each time (a 2-gal can on the herb bed).</p>
+      {% include "inputs/_some_fields.html" with names="water_mode gal_per_100ft fixed_gal" %}</div>
+    <div class="panel"><h2>When</h2>
+      {% include "inputs/_some_fields.html" with names="start_date due_time repeat until until_first_frost assignee active" %}
+      {% if prog %}<p class="small muted">Changing the dates or the repeat rebuilds the planned sprays. Recorded and skipped sprays are kept.</p>{% endif %}</div>
+    <div class="panel"><h2>Records</h2>{% include "inputs/_some_fields.html" with names="justified_by notes" %}</div>
+    <div class="form-actions"><button class="primary big">Save</button><a href="{% if prog %}{{ fb }}inputs/spray-programs/{{ prog.pk }}/{% else %}{{ fb }}inputs/spray-programs/{% endif %}">Cancel</a></div>
+  </form>
+  {% if prog %}<form method="post" action="{{ fb }}inputs/spray-programs/{{ prog.pk }}/delete/" data-confirm="Delete this program and its planned sprays? Recorded applications are kept.">{% csrf_token %}<button class="danger">Delete program</button></form>{% endif %}
+</div>
+{% endblock %}

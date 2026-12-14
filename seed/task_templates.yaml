@@ -1,0 +1,192 @@
+# Recurring regenerative jobs for a zone-5 U-pick market garden (Core). Farms switch on the ones they want
+# at Planner → Templates; each lands on its board as a reminder ~2 months ahead, every year.
+# anchor: fixed (month/day) | last_frost | first_frost (the farm's AVERAGE frost dates), offset_days ± from it.
+# repeat + end_*: in-season repeats that stop by themselves (e.g. weekly until 2 weeks before first frost).
+templates:
+  # ---------------- Soil ----------------
+  - title: "Fall soil samples to the lab (same beds, same depth, same month every year)"
+    area: soil
+    anchor: first_frost
+    offset_days: -14
+    notes: |
+      Sample in the **same window every year** so results compare. 6–8 cores per bed or block at 0–6",
+      mixed in a clean plastic bucket. Ask for a base-saturation (Albrecht) test plus trace elements
+      (e.g. Logan Labs Standard + Paste, or Ward S3). Record it under Garden → Lab tests and attach the PDF.
+      Fall results leave time to plan lime, gypsum and trace minerals before spring.
+  - title: "Spring soil temperature check before direct sowing (4\" depth, 8 AM)"
+    area: soil
+    anchor: last_frost
+    offset_days: -28
+    repeat: every_third_day
+    end_anchor: last_frost
+    end_offset_days: 21
+    notes: |
+      Peas and spinach germinate from 40 °F, carrots and beets from 50 °F, beans and squash need 60 °F+,
+      peppers and melons 65 °F. Log it as a field test (soil temp) or a manual reading `soil_temp_f`.
+      A sensor on the Weather page can do this for you.
+  - title: "Spring soil health check: slake, infiltration, worms, penetrometer"
+    area: soil
+    anchor: last_frost
+    offset_days: 7
+    notes: |
+      The Soil Health Institute's in-field set, logged as a Field test per block: slake test (aggregate stability),
+      single-ring infiltration (minutes per inch), earthworms in one shovel (10+ per ft² is good), and depth
+      to 300 psi with the penetrometer. Repeat in fall to see the year's change.
+  - title: "Fall soil health check: slake, infiltration, worms, penetrometer"
+    area: soil
+    anchor: first_frost
+    offset_days: -21
+    notes: "The same four tests as spring, in the same spots, so you can compare."
+  - title: "Sow fall cover crop (oats + peas, or cereal rye after Oct 1)"
+    area: soil
+    anchor: first_frost
+    offset_days: -42
+    notes: |
+      Keep living roots in the ground (Gabe Brown's principle 4). Oats + field peas winter-kill in zone 5 and
+      leave an easy mulch for early beds. After about Oct 1 switch to cereal rye (+ hairy vetch) to overwinter.
+      Broadcast and rake in, or tarp-terminate in spring.
+  - title: "Turn the compost pile / check temperature"
+    area: soil
+    anchor: last_frost
+    offset_days: -14
+    repeat: bi_weekly
+    end_anchor: first_frost
+    end_offset_days: 14
+    notes: "Thermophilic piles should reach 131–160 °F (Ingham). Turn when it drops below ~130 °F or tops 160 °F."
+  - title: "Make a batch of biologically active compost extract / tea for transplant beds"
+    area: soil
+    anchor: last_frost
+    offset_days: -5
+    notes: |
+      Dr. Ingham: extract (not a long brew) from finished, fungal-rich compost, applied to the soil the day
+      before transplanting. Check under the microscope if you can. Use within 4 hours.
+  - title: "Collect IMO-1 (indigenous microorganisms) from the woods edge"
+    area: soil
+    anchor: fixed
+    month: 9
+    day: 15
+    notes: "KNF: cooked rice in a wooden box under leaf litter for 3–5 days, then IMO-2 with brown sugar. See the KNF recipes."
+
+  # ---------------- Crops ----------------
+  - title: "Order seed and check germination of saved seed"
+    area: crops
+    anchor: fixed
+    month: 1
+    day: 10
+    notes: "Popular U-pick varieties sell out by February. Rag-doll test saved seed: 10 seeds, damp paper towel, 7 days."
+  - title: "Start onions and leeks indoors"
+    area: crops
+    anchor: last_frost
+    offset_days: -70
+    notes: "Long-day onions for Wisconsin. Trim tops to 4\" to keep them sturdy."
+  - title: "Harden off transplants (a week outside, sheltered)"
+    area: crops
+    anchor: last_frost
+    offset_days: -10
+  - title: "Weekly Brix walk (same plants, same time of day)"
+    area: crops
+    anchor: last_frost
+    offset_days: 21
+    repeat: weekly
+    end_anchor: first_frost
+    end_offset_days: 0
+    notes: |
+      Refractometer readings rise and fall through the day, so take them at the same time each week (mid-morning).
+      Log under Garden → Brix with the tissue (new leaf, fruit). Rising Brix is the simplest sign that your
+      nutrition program is working (Reams, Kempf).
+  - title: "Sap analysis: new and old leaf samples"
+    area: crops
+    anchor: last_frost
+    offset_days: 28
+    repeat: bi_weekly
+    end_anchor: first_frost
+    end_offset_days: -28
+    notes: |
+      John Kempf: paired new-leaf / old-leaf samples every 2 weeks during active growth show what is moving in the
+      plant before deficiencies show. Pick indicator crops (e.g. tomato, a brassica, a cucurbit). Ship
+      Monday–Wednesday so samples don't sit over a weekend.
+  - title: "Plant Health Pyramid observation round"
+    area: crops
+    anchor: last_frost
+    offset_days: 14
+    repeat: weekly
+    end_anchor: first_frost
+    end_offset_days: 0
+    notes: "Walk the blocks and log an Observation per bed: Pyramid level, vigor and pest/disease/weed pressure, with photos."
+  - title: "Foliar nutrition pass (calcium + boron at flowering / fruit set)"
+    area: crops
+    anchor: last_frost
+    offset_days: 35
+    repeat: bi_weekly
+    end_anchor: first_frost
+    end_offset_days: -35
+    notes: |
+      Use a tank mix from Inputs (e.g. Full-spectrum foliar). Spray early morning or evening, under 80 °F,
+      with fine droplets. Check sap or Brix results first: feed what the plant is short of, not a fixed recipe.
+  - title: "Plant garlic and mulch"
+    area: crops
+    anchor: first_frost
+    offset_days: 21
+    notes: "Largest cloves, 6\" apart, 2\" deep; mulch with 4\" of straw after the ground starts to freeze."
+  - title: "Mulch strawberries for winter"
+    area: crops
+    anchor: first_frost
+    offset_days: 35
+    notes: "When soil reaches ~20 °F or after several nights in the low 20s, cover with 3–4\" of clean straw."
+  - title: "Pull strawberry mulch (keep it in the aisles for late frosts)"
+    area: crops
+    anchor: last_frost
+    offset_days: -35
+
+  # ---------------- Pest & Weed ----------------
+  - title: "Scout yellow sticky cards and undersides of leaves"
+    area: pest
+    anchor: last_frost
+    offset_days: 14
+    repeat: weekly
+    end_anchor: first_frost
+    end_offset_days: -14
+    notes: |
+      Insects are a symptom: aphids and whiteflies point to excess free nitrogen (Pyramid level 2). Log what you
+      see as an Observation with pressure scores. Trend them against your Brix readings.
+  - title: "Squash vine borer watch: cover or re-sow zucchini"
+    area: pest
+    anchor: fixed
+    month: 6
+    day: 20
+    notes: "Adults fly late June to mid-July in southern Wisconsin. Netting until flowering, or a second succession in early July."
+  - title: "Flame-weed / stale seedbed before carrots and beets"
+    area: pest
+    anchor: last_frost
+    offset_days: -14
+    notes: "Prepare the bed, water, wait 7–10 days for weeds to germinate, flame just before carrots emerge."
+  - title: "Mow or tarp field edges before weeds set seed"
+    area: pest
+    anchor: fixed
+    month: 7
+    day: 15
+
+  # ---------------- General ----------------
+  - title: "Start irrigation: flush lines, check drip tape and filters"
+    area: general
+    anchor: last_frost
+    offset_days: -7
+  - title: "Winterize irrigation (blow out lines, bring in timers)"
+    area: general
+    anchor: first_frost
+    offset_days: 10
+  - title: "Clean and calibrate sprayer and refractometer"
+    area: general
+    anchor: last_frost
+    offset_days: -21
+    notes: "Refractometer: distilled water should read 0.0 at room temperature. Sprayer: measure gallons per 100 bed-feet."
+  - title: "U-Pick opening prep: signs, scales, containers, field map"
+    area: general
+    anchor: last_frost
+    offset_days: 30
+  - title: "Season review: records, yields, Brix trends, next year's rotation"
+    area: general
+    anchor: fixed
+    month: 12
+    day: 1
+    notes: "Compare this year's lab tests, Brix and yields per bed. Decide amendments and the rotation before you order seed."

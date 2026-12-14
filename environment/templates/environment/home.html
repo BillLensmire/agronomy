@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Weather & sensors · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">{% include "weather/_subnav.html" %}
+  <div class="page-head"><h1>🌦️ Weather &amp; sensors</h1>
+    <div class="actions">
+      {% if membership.can_log %}<form method="post" action="{{ fb }}weather/refresh/" class="row">{% csrf_token %}
+        <button title="Fetch from Open-Meteo now">↻ Refresh</button>
+        {% if season.days < 30 %}<button name="backfill" value="1" title="Load every day since Jan 1 (for GDD and rain totals)">Load season</button>{% endif %}
+      </form>{% endif %}
+      {% if membership.can_log %}<a class="btn primary" href="{{ fb }}weather/readings/new/?next={{ fb }}weather/">＋ Reading</a>{% endif %}
+    </div></div>
+
+  {% if not located %}<div class="banner">Add the farm's ZIP code (or latitude/longitude) in <a href="{{ fb }}settings/">Farm settings</a> to get weather automatically.</div>{% endif %}
+  {% if frosts %}<div class="banner frost">❄ <b>Frost risk</b>: {% for f in frosts %}{{ f.date|date:"D M j" }} (low {{ f.tmin_f|floatformat:0 }}°F){% if not forloop.last %}, {% endif %}{% endfor %}. Cover tender crops the evening before.</div>{% endif %}
+
+  <div class="grid-cards">
+    <section class="panel">
+      <h2>Today {% if today_w %}<span class="muted small">{{ today|date:"D M j" }}</span>{% endif %}</h2>
+      {% if today_w %}
+      <div class="wx-today"><b>{{ today_w.tmax_f|floatformat:0 }}°</b> / {{ today_w.tmin_f|floatformat:0 }}°F</div>
+      <div class="small">💧 {{ today_w.precip_in|floatformat:2 }} in · 🌡️ soil {{ today_w.soil_temp_f|floatformat:0|default:"—" }}°F · 💨 {{ today_w.wind_max_mph|floatformat:0 }} mph · ET₀ {{ today_w.et0_in|floatformat:2 }} in</div>
+      {% else %}<p class="muted">No weather yet.{% if located %} It arrives within the hour, or press Refresh.{% endif %}</p>{% endif %}
+      <div class="stats-row small">
+        <div class="stat"><b>{{ season.gdd }}</b>GDD (base 50) since {{ season.since|date:"M j"|default:"Jan 1" }}</div>
+        <div class="stat"><b>{{ season.rain }}″</b>rain this year</div>
+        <div class="stat"><b>{{ rain_7d|floatformat:2 }}″</b>rain, last 7 days</div>
+      </div>
+      {% if lf %}<p class="tiny muted">Average frosts: last {{ lf|date:"M j" }}, first {{ ff|date:"M j" }}.{% if season.days < 30 %} GDD is only counted for the days loaded: use “Load season”.{% endif %}</p>{% endif %}
+      {% if last_update %}<p class="tiny muted">Open-Meteo, updated {{ last_update|timesince }} ago.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>📡 Sensors {% if membership.can_edit %}<a class="small" style="margin-left:auto" href="{{ fb }}weather/sensors/new/">＋ Add device</a>{% endif %}</h2>
+      {% for d in devices %}
+        <div class="sensor"><a href="{{ fb }}weather/sensors/{{ d.pk }}/"><b>{{ d.name }}</b></a>
+          <span class="tiny muted">{% if d.bed %}bed {{ d.bed.name }}{% elif d.block %}{{ d.block.name }}{% endif %}
+            · {% if d.last_seen %}seen {{ d.last_seen|timesince }} ago{% else %}never reported{% endif %}{% if not d.active %} · off{% endif %}</span>
+          <div class="small">{% for r in d.latest_readings %}<span class="pill">{{ r.metric }} <b>{{ r.value|floatformat:"-1" }}</b>{{ r.unit }}</span> {% empty %}<span class="muted">No readings yet.</span>{% endfor %}</div>
+        </div>
+      {% empty %}<p class="muted small">No devices. A Raspberry Pi with a soil moisture or temperature probe can post readings: add a device to get its token, then see <a href="/help/environment/">Help → Weather &amp; sensors</a>.</p>{% endfor %}
+    </section>
+  </div>
+
+  {% if forecast %}
+  <h2>Next {{ forecast|length }} days</h2>
+  <div class="wx-strip">{% for w in forecast %}
+    <div class="wx-day{% if w.frost_alert %} frost{% endif %}"><div class="tiny">{{ w.date|date:"D j" }}</div><b>{{ w.tmax_f|floatformat:0 }}°</b><div>{% if w.frost_alert %}❄ {% endif %}{{ w.tmin_f|floatformat:0 }}°</div><div class="tiny muted">💧{{ w.precip_in|floatformat:2 }}</div></div>
+  {% endfor %}</div>
+  {% endif %}
+
+  <div class="grid-wide" style="margin-top:16px">
+    <section class="panel">
+      <h2>Last two weeks</h2>
+      {% if charts %}<div class="chart-grid">
+        <div><div class="small muted">Temperature (°F)</div>{{ charts.temps }}</div>
+        <div><div class="small muted">Rain (inches per day)</div>{{ charts.rain }}</div>
+      </div>{% endif %}
+      <div class="table-wrap"><table class="plain small nowrap">
+        <thead><tr><th>Day</th><th>High</th><th>Low</th><th>Rain</th><th>Soil</th><th>ET₀</th><th>GDD</th></tr></thead>
+        {% for w in past %}<tr><td>{{ w.date|date:"D M j" }}</td><td>{{ w.tmax_f|floatformat:0 }}°</td><td>{% if w.frost_alert %}❄ {% endif %}{{ w.tmin_f|floatformat:0 }}°</td><td>{{ w.precip_in|floatformat:2 }}</td><td>{{ w.soil_temp_f|floatformat:0 }}°</td><td>{{ w.et0_in|floatformat:2 }}</td><td>{{ w.gdd|floatformat:0 }}</td></tr>
+        {% empty %}<tr><td colspan="7" class="muted">No data yet.</td></tr>{% endfor %}
+      </table></div>
+    </section>
+    <section class="panel">
+      <h2>📏 Manual readings <a class="small" style="margin-left:auto" href="{{ fb }}weather/readings/">All →</a></h2>
+      {% for m in manual %}<div class="small">{{ m.date|date:"M j" }} · <b>{{ m.metric }}</b> {{ m.value|floatformat:"-2" }}{{ m.unit }}{% if m.bed %} · bed {{ m.bed.name }}{% elif m.block %} · {{ m.block.name }}{% endif %}{% if m.notes %} — {{ m.notes|truncatechars:50 }}{% endif %}</div>
+      {% empty %}<p class="muted small">Rain gauge, soil thermometer, moisture meter… <a href="{{ fb }}weather/readings/new/?metric=rain_in">Log one</a>.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

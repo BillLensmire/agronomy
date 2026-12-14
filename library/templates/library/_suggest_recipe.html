@@ -1,0 +1,10 @@
+{% load agro %}{# r = a Recipe #}
+<p class="small"><b>{{ r.name }}</b> · {{ r.get_kind_display }}{% if r.tradition %} · {{ r.tradition }}{% endif %} · batch {{ r.batch_volume|floatformat:"-2" }} {{ r.batch_unit }}{% if r.target_element %} · target {{ r.target_element }}{% endif %}</p>
+{% if r.summary %}<p class="small muted">{{ r.summary }}</p>{% endif %}
+<table class="grid small"><tr><th>Ingredient</th><th>Amount</th><th>Role</th></tr>
+{% for c in r.components.all %}<tr><td>{{ c.material.name }} {% if c.material.farm_id %}<span class="badge-farm">FARM</span>{% endif %}</td><td>{{ c.amount|floatformat:"-3" }} {{ c.unit }}</td><td>{{ c.role }}{% if c.note %} — {{ c.note }}{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No ingredients</td></tr>{% endfor %}
+</table>
+{% with a=r.analyze %}{% if a %}<p class="small">Calculator: <b>{{ a.stock_ppm|num:0 }} ppm {{ r.target_element }}</b> · ligand:metal {{ a.molar_ratio|num:2 }} · ingredient cost ≈ {{ a.batch_cost|money }} (Core prices)</p>{% endif %}{% endwith %}
+{% if r.targets.all %}<p class="small">Targets: {% for t in r.targets.all %}{{ t.label }} {{ t.ppm|floatformat:"-1" }} ppm{% if t.recommended %} ★{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% if r.steps %}<details><summary>Steps</summary><div class="prose">{{ r.steps|md }}</div></details>{% endif %}
+{% if r.uses or r.notes or r.safety_notes %}<details><summary>Uses, notes &amp; safety</summary><div class="prose">{{ r.uses|md }}{{ r.notes|md }}{% if r.safety_notes %}<p><b>⚠ Safety:</b></p>{{ r.safety_notes|md }}{% endif %}</div></details>{% endif %}

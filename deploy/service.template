@@ -1,0 +1,54 @@
+[Unit]
+Description=__APP_NAME__ (gunicorn)
+After=network.target __DB_SERVICE_AFTER__
+
+# Install as /etc/systemd/system/__APP_NAME__.service. Replace __APP_NAME__, __APP_DIR__, __WSGI_MODULE__
+# (e.g. myproject.wsgi). STANDARD.md E.6.
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=__APP_DIR__
+# Creates /run/__APP_NAME__ owned by www-data for the socket.
+RuntimeDirectory=__APP_NAME__
+# Creates /var/lib/__APP_NAME__ owned by www-data: the one place the app may write (uploads, and the
+# SQLite database when DB_ENGINE=sqlite).
+StateDirectory=__APP_NAME__
+StateDirectoryMode=0700
+ExecStart=__APP_DIR__/venv/bin/gunicorn __WSGI_MODULE__:application \
+    --workers 3 --timeout 30 --limit-request-line 4094 --limit-request-fields 50 \
+    --bind unix:/run/__APP_NAME__/gunicorn.sock --no-control-socket \
+    --access-logfile - --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+TimeoutStopSec=30
+
+# Sandbox: the app only reads its own folder and talks to its database (Postgres, or the SQLite file under StateDirectory) and the socket.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectProc=invisible
+ProtectClock=true
+ProtectHostname=true
+RestrictRealtime=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# gunicorn chowns its unix socket after binding; @privileged would block that.
+SystemCallFilter=@chown
+SystemCallErrorNumber=EPERM
+UMask=0077
+# MemoryDenyWriteExecute is intentionally off (breaks some Python extension modules).
+
+[Install]
+WantedBy=multi-user.target

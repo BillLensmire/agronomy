@@ -1,0 +1,29 @@
+<li class="rem {% if t.completed %}done{% endif %}" data-id="{{ t.pk }}" {% if not compact %}draggable="true"{% endif %} data-move-url="{{ fb }}reminders/{{ t.pk }}/move/">
+  {% if membership.can_log %}<label class="switch" title="Done"><input type="checkbox" data-toggle-url="{{ fb }}reminders/{{ t.pk }}/toggle/" {% if t.completed %}checked{% endif %}><span class="slider"></span></label>{% endif %}
+  {% if not compact %}<span class="grip" title="Drag to another day">⣿</span>{% endif %}
+  <div class="body">
+    <a class="title {% if t.priority == 1 %}prio-1{% endif %}" href="{{ fb }}reminders/{{ t.pk }}/edit/?next={{ request.get_full_path|urlencode }}">{% if t.priority == 1 %}❗ {% endif %}{{ t.title }}</a>
+    <div class="meta">
+      <span class="area" style="background:{{ t.area_color }}">{{ t.area_label }}</span>
+      {% if compact and t.due_date %}<span>{{ t.due_date|date:"D M j" }}</span>{% endif %}
+      {% if t.due_time %}<span>🕑 {{ t.due_time|time:"g:i A" }}</span>{% endif %}
+      {% if t.repeat_label %}<span class="pill">↻ {{ t.repeat_label }}</span>{% endif %}
+      {% if t.has_notifications %}<span class="alert-ico" title="Email alert set">⏰</span>{% endif %}
+      {% if t.bed %}<a class="pill" href="{{ fb }}garden/beds/{{ t.bed_id }}/">🛏️ {{ t.bed.name }}</a>{% endif %}
+      {% if t.visibility == 'private' %}<span class="pill">🔒 just me</span>{% endif %}
+      {% if t.assignee %}<span class="pill">👤 {{ t.assignee.name }}</span>{% endif %}
+      {% if t.source_type_id %}{% with u=t.source_url %}{% if u %}<a class="pill" href="{{ u }}">↗ source</a>{% endif %}{% endwith %}{% endif %}
+      {% if t.notes %}<span title="{{ t.notes }}">📝 {{ t.notes|truncatechars:60 }}</span>{% endif %}
+    </div>
+  </div>
+  {% if membership.can_log and not compact %}
+  <details class="menu"><summary>⋮</summary>
+    <div class="menu-box">
+      <a href="{{ fb }}reminders/{{ t.pk }}/edit/?next={{ request.get_full_path|urlencode }}">✏️ Edit</a>
+      <form method="post" action="{{ fb }}reminders/{{ t.pk }}/move/">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="days" value="0">📍 Today</button><button name="days" value="1">➡️ Tomorrow</button><button name="days" value="7">⏭️ Next week</button></form>
+      <form method="post" action="{{ fb }}reminders/{{ t.pk }}/move/" class="row" style="padding:2px 8px">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="date" name="due_date" value="{{ t.due_date|date:'Y-m-d' }}" style="flex:1"><button class="btn" style="width:auto">Move</button></form>
+      <a class="danger-text" href="{{ fb }}reminders/{{ t.pk }}/delete/?next={{ request.get_full_path|urlencode }}">🗑️ Delete</a>
+    </div>
+  </details>
+  {% endif %}
+</li>

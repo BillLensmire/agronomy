@@ -1,0 +1,17 @@
+{% comment %}Farm managers propose a recipe / tank mix for Core. Needs obj, kind, what ("recipe"/"tank mix").{% endcomment %}
+{% if obj.farm_id and membership.can_edit and not can_curate %}
+<details class="panel"><summary>💡 Suggest this {{ what }} for the Core Library</summary>
+  <p class="small muted">Core Curators review suggestions. If approved, every farm can see and copy it. Any farm-only
+    materials{% if kind == "tank-mixes" %} or recipes{% endif %} it uses are added to Core too. The curator reviews
+    the {{ what }} as it is <i>when they approve it</i>, so finish your changes first.</p>
+  <form method="post" action="{{ fb }}suggest/{{ kind }}/{{ obj.pk }}/" class="stack" style="margin-top:8px">{% csrf_token %}
+    {% if obj.copied_from_id and not obj.copied_from.farm_id %}
+      <label class="small"><input type="radio" name="as" value="change" checked> as an improvement to the Core {{ what }} it was copied from (“{{ obj.copied_from }}”)</label>
+      <label class="small"><input type="radio" name="as" value="new"> as a new Core {{ what }}</label>
+    {% endif %}
+    <textarea name="message" rows="3" placeholder="What did you change, and what results did you see? (Brix, sap tests, crop response)"></textarea>
+    <div><button class="primary">Send suggestion</button></div>
+  </form>
+  {% for s in my_suggestions %}<div class="small muted">Suggested {{ s.created|date:"M j" }}{% if s.as_change %} (as a change){% endif %} — <b>{{ s.get_status_display }}</b>{% if s.review_note %}: {{ s.review_note }}{% endif %}</div>{% endfor %}
+</details>
+{% endif %}

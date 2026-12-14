@@ -1,0 +1,10 @@
+{% load agro %}{# t = a TankMix #}
+<p class="small"><b>{{ t.name }}</b> · {{ t.method }} · {{ t.tank_volume|floatformat:"-2" }} {{ t.tank_unit }} tank</p>
+{% if t.purpose %}<p class="small muted">{{ t.purpose }}</p>{% endif %}
+<table class="grid small"><tr><th>#</th><th>Stock / material</th><th>Rate</th><th>Note</th></tr>
+{% for ln in t.lines.all %}<tr><td>{{ forloop.counter }}</td>
+  <td>{% if ln.recipe %}{{ ln.recipe.name }}{% if ln.recipe.farm_id %} <span class="badge-farm">FARM</span>{% endif %}{% else %}{{ ln.material.name }}{% if ln.material.farm_id %} <span class="badge-farm">FARM</span>{% endif %}{% endif %}</td>
+  <td>{% if ln.target_ppm %}{{ ln.target_ppm|floatformat:"-1" }} ppm{% elif ln.rate_percent %}{{ ln.rate_percent|floatformat:"-2" }} %{% elif ln.rate_per_gal %}{{ ln.rate_per_gal|floatformat:"-3" }} /gal{% endif %}</td>
+  <td>{{ ln.note }}</td></tr>{% endfor %}
+</table>
+{% if t.mixing_notes %}<details><summary>Mixing notes</summary><div class="prose">{{ t.mixing_notes|md }}</div></details>{% endif %}

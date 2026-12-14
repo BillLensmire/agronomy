@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Rule · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "alerts/_nav.html" %}
+  <div class="page-head"><h1>{% if r.pk %}Edit rule{% else %}New rule{% endif %}</h1></div>
+  {% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+  <form method="post" class="panel stack">{% csrf_token %}
+    <label>Name<input type="text" name="name" value="{{ r.name }}" required></label>
+    <div class="grid2"><label>Watch<select name="metric">{% for v, l in metrics %}<option value="{{ v }}" {% if r.metric == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Lab value name <span class="muted tiny">only for lab values</span><input type="text" name="lab_key" value="{{ r.lab_key }}"></label></div>
+    <div class="grid2"><label>When it<select name="op">{% for v, l in ops %}<option value="{{ v }}" {% if r.op == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>This number<input type="number" step="any" name="threshold" value="{{ r.threshold|default_if_none:'' }}" required></label></div>
+    <label>Days <span class="muted tiny">records this recent count; forecasts look this far ahead</span><input type="number" name="days" value="{{ r.days|default:14 }}" min="1" max="365"></label>
+    <label>Why (the claim behind it)<select name="claim"><option value="">— none —</option>{% for c in claims %}<option value="{{ c.pk }}" {% if r.claim_id == c.pk %}selected{% endif %}>{{ c.statement|truncatechars:110 }}</option>{% endfor %}</select></label>
+    <label>What to do when it fires<textarea name="action" rows="2">{{ r.action }}</textarea></label>
+    <label><input type="checkbox" name="active" {% if r.active %}checked{% endif %}> On</label>
+    <button class="primary">Save rule</button></form>
+  {% if r.pk %}<form method="post" action="{{ fb }}alerts/rules/{{ r.pk }}/delete/" data-confirm="Delete this rule and its alerts?">{% csrf_token %}<button class="danger">Delete rule</button></form>{% endif %}
+</div>
+{% endblock %}

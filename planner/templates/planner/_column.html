@@ -1,0 +1,11 @@
+<div class="kcol" data-status="{{ s }}" {% if lane_area %}data-area="{{ lane_area }}"{% endif %}>
+  <h3>{{ label }} <span class="count">{{ cards|length }}</span></h3>
+  <div class="kcards">{% for t in cards %}{% include "planner/_card.html" %}{% endfor %}</div>
+  {% if membership.can_log and s != 'done' and lane_area %}
+  <form class="kadd" method="post" action="{{ fb }}planner/cards/add/">{% csrf_token %}
+    <input type="hidden" name="area" value="{{ lane_area }}"><input type="hidden" name="status" value="{{ s }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="text" name="title" placeholder="+ Add a card…" required>
+  </form>
+  {% endif %}
+</div>

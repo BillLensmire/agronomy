@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">{% include "weather/_subnav.html" %}
+  <div class="page-head"><h1>📡 {% if d %}Edit {{ d.name }}{% else %}New sensor device{% endif %}</h1></div>
+  <form method="post" class="stack-form panel">{% csrf_token %}
+    {% include "core/_fields.html" %}
+    {% if not d %}<p class="small muted">After saving you get the device's token, once. Only a hash of it is stored.</p>{% endif %}
+    <div class="form-actions"><button class="primary big">Save</button><a href="{% if d %}{{ fb }}weather/sensors/{{ d.pk }}/{% else %}{{ fb }}weather/{% endif %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

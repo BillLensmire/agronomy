@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <div class="page-head"><h1>👥 Users of {{ farm.name }}</h1><div class="actions"><a class="btn" href="{{ fb }}settings/">⚙️ Settings</a></div></div>
+
+  <div class="panel"><h2>Users</h2>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Person</th><th>Role</th><th>Joined</th><th>Last sign-in</th><th></th></tr></thead>
+    {% for m in members %}
+    <tr><td>{{ m.user.name }}{% if m.user == user %} <span class="chip">you</span>{% endif %} <span class="muted small">{{ m.user.email }}</span></td>
+      <td><form method="post" action="{{ fb }}members/{{ m.pk }}/" class="row">{% csrf_token %}<input type="hidden" name="action" value="role">
+        <select name="role" onchange="this.form.submit()" aria-label="Role of {{ m.user.email }}">{% for v, l in roles %}<option value="{{ v }}" {% if m.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></td>
+      <td class="small muted">{{ m.created|date:"M j, Y" }}</td>
+      <td class="small muted">{{ m.user.last_login|date:"M j, Y"|default:"never" }}</td>
+      <td><form method="post" action="{{ fb }}members/{{ m.pk }}/" data-confirm="Remove {{ m.user.email }} from this farm?">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="danger">Remove</button></form></td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No users yet. Invite the farm's owner below.</td></tr>
+    {% endfor %}
+  </table></div>
+  </div>
+
+  <div class="panel"><h2>Invite someone</h2>
+    <form method="post" class="stack-form">{% csrf_token %}{% include "core/_fields.html" %}
+      <div class="form-actions"><button class="primary">Invite</button></div></form>
+    <p class="small muted">If the address already has a RegenAgro account, the person is added right away (no email).<br>
+      <b>Owner</b>: everything incl. users & settings · <b>Manager/Author</b>: library, beds, plans, recipes ·
+      <b>Helper</b>: reminders, observations, readings, harvests, applications · <b>Viewer</b>: read-only.</p>
+  </div>
+
+  {% if invites %}<div class="panel"><h2>Open invitations</h2>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Sent</th><th>Expires</th><th></th></tr></thead>
+    {% for i in invites %}
+    <tr><td>{{ i.email }}<div class="tiny muted">invited by {{ i.invited_by.name|default:"—" }}, {{ i.created|date:"M j" }}</div></td>
+      <td><form method="post" action="{{ fb }}invites/{{ i.pk }}/">{% csrf_token %}
+        <select name="role" onchange="this.form.submit()" aria-label="Role for {{ i.email }}">{% for v, l in roles %}<option value="{{ v }}" {% if i.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></td>
+      <td><span class="chip invite-{{ i.status }}">{{ i.status_label }}</span>{% if i.last_error %}<div class="tiny" style="color:var(--danger)">{{ i.last_error|truncatechars:120 }}</div>{% endif %}</td>
+      <td class="small">{% if i.send_count %}{{ i.send_count }}× · last {{ i.last_sent_at|date:"M j, g:i a" }}{% else %}<span class="muted">never</span>{% endif %}</td>
+      <td class="small">{{ i.expires|date:"M j" }}</td>
+      <td><div class="row">
+        <form method="post" action="{{ fb }}invites/{{ i.pk }}/send/">{% csrf_token %}<button class="primary" title="{% if i.status == 'expired' %}Gives it a fresh 14 days and emails it{% else %}Email the link{% endif %}">{% if i.send_count %}Resend{% else %}Send{% endif %}</button></form>
+        <form method="post" action="{{ fb }}invites/{{ i.pk }}/link/" data-confirm="Make a new link for {{ i.email }}? The previous link stops working.">{% csrf_token %}<button title="Shows a new link once, without emailing it">New link</button></form>
+        <form method="post" action="{{ fb }}invites/{{ i.pk }}/cancel/" data-confirm="Cancel the invitation for {{ i.email }}? Its link will stop working.">{% csrf_token %}<button class="danger">Cancel</button></form>
+      </div></td></tr>
+    {% endfor %}
+  </table></div></div>{% endif %}
+
+  <div class="panel"><h2>Invitation log</h2>
+  {% if events %}<div class="table-wrap"><table class="plain">
+    <thead><tr><th>When</th><th>Email</th><th>Event</th><th>By</th><th>Details</th></tr></thead>
+    {% for e in events %}
+    <tr><td class="small">{{ e.at|date:"M j, Y g:i a" }}</td><td>{{ e.invitation.email }}</td>
+      <td><span class="chip invite-ev-{{ e.action }}">{{ e.get_action_display }}</span></td>
+      <td class="small">{{ e.by.name|default:"—" }}</td><td class="small muted">{{ e.detail }}</td></tr>
+    {% endfor %}
+  </table></div>{% else %}<p class="muted">No invitations yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

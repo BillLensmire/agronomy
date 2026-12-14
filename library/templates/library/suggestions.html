@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <div class="page-head"><h1>📚 Core suggestions</h1></div>
+  <div class="subnav">{% for v, l in statuses %}<a href="?status={{ v }}" class="{% if status == v %}active{% endif %}">{{ l }}</a>{% endfor %}</div>
+  {% for s in suggestions %}
+  <div class="panel">
+    {% with target=s.core_target %}
+    <h3><span class="badge-farm">{{ s.kind_label|upper }}</span> {% if s.item %}{{ s.item.display_title }}{% else %}{{ s.subject }}{% endif %}</h3>
+    <p class="small muted">From <b>{{ s.farm.name }}</b>{% if s.proposed_by %} ({{ s.proposed_by.name }}){% endif %} · {{ s.created|date:"M j, Y" }} ·
+      {% if target %}change to Core {{ s.kind_label|lower }} “{% if s.item %}{{ target.display_title }}{% else %}{{ target }}{% endif %}” (now version {{ target.version }}){% elif s.as_change %}<b>change requested, but the Core original no longer exists</b>, so approving adds it as new{% else %}new Core {{ s.kind_label|lower }}{% endif %}{% if s.item %} · shelf: {{ s.item.get_shelf_display }}{% endif %}</p>
+    {% if s.message %}<blockquote>{{ s.message }}</blockquote>{% endif %}
+    {% if s.item %}
+    <details><summary>Proposed content</summary><div class="clip">{{ s.item.notes }}{% if s.item.content_text %}
+
+{{ s.item.content_text|truncatechars:3000 }}{% endif %}</div>{% if s.item.source_url %}<p><a href="{{ s.item.source_url }}" target="_blank">{{ s.item.source_url }}</a></p>{% endif %}</details>
+    {% else %}
+    <div class="{% if target %}compare{% endif %}">
+      <div><h4 class="small">Proposed</h4>{% if s.recipe %}{% include "library/_suggest_recipe.html" with r=s.recipe %}{% else %}{% include "library/_suggest_tankmix.html" with t=s.tank_mix %}{% endif %}</div>
+      {% if target %}<div><h4 class="small">Current Core</h4>{% if s.recipe %}{% include "library/_suggest_recipe.html" with r=target %}{% else %}{% include "library/_suggest_tankmix.html" with t=target %}{% endif %}</div>{% endif %}
+    </div>
+    <p class="tiny muted">FARM = used only on that farm; approving publishes it to Core too.</p>
+    {% endif %}
+    {% endwith %}
+    {% if s.status == 'pending' %}
+    <form method="post" action="/core/suggestions/{{ s.pk }}/" class="row" style="margin-top:8px">{% csrf_token %}
+      <input type="text" name="note" placeholder="Note to the farm (optional)" class="grow">
+      <button class="primary" name="action" value="approve">Approve</button><button class="danger" name="action" value="reject">Reject</button>
+    </form>{% else %}<p class="small">{{ s.get_status_display }} by {{ s.reviewed_by.name }} {{ s.reviewed|date:"M j" }}{% if s.review_note %} — {{ s.review_note }}{% endif %}</p>{% endif %}
+  </div>
+  {% empty %}<div class="panel muted">No suggestions here.</div>{% endfor %}
+</div>
+{% endblock %}

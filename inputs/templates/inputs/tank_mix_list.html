@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🧴 Tank mixes</h1><div class="actions">{% if membership.can_edit %}<a class="btn primary" href="{{ fb }}inputs/tank-mixes/new/">+ New tank mix</a>{% endif %}</div></div>
+  <p class="muted">A tank mix combines stock solutions (each dosed to a target ppm) with other inputs, such as a humic carbon buffer. Pick beds, and the page works out how many gallons to mix and how much of each stock to add.</p>
+  {% for t in mixes %}<div class="panel"><h3><a href="{{ fb }}inputs/tank-mixes/{{ t.pk }}/">{{ t.name }}</a> {% if t.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}</h3><p class="small muted">{{ t.purpose }}</p></div>
+  {% empty %}<div class="panel muted">No tank mixes yet.</div>{% endfor %}
+</div>
+{% endblock %}

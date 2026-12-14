@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Make a plan · Agronomist{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1>🗓️ Make a plan</h1></div>
+  {% include "agronomist/_nokey.html" %}
+  <p class="muted">Describe what you want to get done. The agronomist reads your beds, plantings, crop calendar, tests,
+    observations and open tasks, then proposes tasks (and plantings). <b>You review everything before anything is created.</b></p>
+  <form method="post" class="stack-form panel">{% csrf_token %}
+    {% include "core/_fields.html" %}
+    <div class="form-actions"><button class="primary big" {% if not key_ok %}disabled{% endif %}>Propose a plan</button></div>
+  </form>
+  <div class="panel small"><b>Ideas:</b>
+    <ul>
+      <li>Fall cleanup and cover crops for every bed that finishes before October.</li>
+      <li>A foliar program for the tomatoes and peppers from transplant to first harvest.</li>
+      <li>Succession plantings of lettuce, radish and cilantro every two weeks in blocks C and D.</li>
+      <li>Build soil biology on the beds that tested lowest in organic matter.</li>
+    </ul></div>
+</div>
+{% endblock %}

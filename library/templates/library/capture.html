@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block topbar %}{% endblock %}
+{% block title %}Save to RegenAgro{% endblock %}
+{% block body %}
+<div class="page" style="max-width:540px;padding:16px">
+  <h2>🌱 Save page</h2>
+  <form method="post" action="/capture/" class="row" style="margin-bottom:10px">{% csrf_token %}
+    <input type="hidden" name="url" value="{{ url }}"><input type="hidden" name="title" value="{{ title }}">
+    <input type="hidden" name="sel" value="{{ sel }}"><input type="hidden" name="token" value="{{ token }}">
+    <label class="small grow">Farm library<select name="farm" onchange="this.form.submit()">{% for f in farms %}<option value="{{ f.slug }}" {% if f.slug == cur.slug %}selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label>
+  </form>
+  <form id="save-form" method="post" action="/capture/save/" class="stack">{% csrf_token %}
+    <input type="hidden" name="farm" value="{{ cur.slug }}"><input type="hidden" name="url" value="{{ url }}"><input type="hidden" name="token" value="{{ token }}">
+    <label class="small">Title<input type="text" name="title" value="{{ title }}"></label>
+    <div class="small muted" style="word-break:break-all">{{ url }}</div>
+    {% if sel %}<label class="small">Selected text (saved as a quote)<textarea name="sel" rows="4">{{ sel }}</textarea></label>{% endif %}
+    <label class="small">Shelf<select name="shelf">{% for v, l in shelves %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+    <label class="small">Tags<input type="text" name="tags" placeholder="comma, separated" autofocus></label>
+    <label class="small">Notes<textarea name="notes" rows="2"></textarea></label>
+    {% if can_core %}<label class="small"><input type="checkbox" name="to_core" value="1"> Save to the shared <b>Core</b> Library</label>{% endif %}
+    {% if token %}<p class="small muted">✔ The page content came from your browser and will be saved with it.</p>
+    {% else %}<label class="small"><input type="checkbox" name="archive" value="1" checked> Try to save a full copy of the page</label>{% endif %}
+    <button class="primary big" style="justify-content:center">Save (Enter)</button>
+  </form>
+</div>
+<script>document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!/TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();document.getElementById("save-form").submit();}if(e.key==="Escape")window.close();});</script>
+{% endblock %}

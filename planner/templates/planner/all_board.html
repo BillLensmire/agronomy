@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}All boards · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page full">{% include "planner/_subnav.html" %}
+  <div class="page-head"><h1>🗂️ All boards</h1>
+    <span class="muted small">One row per area. Drag cards between columns or rows. Done shows the last 2 weeks.</span></div>
+  <div class="kheader kboard">{% for s, label in statuses %}<div class="kcol-h">{{ label }}</div>{% endfor %}</div>
+  {% for r in rows %}
+  <section class="klane">
+    <h2><span style="color:{{ r.color }}">●</span> {% if r.area %}<a href="{{ fb }}planner/b/{{ r.area }}/">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %} <span class="count">{{ r.count }}</span></h2>
+    <div class="kboard">
+      {% for s, label, cards in r.columns %}{% include "planner/_column.html" with lane_area=r.area show_area=0 %}{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

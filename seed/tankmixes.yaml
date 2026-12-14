@@ -1,0 +1,30 @@
+tank_mixes:
+  - name: "Full-spectrum foliar (MID) — Ca, Fe, Mn, Cu, Co + carbon buffer"
+    purpose: "All five DIY chelate stocks at their recommended MID levels, buffered with humic carbon. Use it when sap or tissue tests show these minerals are low, not by default."
+    method: foliar
+    tank_volume: 1
+    tank_unit: gal
+    lines:
+      - {recipe: "Chelated Iron stock (Fe sulfate + citric + glycine)", ppm: 75, note: "Add each stock separately, agitating between"}
+      - {recipe: "Chelated Manganese stock (Mn sulfate + citric + glycine)", ppm: 60}
+      - {recipe: "Chelated Copper stock (Cu sulfate + citric + glycine)", ppm: 22}
+      - {recipe: "Chelated Cobalt stock (Co sulfate + citric + glycine)", ppm: 3}
+      - {recipe: "Complexed Calcium stock (Ca acetate + glycine)", ppm: 325, note: "Last, into the full tank (sulfates + Ca → gypsum risk if concentrated)"}
+      - {material: "Humic acid (liquid, e.g. Humicarb-type)", percent: 3, note: "Carbon buffer (lowers EC, protects leaves and soil life). Some growers add it before the stocks — follow the product label."}
+    mixing_notes: |
+      1. Fill about ¾ of the tank with clean, warm (not hot) RO or rain water.
+      2. Optional: dissolve a pinch of citric acid to condition hard water (aim for spray pH about 6–6.5).
+      3. Add the carbon buffer.
+      4. Add each stock one at a time, with agitation. **Calcium last.** Never pre-mix stocks.
+      5. Top up and spray at once, in the early morning or evening, below about 80 °F, with a fine mist on both leaf surfaces.
+      6. **Jar test** any new combination first. **Test-spray a few plants** and check for leaf burn after 2–3 days.
+  - name: "Fruit-set calcium & boron"
+    purpose: "At bloom and just after fruit set: calcium for cell division, boron to carry it into the fruit. Kelp eases stress."
+    method: foliar
+    tank_volume: 1
+    tank_unit: gal
+    lines:
+      - {material: "Liquid kelp / seaweed extract", rate_per_gal: 15, note: "½ oz per gallon"}
+      - {material: "Boric acid", rate_per_gal: 0.5, note: "≈ 23 ppm B. Do not exceed — boron has a narrow safe range"}
+      - {recipe: "Complexed Calcium stock (Ca acetate + glycine)", ppm: 325}
+    mixing_notes: "Water → kelp → boric acid (dissolve fully in a little warm water first) → calcium stock. Spray in the early morning."

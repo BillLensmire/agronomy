@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My tasks · {{ farm.name }}{% endblock %}
+{% block bodyclass %}{% if show_done %}show-completed{% endif %}{% endblock %}
+{% block body %}
+<div class="page">{% include "planner/_subnav.html" %}
+  <div class="rem-head"><h1>👤 My tasks <span class="muted small">{{ total }}</span></h1>
+    <label class="row small" style="gap:6px"><span class="switch"><input type="checkbox" {% if show_done %}checked{% endif %} onchange="const u=new URL(location);this.checked?u.searchParams.set('done','1'):u.searchParams.delete('done');location=u"><span class="slider"></span></span>Show completed</label>
+  </div>
+  {% if can_digest %}
+  <form method="post" action="{{ fb }}planner/digest/" class="panel row small">{% csrf_token %}
+    📧 <span class="grow">Morning email digest for {{ farm.name }}: overdue, today and tomorrow, plus frost warnings. <b>{% if digest %}On{% else %}Off{% endif %}</b>.</span>
+    <button name="on" value="{% if digest %}0{% else %}1{% endif %}">{% if digest %}Turn off{% else %}Turn on{% endif %}</button>
+  </form>
+  {% endif %}
+  <p class="muted small">Tasks assigned to you, plus unassigned ones you created, across every board.</p>
+  {% for a, label, color, tasks in by_area %}
+  <section class="rem-section"><h2 style="background:{{ color }}">{{ label }} <span class="small">({{ tasks|length }})</span></h2>
+    <ul class="rem-list">{% for t in tasks %}{% include "planner/_rem.html" with compact=1 %}{% endfor %}</ul>
+  </section>
+  {% empty %}<p class="muted">Nothing assigned to you. 🌤️</p>{% endfor %}
+</div>
+{% endblock %}

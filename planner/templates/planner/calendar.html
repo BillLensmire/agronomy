@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Calendar · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page full">{% include "planner/_subnav.html" %}
+  <div class="page-head cal-head">
+    <h1>📅 {{ title }}</h1>
+    <div class="row">
+      <a class="btn" href="?view={{ view }}&date={{ prev|date:'Y-m-d' }}&hide={{ hide }}{% if windows %}&windows=1{% endif %}">←</a>
+      <a class="btn" href="?view={{ view }}&hide={{ hide }}{% if windows %}&windows=1{% endif %}">Today</a>
+      <a class="btn" href="?view={{ view }}&date={{ next|date:'Y-m-d' }}&hide={{ hide }}{% if windows %}&windows=1{% endif %}">→</a>
+      <span style="width:8px"></span>
+      {% for v, l in view_choices %}<a class="btn{% if view == v %} primary{% endif %}" href="?view={{ v }}&date={{ anchor|date:'Y-m-d' }}&hide={{ hide }}{% if windows %}&windows=1{% endif %}">{{ l }}</a>{% endfor %}
+    </div>
+  </div>
+  <div class="chipbar">
+    {% for t in toggles %}<a class="{% if t.on %}on{% else %}off{% endif %}" href="?view={{ view }}&date={{ anchor|date:'Y-m-d' }}&hide={{ t.hide }}{% if windows %}&windows=1{% endif %}" title="Show / hide"><span style="color:{{ t.color }}">●</span> {{ t.label }}</a>{% endfor %}
+    <span style="width:12px"></span>
+    <a class="{% if windows %}on{% endif %}" href="?view={{ view }}&date={{ anchor|date:'Y-m-d' }}&hide={{ hide }}{% if not windows %}&windows=1{% endif %}">🌱 Planting windows</a>
+    {% if membership.can_log %}<a href="{{ fb }}reminders/new/?next={{ request.get_full_path|urlencode }}">＋ Add</a>{% endif %}
+  </div>
+
+  {% if view == "agenda" %}
+  <div class="panel">
+    {% for d in days %}
+    <div class="agenda-day{% if d.today %} today{% endif %}">
+      <div class="when"><b>{{ d.date|date:"D M j" }}</b>{% if d.weather %}<div class="tiny muted">{% if d.weather.frost_alert %}❄ {% endif %}{{ d.weather.tmax_f|floatformat:0 }}°/{{ d.weather.tmin_f|floatformat:0 }}°</div>{% endif %}</div>
+      <div class="grow">
+        {% if d.mark %}<div class="cal-mark">❄ {{ d.mark }}</div>{% endif %}
+        {% for e in d.entries %}{% include "planner/_cal_entry.html" %}{% endfor %}
+      </div>
+    </div>
+    {% empty %}<p class="muted">Nothing in the next 60 days.</p>{% endfor %}
+  </div>
+  {% else %}
+  <div class="table-wrap"><table class="cal plan-cal {{ view }}">
+    <thead><tr>{% for d in dows %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+    {% for week in weeks %}<tr>
+      {% for d in week %}<td class="{% if d.other %}other{% endif %}{% if d.today %} today{% endif %}" data-date="{{ d.date|date:'Y-m-d' }}">
+        <div class="cal-day"><a href="?view=week&date={{ d.date|date:'Y-m-d' }}&hide={{ hide }}{% if windows %}&windows=1{% endif %}">{{ d.date|date:"j" }}</a>
+          {% if d.weather %}<span class="cal-wx{% if d.weather.frost_alert %} frost{% endif %}" title="{{ d.weather.summary }}{% if d.weather.is_forecast %} (forecast){% endif %}">{% if d.weather.frost_alert %}❄{% endif %}{{ d.weather.tmax_f|floatformat:0 }}°/{{ d.weather.tmin_f|floatformat:0 }}°{% if d.weather.precip_in >= 0.1 %} 💧{% endif %}</span>{% endif %}</div>
+        {% if d.mark %}<div class="cal-mark">❄ {{ d.mark }}</div>{% endif %}
+        {% for e in d.entries %}{% include "planner/_cal_entry.html" %}{% endfor %}
+      </td>{% endfor %}
+    </tr>{% endfor %}
+  </table></div>
+  {% endif %}
+  <p class="small muted">Every board in one calendar, coloured by area: click an area above to hide or show it. Drag an entry to another day to move it. ❄ marks the average frost dates and forecast frost.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name }} · Trials{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "trials/_nav.html" %}
+  <div class="page-head"><h1 class="small-h">{{ t.name }}</h1></div>
+  <p class="small"><a href="{{ h.url }}">🧪 {{ h.statement }}</a><br><span class="muted">{{ r.metric }} {{ h.get_direction_display }} · {{ t.start_date|date:"M j, Y" }} to {{ r.end|date:"M j, Y" }}</span></p>
+  {% if h.practice %}<p class="small"><b>What you're doing:</b> {{ h.practice }}</p>{% endif %}
+
+  <section class="panel"><h3>Results so far</h3>
+    {% for line in r.verdict %}<p {% if forloop.first %}style="font-weight:600"{% endif %}>{{ line }}</p>{% endfor %}
+    {% if chart %}<div class="chart-wrap">{{ chart }}</div>{% endif %}
+    <table class="table"><thead><tr><th>Group</th><th>Bed</th><th>{{ r.metric }}</th><th>Records</th></tr></thead><tbody>
+      {% for row in r.treatment.rows %}<tr><td>Treatment</td><td>{{ row.bed.name }}</td><td>{% if row.value is not None %}{{ row.value|floatformat:1 }}{{ r.unit }}{% else %}—{% endif %}</td><td>{{ row.n }}</td></tr>{% endfor %}
+      {% for row in r.control.rows %}<tr><td>Control</td><td>{{ row.bed.name }}</td><td>{% if row.value is not None %}{{ row.value|floatformat:1 }}{{ r.unit }}{% else %}—{% endif %}</td><td>{{ row.n }}</td></tr>{% endfor %}
+      {% if r.before.mean is not None %}<tr class="muted"><td colspan="2">Treated beds, same length of time before</td><td>{{ r.before.mean|floatformat:1 }}{{ r.unit }}</td><td>{{ r.before.records }}</td></tr>{% endif %}
+    </tbody></table>
+    <p class="tiny muted">Averages of your own Brix, harvest and observation records on these beds. A handful of beds can't prove anything; repeat a good result before you rely on it.</p>
+  </section>
+
+  <section class="panel"><h3>Outcome</h3>
+    {% if t.outcome %}<p><span class="chip">{{ t.get_outcome_display }}</span> {{ t.concluded|date:"M j, Y" }}</p><p>{{ t.outcome_note|linebreaksbr }}</p>
+      {% if membership.can_edit %}<form method="post" action="{{ t.url }}conclude/">{% csrf_token %}<input type="hidden" name="reopen" value="1"><button>Reopen</button></form>{% endif %}
+    {% elif membership.can_edit %}
+      <form method="post" action="{{ t.url }}conclude/" class="stack">{% csrf_token %}
+        <select name="outcome">{% for v, l in outcomes %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+        <textarea name="outcome_note" data-md="1" rows="3" placeholder="What did you see? What would you change next time?"></textarea>
+        <button class="primary">Conclude trial</button></form>
+    {% else %}<p class="muted small">Still running.</p>{% endif %}
+    <p class="tiny muted">The outcome counts as farm evidence on the claims behind this hypothesis.</p>
+  </section>
+
+  {% if membership.can_edit %}<details><summary>Edit trial</summary>
+    <form method="post" action="{{ t.url }}save/" class="panel stack">{% csrf_token %}
+      <input type="text" name="name" value="{{ t.name }}">
+      <div class="grid2"><label>Start<input type="date" name="start_date" value="{{ t.start_date|date:'Y-m-d' }}"></label><label>End<input type="date" name="end_date" value="{{ t.end_date|date:'Y-m-d' }}"></label></div>
+      <div class="grid2"><label>Treatment beds<select name="treatment" multiple size="8">{% for b in beds %}<option value="{{ b.pk }}" {% if b.pk in treat_ids %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>
+        <label>Control beds<select name="control" multiple size="8">{% for b in beds %}<option value="{{ b.pk }}" {% if b.pk in ctrl_ids %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label></div>
+      <textarea name="notes" rows="3" placeholder="Notes: what else differs between these beds?">{{ t.notes }}</textarea>
+      <button class="primary">Save</button></form>
+    <form method="post" action="{{ t.url }}delete/" data-confirm="Delete this trial?">{% csrf_token %}<button class="danger">Delete trial</button></form></details>{% endif %}
+  {% if t.notes %}<p class="small"><b>Notes:</b> {{ t.notes|linebreaksbr }}</p>{% endif %}
+</div>
+{% endblock %}

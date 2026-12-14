@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}New hypothesis · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "trials/_nav.html" %}
+  <div class="page-head"><h1>New hypothesis</h1></div>
+  <form method="post" class="panel stack">{% csrf_token %}
+    <label>What do you expect? <span class="muted tiny">“If I … then … will …”</span>
+      <textarea name="statement" data-md="1" rows="2" required>{{ statement }}</textarea></label>
+    <label>Exactly what will you do? <span class="muted tiny">input, rate, timing, method</span><textarea name="practice" data-md="1" rows="3"></textarea></label>
+    <div class="grid2"><label>What will you measure<select name="metric">{% for v, l in metrics %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+      <label>You expect it<select name="direction">{% for v, l in directions %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label></div>
+    <label>Claims that inspired it
+      <select name="claims" multiple size="6">{% for c in claims %}<option value="{{ c.pk }}" {% if pre and pre.pk == c.pk %}selected{% endif %}>{{ c.statement|truncatechars:110 }}</option>{% endfor %}</select></label>
+    <button class="primary">Save hypothesis</button>
+  </form>
+</div>
+{% endblock %}

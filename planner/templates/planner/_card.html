@@ -1,0 +1,26 @@
+<div class="kcard{% if t.completed %} done{% endif %}{% if t.is_overdue %} overdue{% endif %}" data-id="{{ t.pk }}" {% if membership.can_log %}draggable="true"{% endif %} data-move-url="{{ fb }}planner/cards/{{ t.pk }}/move/" style="border-left-color:{{ t.area_color }}">
+  <a class="title" href="{{ fb }}reminders/{{ t.pk }}/edit/?next={{ request.get_full_path|urlencode }}">{% if t.priority == 1 %}❗ {% endif %}{{ t.title }}</a>
+  <div class="meta">
+    {% if show_area %}<span class="area" style="background:{{ t.area_color }}">{{ t.area_label }}</span>{% endif %}
+    {% if t.due_date %}<span class="{% if t.is_overdue %}danger-text{% endif %}">📅 {{ t.due_date|date:"M j" }}{% if t.due_time %} {{ t.due_time|time:"g:i A" }}{% endif %}</span>{% endif %}
+    {% if t.repeat_label %}<span class="pill">↻ {{ t.repeat_label }}</span>{% endif %}
+    {% if t.bed %}<span class="pill">🛏️ {{ t.bed.name }}</span>{% endif %}
+    {% if t.assignee %}<span class="pill">👤 {{ t.assignee.name }}</span>{% endif %}
+    {% if t.visibility == 'private' %}<span class="pill">🔒</span>{% endif %}
+    {% if t.secondary_areas %}<span class="pill">+ {{ t.secondary_areas }}</span>{% endif %}
+  </div>
+  {% if membership.can_log %}
+  <details class="menu"><summary title="Move">⋮</summary>
+    <div class="menu-box">
+      <form method="post" action="{{ fb }}planner/cards/{{ t.pk }}/move/">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="tiny muted" style="padding:4px 10px">Column</div>
+        {% for s, label in statuses %}{% if s != t.status %}<button name="status" value="{{ s }}">→ {{ label }}</button>{% endif %}{% endfor %}
+      </form>
+      <form method="post" action="{{ fb }}planner/cards/{{ t.pk }}/move/">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="tiny muted" style="padding:4px 10px">Board</div>
+        {% for a, label, color in areas %}{% if a != t.area %}<button name="area" value="{{ a }}"><span style="color:{{ color }}">●</span> {{ label }}</button>{% endif %}{% endfor %}
+      </form>
+    </div>
+  </details>
+  {% endif %}
+</div>

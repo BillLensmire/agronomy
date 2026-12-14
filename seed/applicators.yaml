@@ -1,0 +1,49 @@
+# Typical applicators for the Core Library. Outputs are starting points for a 30-inch bed at a steady walk —
+# every farm should copy one and calibrate it (Inputs → Applicators → the calibration fields).
+# gal_per_100ft × 17.4 ≈ gallons per acre on 30-inch beds.
+applicators:
+  - name: "Backpack sprayer, 4 gal"
+    kind: backpack
+    tank_gal: 4
+    gal_per_100ft: 0.35
+    agitation: false
+    notes: |
+      The market-garden workhorse for foliars. About 0.35 gal per 100 bed-ft (≈ 60 gal/acre) with a cone nozzle
+      at a brisk walk — fine mist on both leaf surfaces, stop before it drips. Shake or pump-agitate dry products
+      every few minutes. Rinse with clean water after every use, and keep one sprayer for biologicals only.
+  - name: "Hand-pump sprayer, 2 gal"
+    kind: hand
+    tank_gal: 2
+    gal_per_100ft: 0.35
+    notes: "For a few beds, the greenhouse or spot treatments. Re-pump often to hold pressure (even output)."
+  - name: "Battery backpack sprayer, 4 gal"
+    kind: backpack
+    tank_gal: 4
+    gal_per_100ft: 0.3
+    agitation: true
+    notes: "Constant pressure makes calibration repeatable. Some models agitate the tank."
+  - name: "ATV / UTV boom sprayer, 25 gal"
+    kind: atv
+    tank_gal: 25
+    gal_per_100ft: 0.25
+    agitation: true
+    notes: "For blocks of long beds. Calibrate at the speed and pressure you will spray at; check every nozzle's output."
+  - name: "Hose-end sprayer"
+    kind: hose_end
+    tank_gal: 20
+    gal_per_100ft: 1
+    notes: |
+      The bottle meters concentrate into the hose stream — "tank" here is the water one bottle treats (see its dial).
+      Uneven at low pressure; good for drenching kelp or fish onto beds.
+  - name: "Watering can, 2 gal"
+    kind: can
+    tank_gal: 2
+    gal_per_100ft: 2
+    notes: "Drenches at transplant (biologicals, kelp, fish). About 2 gal per 100 bed-ft wets the root zone of a 30-inch bed."
+  - name: "Drip injector (fertigation)"
+    kind: injector
+    tank_gal: 50
+    gal_per_100ft: 3
+    notes: |
+      Venturi or proportional injector (e.g. 1:100) into the drip zone. "Tank" is the irrigation water one run
+      delivers; output depends on emitter flow and run time — measure it. Filter after the injector; flush lines after.

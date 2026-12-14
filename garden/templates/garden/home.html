@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page wide">
+  {% include "garden/_subnav.html" %}
+  <div class="page-head"><h1>🌱 Garden {{ year }}</h1>
+    <div class="actions"><a class="btn" href="{{ fb }}garden/map/">🗺️ Map</a><a class="btn" href="{{ fb }}garden/trends/">📈 Trends</a>{% if membership.can_edit %}<a class="btn" href="{{ fb }}garden/blocks/new/">+ Block</a><a class="btn" href="{{ fb }}garden/beds/bulk/">+ Many beds</a><a class="btn primary" href="{{ fb }}garden/plantings/new/">+ Planting</a>{% endif %}</div></div>
+  <div class="row" style="gap:24px;margin-bottom:14px">
+    <div class="stat"><span class="muted small">Active beds</span><b>{{ totals.n|default:0 }}</b></div>
+    <div class="stat"><span class="muted small">Bed-feet</span><b>{{ totals.ft|default:0|num:0 }}</b></div>
+    <div class="stat"><span class="muted small">Harvest {{ year }} (lb)</span><b>{{ harvest_lb|num:1 }}</b></div>
+    <div class="stat"><span class="muted small">Average Brix {{ year }}</span><b>{{ avg_brix|num:1 }}</b></div>
+  </div>
+  {% if not blocks and not loose %}
+    <div class="panel"><h2>Set up your garden</h2><p>Start with <a href="{{ fb }}garden/blocks/new/">blocks</a> (areas that share location, irrigation or rotation),
+      then <a href="{{ fb }}garden/beds/bulk/">add many beds at once</a> (e.g. A-01 … A-30, 50 ft × 30″).</p></div>
+  {% endif %}
+  {% for b in blocks %}
+  <section class="panel"><h2>🧱 {{ b.name }} <span class="muted small">{{ b.irrigation_zone }} {{ b.rotation_group }}</span>
+    {% if membership.can_edit %}<a class="small" style="margin-left:auto" href="{{ fb }}garden/blocks/{{ b.pk }}/edit/">edit</a>{% endif %}</h2>
+    <div class="grid-cards" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+      {% for bed in b.beds.all %}{% if bed.active %}{% include "garden/_bedcard.html" %}{% endif %}{% empty %}<p class="muted">No beds in this block yet.</p>{% endfor %}
+    </div></section>
+  {% endfor %}
+  {% if loose %}<section class="panel"><h2>Beds without a block</h2><div class="grid-cards" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+    {% for bed in loose %}{% include "garden/_bedcard.html" %}{% endfor %}</div></section>{% endif %}
+</div>
+{% endblock %}

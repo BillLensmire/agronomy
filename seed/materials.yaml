@@ -1,0 +1,112 @@
+# Core materials catalog. `atoms` lets the loader compute element % from the formula weight.
+# organic: allowed | restricted | check | avoid   (always confirm the exact product with your certifier/OMRI)
+materials:
+  # ---------- DIY chelate ingredients (prices back-calculated from the master reference PDF) ----------
+  - {name: Calcium acetate monohydrate, role: mineral, formula: "Ca(C₂H₃O₂)₂·H₂O", mw: 176.18, atoms: {Ca: 1}, price_kg: 15.56,
+     supplies: "Soluble calcium (22.75 % Ca) for DIY complexed Ca", organic: check,
+     notes: "Can also be made at home from eggshells/calcium carbonate + vinegar (see the WCA recipe)."}
+  - {name: Copper sulfate pentahydrate, role: mineral, formula: "CuSO₄·5H₂O", mw: 249.68, atoms: {Cu: 1, S: 1}, price_kg: 8.40,
+     supplies: "Copper (25.45 % Cu) + sulfur", organic: restricted,
+     safety: "Harmful if swallowed; irritant; very toxic to aquatic life. Gloves, eye protection, dust mask."}
+  - {name: Cobalt sulfate heptahydrate, role: mineral, formula: "CoSO₄·7H₂O", mw: 281.10, atoms: {Co: 1, S: 1}, price_kg: 216.40,
+     supplies: "Cobalt (20.97 % Co) for micro-dose foliar use", organic: restricted,
+     safety: "Suspected carcinogen by inhalation; skin/respiratory sensitiser. Weigh outdoors with P100/N95 mask, gloves, goggles."}
+  - {name: Ferrous sulfate heptahydrate, role: mineral, formula: "FeSO₄·7H₂O", mw: 278.01, atoms: {Fe: 1, S: 1}, price_kg: 22.03,
+     supplies: "Iron (20.09 % Fe) + sulfur", organic: restricted,
+     safety: "Harmful if swallowed — keep away from children. Stains."}
+  - {name: Manganese sulfate monohydrate, role: mineral, formula: "MnSO₄·H₂O", mw: 169.01, atoms: {Mn: 1, S: 1}, price_kg: 8.82,
+     supplies: "Manganese (32.5 % Mn) + sulfur", organic: restricted,
+     safety: "Avoid breathing dust (long-term neurotoxicity); dust mask and gloves."}
+  - {name: Zinc sulfate monohydrate, role: mineral, formula: "ZnSO₄·H₂O", mw: 179.47, atoms: {Zn: 1, S: 1},
+     supplies: "Zinc (36.4 % Zn) — auxin/growth regulation, protein synthesis", organic: restricted,
+     typical_rates: "Foliar about 20–50 ppm Zn when a test shows a need."}
+  - {name: Magnesium sulfate heptahydrate (Epsom salt), role: mineral, formula: "MgSO₄·7H₂O", mw: 246.47, atoms: {Mg: 1, S: 1},
+     supplies: "Magnesium (9.9 % Mg) + sulfur — centre of chlorophyll", organic: allowed,
+     typical_rates: "Foliar 1–2 % solution (1–2 tbsp/gal); use carefully on high-Mg soils."}
+  - {name: Boric acid, role: mineral, formula: "H₃BO₃", mw: 61.83, atoms: {B: 1},
+     supplies: "Boron (17.5 % B) — calcium mobility, pollination, sugar transport", organic: restricted,
+     typical_rates: "Foliar 50–150 ppm B. **Narrow safe range: never exceed label rates.**",
+     safety: "Reproductive toxicant. Keep away from children; gloves."}
+  - {name: Sodium molybdate dihydrate, role: mineral, formula: "Na₂MoO₄·2H₂O", mw: 241.95, atoms: {Mo: 1, Na: 2},
+     supplies: "Molybdenum (39.7 % Mo) — nitrate reductase (turning nitrate into protein), legume N fixation", organic: restricted,
+     typical_rates: "Tiny amounts: foliar 1–5 ppm Mo."}
+  - {name: Citric acid monohydrate, role: acidifier, formula: "C₆H₈O₇·H₂O", mw: 210.14, price_kg: 68.37,
+     supplies: "Organic acid: acidifies water, complexes metals", organic: allowed}
+  - {name: Glycine, role: ligand, formula: "C₂H₅NO₂", mw: 75.07, price_kg: 27.98,
+     supplies: "Simplest amino acid: chelating ligand, supplies a little N", organic: check,
+     notes: "Food/feed-grade glycine. Purity is usually ≥98.5 %."}
+  - {name: Potassium sulfate (sulfate of potash), role: mineral, formula: "K₂SO₄", mw: 174.26, atoms: {K: 2, S: 1},
+     supplies: "Potassium (44.9 % K) + sulfur", organic: allowed,
+     typical_rates: "Soil per soil test. Mined (natural) forms are OMRI-listed."}
+
+  # ---------- carbon buffers ----------
+  - {name: "Humic acid (liquid, e.g. Humicarb-type)", role: carbon, default_unit: ml, price_unit: gal,
+     supplies: "Carbon buffer: complexes minerals in the tank, lowers salt effect, feeds soil biology", organic: check,
+     typical_rates: "Tank mix ~1–3 % of spray volume (follow the label); soil drench 1–2 qt/acre."}
+  - {name: Fulvic acid, role: carbon, default_unit: ml, price_unit: gal,
+     supplies: "Small-molecule carbon that moves into leaves; carrier for foliar minerals", organic: check,
+     typical_rates: "Foliar 0.5–1 oz/gal (label)."}
+  - {name: Blackstrap molasses (unsulfured), role: carbon, default_unit: ml, price_unit: gal,
+     supplies: "Simple sugars to feed microbes; carbon for ferments and teas; some K", organic: allowed,
+     typical_rates: "Compost tea ~1 oz per 5 gal; soil drench 1–2 qt/acre. Too much can feed the wrong microbes."}
+
+  # ---------- fertility ----------
+  - {name: Fish hydrolysate (cold-processed), role: fertility, default_unit: ml, price_unit: gal,
+     supplies: "Amino acids, oils, N-P-K plus trace elements; feeds fungi and bacteria", organic: allowed,
+     typical_rates: "Foliar 1–2 oz/gal; soil 1–3 gal/acre. Hydrolysate (enzymatic) is better than emulsion (heat-processed)."}
+  - {name: Liquid kelp / seaweed extract, role: fertility, default_unit: ml, price_unit: gal,
+     supplies: "Natural growth regulators (cytokinins, auxins), K, trace minerals; stress tolerance", organic: allowed,
+     typical_rates: "Foliar 0.5–1 oz/gal; seed soak; transplant dip."}
+  - {name: Kelp meal, role: fertility, default_unit: lb, price_unit: lb,
+     supplies: "Slow trace minerals, K, growth regulators", organic: allowed,
+     typical_rates: "Soil 1–2 lb per 100 ft² (about 1 lb per 30-in × 50-ft bed)."}
+  - {name: Alfalfa meal, role: fertility, default_unit: lb, price_unit: lb,
+     supplies: "N (~2.5 %), triacontanol growth stimulant, feeds soil life", organic: allowed,
+     typical_rates: "2–5 lb per 100 ft²."}
+  - {name: Feather meal, role: fertility, default_unit: lb, price_unit: lb,
+     supplies: "Slow-release N (~12 %)", organic: allowed, typical_rates: "Per N budget; about 1–2 lb per 100 ft²."}
+  - {name: Soybean meal, role: fertility, default_unit: lb, price_unit: lb, supplies: "N (~7 %), feeds microbes", organic: check,
+     notes: "Choose non-GMO or organic sources."}
+  - {name: Crab / crustacean meal, role: fertility, default_unit: lb, price_unit: lb,
+     supplies: "N, Ca, chitin (stimulates chitin-eating microbes that suppress nematodes and some fungi)", organic: allowed}
+  - {name: Bone meal, role: fertility, default_unit: lb, price_unit: lb, supplies: "P (~12 %) and Ca, slow", organic: allowed}
+  - {name: Worm castings (vermicompost), role: biological, default_unit: lb, price_unit: lb,
+     supplies: "Biology, humus, plant growth hormones", organic: allowed,
+     typical_rates: "Top-dress ½ in, or 10–20 % of potting mix; extract 1–2 lb per 5 gal."}
+  - {name: Finished compost (biologically active), role: amendment, default_unit: lb, price_unit: lb,
+     supplies: "Organic matter, diverse biology, slow nutrients", organic: allowed,
+     typical_rates: "No-till beds: ½–1 in per season; test it (or look under a microscope) for biology."}
+
+  # ---------- soil minerals ----------
+  - {name: High-calcium limestone (calcitic lime), role: amendment, formula: "CaCO₃", mw: 100.09, atoms: {Ca: 1}, default_unit: lb, price_unit: lb,
+     supplies: "Calcium (~38–40 % Ca), raises pH", organic: allowed, typical_rates: "Only per soil test (base saturation)."}
+  - {name: Gypsum (calcium sulfate dihydrate), role: amendment, formula: "CaSO₄·2H₂O", mw: 172.17, atoms: {Ca: 1, S: 1}, default_unit: lb, price_unit: lb,
+     supplies: "Calcium (~23 %) + sulfur (~18 %) without raising pH; improves structure and infiltration", organic: allowed,
+     typical_rates: "Per soil test; often 5–10 lb per 1,000 ft²."}
+  - {name: Soft rock phosphate (colloidal), role: amendment, default_unit: lb, price_unit: lb,
+     supplies: "Slow P (~3 % available, 18–20 % total) + Ca; best with active biology", organic: allowed}
+  - {name: Azomite / rock dust, role: amendment, default_unit: lb, price_unit: lb,
+     supplies: "Broad-spectrum trace minerals and silica", organic: allowed, typical_rates: "Soil 2–5 lb per 100 ft²."}
+  - {name: Humate (leonardite) granular, role: carbon, default_unit: lb, price_unit: lb, supplies: "Humic substances; retains nutrients; feeds biology", organic: check}
+  - {name: Elemental sulfur (90 %), role: amendment, default_unit: lb, price_unit: lb,
+     supplies: "Sulfur; lowers pH slowly. Also a JADAM sulfur ingredient.", organic: allowed}
+  - {name: Biochar (charged), role: amendment, default_unit: lb, price_unit: lb,
+     supplies: "Stable carbon habitat; must be 'charged' (soaked in compost tea/fish) before use", organic: check,
+     typical_rates: "5–10 % by volume in the root zone, applied over several seasons."}
+  - {name: Diatomaceous earth / potassium silicate, role: mineral, supplies: "Silicon: stronger cell walls; resistance to sucking insects and mildew", organic: check}
+
+  # ---------- biologicals & ferment ingredients ----------
+  - {name: Mycorrhizal inoculant (endo), role: biological, default_unit: g, price_unit: lb,
+     supplies: "Arbuscular mycorrhizal fungi: transplant/seed inoculant (not brassicas or beets)", organic: check}
+  - {name: Bacillus subtilis (biological fungicide), role: biological, supplies: "Competes with leaf/root pathogens", organic: check}
+  - {name: Brown rice (for IMO / LAB), role: ferment, default_unit: lb, price_unit: lb, supplies: "Bait for indigenous microbes (IMO1); rice wash for LAB", organic: allowed}
+  - {name: Brown sugar / raw sugar, role: ferment, default_unit: lb, price_unit: lb, supplies: "Ferment carbohydrate (KNF FPJ/FFJ, IMO2)", organic: allowed}
+  - {name: Raw milk, role: ferment, default_unit: l, price_unit: gal, supplies: "Feed for lactic acid bacteria (LAB) culture", organic: allowed}
+  - {name: Eggshells, role: ferment, default_unit: g, price_unit: lb, supplies: "Calcium carbonate for WCA (water-soluble calcium)", organic: allowed}
+  - {name: Brown rice vinegar (or raw apple cider vinegar), role: ferment, default_unit: ml, price_unit: gal, supplies: "Acetic acid for WCA/WCaP", organic: allowed}
+  - {name: Cooked animal bones, role: ferment, default_unit: g, price_unit: lb, supplies: "Calcium phosphate for WCaP", organic: allowed}
+  - {name: Leaf mold / forest soil, role: biological, default_unit: lb, price_unit: lb,
+     supplies: "Indigenous microbes for JADAM microbial solution (JMS) and IMO", organic: allowed}
+  - {name: Potatoes (boiled), role: ferment, default_unit: g, price_unit: lb, supplies: "Starch to feed microbes in JADAM JMS", organic: allowed}
+  - {name: Sea salt, role: ferment, default_unit: g, price_unit: lb, supplies: "Trace minerals for JMS (small amounts only)", organic: allowed}
+  - {name: Kelp / fish waste / weeds (JLF feedstock), role: ferment, default_unit: lb, price_unit: lb, supplies: "Feedstock for JADAM liquid fertiliser", organic: allowed}

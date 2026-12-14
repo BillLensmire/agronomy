@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if obj %}{{ obj }}{% else %}New {{ crud.singular|lower }}{% endif %} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">
+  {% include crud.app|add:"/_subnav.html" %}
+  <div class="page-head">
+    <h1>{{ crud.icon }} {% if obj %}{{ obj }}{% else %}New {{ crud.singular|lower }}{% endif %}</h1>
+    {% if is_core %}<span class="badge-core">CORE</span>{% endif %}
+    <div class="actions">
+      {% if obj and is_core %}{% include "core/_copy_button.html" %}{% endif %}
+      {% if obj and crud.shared and crud.slug in publish_kinds %}{% include "core/_publish_button.html" with kind=crud.slug %}{% endif %}
+      {% if obj and crud.slug == "lab-tests" and membership.can_edit %}<form method="post" action="{{ fb }}agronomist/lab/test/{{ obj.pk }}/">{% csrf_token %}<button class="primary" title="The AI agronomist reads the results (and the PDF), explains them and proposes an organic plan">🧑‍🌾 Interpret with AI</button></form>
+        {% for li in obj.ai_interpretations.all|slice:":1" %}<a class="btn" href="{{ li.url }}">Last interpretation</a>{% endfor %}{% endif %}
+      {% if obj and crud.slug == "beds" and crud.app == "garden" and membership.can_edit %}<form method="post" action="{{ fb }}garden/beds/{{ obj.pk }}/duplicate/">{% csrf_token %}<button title="Make a new bed with the same block, size and notes, then edit it">⧉ Duplicate bed</button></form>{% endif %}
+      <a class="btn" href="{{ base }}">All {{ crud.title|lower }}</a>
+    </div>
+  </div>
+  {% if readonly %}<div class="banner">{% if is_core %}This is shared Core content. Only Core Curators can edit it — use <b>Copy to my farm</b> to adapt it.{% else %}Your role can view but not change this.{% endif %}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="stack-form panel">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <fieldset {% if readonly %}disabled{% endif %} style="border:0;padding:0;margin:0">
+      {% include "core/_fields.html" %}
+    </fieldset>
+    {% if not readonly %}
+    {% if not obj and crud.shared and crud.slug in publish_kinds %}{% include "core/_to_core.html" %}{% endif %}
+    <div class="form-actions">
+      <button class="primary big" type="submit">Save</button>
+      <a href="{% if next %}{{ next }}{% else %}{{ base }}{% endif %}">Cancel</a>
+      {% if obj %}<a class="danger-text" style="margin-left:auto" href="{{ base }}{{ obj.pk }}/delete/{% if next %}?next={{ next|urlencode }}{% endif %}">Delete…</a>{% endif %}
+    </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

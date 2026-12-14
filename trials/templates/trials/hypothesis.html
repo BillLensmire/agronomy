@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ h.statement|truncatechars:50 }} · Trials{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "trials/_nav.html" %}
+  <div class="page-head"><h1 class="small-h">🧪 {{ h.statement }}</h1></div>
+  {% if membership.can_edit %}
+  <form method="post" action="{{ h.url }}save/" class="panel stack">{% csrf_token %}<input type="hidden" name="claims_present" value="1">
+    <textarea name="statement" data-md="1" rows="2">{{ h.statement }}</textarea>
+    <label>What you'll do<textarea name="practice" data-md="1" rows="3">{{ h.practice }}</textarea></label>
+    <div class="grid2"><label>Measure<select name="metric">{% for v, l in metrics %}<option value="{{ v }}" {% if h.metric == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Expect<select name="direction">{% for v, l in directions %}<option value="{{ v }}" {% if h.direction == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Status<select name="status">{% for v, l in statuses %}<option value="{{ v }}" {% if h.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div>
+    <label>Inspired by<select name="claims" multiple size="5">{% for c in claims %}<option value="{{ c.pk }}" {% if c in claims_in %}selected{% endif %}>{{ c.statement|truncatechars:110 }}</option>{% endfor %}</select></label>
+    <button class="primary">Save</button></form>
+  {% else %}<p>{{ h.practice|linebreaksbr }}</p><p class="small muted">{{ h.get_metric_display }} {{ h.get_direction_display }} · {{ h.get_status_display }}</p>{% endif %}
+  <section class="panel"><h3>Inspired by</h3>{% for c in claims_in %}<div class="small"><a href="{{ fb }}knowledge/?claim={{ c.pk }}">🧠 {{ c.statement }}</a> <span class="chip">{{ c.get_confidence_display|truncatechars:24 }}</span></div>{% empty %}<p class="small muted">No claims linked.</p>{% endfor %}</section>
+  <section class="panel"><h3>Trials</h3>
+    {% for t in trials %}<div><a href="{{ t.url }}">{{ t.name }}</a> <span class="muted small">{{ t.start_date|date:"M j, Y" }}{% if t.end_date %} – {{ t.end_date|date:"M j, Y" }}{% endif %}</span>
+      {% if t.outcome %}<span class="chip">{{ t.get_outcome_display }}</span>{% else %}<span class="chip">running</span>{% endif %}</div>
+    {% empty %}<p class="small muted">No trial yet. A fair test needs treated beds <b>and</b> similar untreated control beds.</p>{% endfor %}
+    {% if membership.can_edit %}<details><summary>+ Start a trial</summary>
+      <form method="post" action="{{ h.url }}trial/new/" class="stack" style="margin-top:8px">{% csrf_token %}
+        <input type="text" name="name" placeholder="Name (optional)"><label>Start <input type="date" name="start_date"></label>
+        <div class="grid2"><label>Treatment beds<select name="treatment" multiple size="8">{% for b in beds %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}</select></label>
+          <label>Control beds (no treatment)<select name="control" multiple size="8">{% for b in beds %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}</select></label></div>
+        <button class="primary">Start trial</button></form></details>{% endif %}
+  </section>
+  {% if recs %}<section class="panel"><h3>Recommendations</h3>{% for r in recs %}<div class="small">💡 {{ r.title }}</div>{% endfor %}</section>{% endif %}
+  {% if membership.can_edit %}<form method="post" action="{{ h.url }}delete/" data-confirm="Delete this hypothesis and its trials?">{% csrf_token %}<button class="danger">Delete</button></form>{% endif %}
+</div>
+{% endblock %}

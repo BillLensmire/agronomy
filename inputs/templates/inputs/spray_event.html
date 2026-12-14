@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}Mix sheet · {{ prog.name }} {{ ev.date|date:"M j" }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🧾 {{ prog.name }} — {{ ev.date|date:"l M j" }}</h1>
+    {% if ev.status == "done" %}<span class="badge-ok">done</span>{% elif ev.status == "skipped" %}<span class="badge">skipped</span>{% elif ev.date < today %}<span class="badge-bad">overdue</span>{% endif %}
+    <div class="actions">
+      {% if membership.can_log %}
+        {% if ev.is_open %}<a class="btn primary" href="{{ fb }}inputs/sprays/{{ ev.pk }}/record/">✔ Record application</a>
+          <form method="post" action="{{ fb }}inputs/sprays/{{ ev.pk }}/skip/" style="display:inline">{% csrf_token %}<input type="text" name="note" placeholder="why skip? (rain…)" style="width:150px"><button class="btn">Skip</button></form>
+        {% else %}<form method="post" action="{{ fb }}inputs/sprays/{{ ev.pk }}/reopen/" style="display:inline" {% if ev.application %}data-confirm="Undo this spray? Its application is deleted and the stock goes back."{% endif %}>{% csrf_token %}<button class="btn">↺ Plan again</button></form>{% endif %}
+      {% endif %}
+      <button class="btn" onclick="window.print()">🖨 Print</button>
+      <a class="btn" href="{{ fb }}inputs/spray-programs/{{ prog.pk }}/">Program</a>
+    </div></div>
+  {% if ev.application %}<div class="banner">Recorded {{ ev.application.date|date:"M j" }}{% if ev.application.applied_by %} by {{ ev.application.applied_by.name }}{% endif %}: {{ ev.application.spray_volume_gal|num:2 }} gal, {{ ev.application.cost|money }}.
+    {% for ln in ev.application.lines.all %}{% if forloop.first %}<br>{% endif %}{{ ln.name }} {{ ln.quantity|num:1 }} {{ ln.unit }}{% if ln.batch %} (batch {{ ln.batch.made_on|date:"M j" }}){% endif %}{% if ln.note %} <span class="badge-warn">{{ ln.note }}</span>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
+    <a href="{{ fb }}inputs/applications/{{ ev.application.pk }}/edit/">open application</a></div>{% endif %}
+  <div class="kv">
+    <div><span class="muted">Mix</span> <a href="{{ fb }}inputs/tank-mixes/{{ prog.tank_mix.pk }}/">{{ prog.tank_mix.name }}</a> · {{ prog.get_method_display }}</div>
+    <div><span class="muted">Applicator</span> {{ prog.applicator|default:"—" }}</div>
+    <div><span class="muted">Beds</span> {% for b, ft in plan.coverage.beds %}{{ b.name }}{% if ft < b.length_ft %} ({{ ft|num:0 }}′){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}<span class="badge-warn">none — nothing planted / chosen for this date</span>{% endfor %}</div>
+    <div><span class="muted">Area</span> {{ plan.coverage.bed_ft|num:0 }} bed-ft · {{ plan.coverage.sqft|num:0 }} sq ft</div>
+    <div><span class="muted">Spray</span> <b>{{ plan.gallons|num:2 }} gal</b> — {{ plan.tanks_text }}</div>
+    {% if weather %}<div><span class="muted">Weather now</span> {{ weather }}</div>{% endif %}
+  </div>
+  <p class="small muted">Foliar sprays work best under 80 °F, with low wind and humidity above 50 % — early morning or evening.</p>
+  <section class="panel"><h2>Mix, in this order</h2>{% include "inputs/_spray_lines.html" %}
+    {% if prog.tank_mix.mixing_notes %}<div class="prose small">{{ prog.tank_mix.mixing_notes|md }}</div>{% endif %}
+    <p class="small">Never combine concentrated stocks — add each to the tank of water on its own.</p>
+  </section>
+  {% if ev.is_open and membership.can_log %}<form method="post" action="{{ fb }}inputs/sprays/{{ ev.pk }}/move/" class="row">{% csrf_token %}
+    <label class="small">Move to <input type="date" name="date" value="{{ ev.date|date:'Y-m-d' }}"></label><button class="btn">Move</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>➕ Quick log</h1></div>
+  {% if membership.can_log %}
+  <form method="post" action="{{ fb }}agronomist/chat/new/" class="panel ask-box">{% csrf_token %}
+    <label>🗣️ Just say it <span class="muted tiny">The agronomist drafts the records; you check and press Save.</span>
+      <textarea name="q" rows="2" required placeholder="e.g. “Bed A-14 Brix 9 on the new leaf, some leaf curl on the tomatoes, picked 12 lb”"></textarea></label>
+    <div class="form-actions"><button class="primary">Draft my log</button></div>
+  </form>{% endif %}
+  {% if membership.can_log %}
+  <form method="post" action="{{ fb }}agronomist/photos/new/" enctype="multipart/form-data" class="panel ask-box">{% csrf_token %}
+    <label>📷 Photo first <span class="muted tiny">Snap the problem; the agronomist looks and suggests what to record.</span>
+      <input type="file" name="photos" accept="image/*" capture="environment" multiple required></label>
+    <div class="row"><label class="grow">Bed<select name="bed"><option value="">— not sure —</option>
+      {% for b in beds %}<option value="{{ b.pk }}" {% if bed == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>
+      <button class="primary">Send photo</button></div>
+  </form>{% endif %}
+  <form method="get" class="panel row"><label class="grow">Bed (optional)
+    <select name="bed" onchange="this.form.submit()"><option value="">— choose on the next screen —</option>
+      {% for b in beds %}<option value="{{ b.pk }}" {% if bed == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label></form>
+  <div class="quicklog">
+    <a href="{{ fb }}garden/observations/new/?bed={{ bed }}"><span class="ico">👀</span>Observation &amp; photos</a>
+    <a href="{{ fb }}garden/brix/new/?bed={{ bed }}"><span class="ico">🍬</span>Brix reading</a>
+    <a href="{{ fb }}garden/harvests/new/?bed={{ bed }}"><span class="ico">🧺</span>Harvest</a>
+    <a href="{{ fb }}inputs/applications/new/?bed={{ bed }}"><span class="ico">💦</span>Application / spray</a>
+    <a href="{{ fb }}garden/field-tests/new/?bed={{ bed }}"><span class="ico">🔬</span>Field test (pH, EC, worms…)</a>
+    <a href="{{ fb }}reminders/new/?bed={{ bed }}"><span class="ico">⏰</span>Reminder</a>
+    <a href="{{ fb }}inputs/batches/new/"><span class="ico">🫙</span>Made a batch</a>
+    <a href="{{ fb }}reminders/"><span class="ico">✅</span>Tick off tasks</a>
+    {% if bed %}<a href="{{ fb }}garden/beds/{{ bed }}/"><span class="ico">🛏️</span>Bed history</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

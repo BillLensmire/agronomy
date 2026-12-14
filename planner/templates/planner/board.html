@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ board_name }} board · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page full">{% include "planner/_subnav.html" %}
+  <div class="page-head"><h1><span style="color:{{ board_color }}">●</span> {{ board_name }}</h1>
+    <span class="muted small">Drag a card to another column, or onto a board name above to move it there. On a phone, use ⋮.</span></div>
+  <div class="kboard">
+    {% for s, label, cards in columns %}{% include "planner/_column.html" with lane_area=area %}{% endfor %}
+  </div>
+</div>
+{% endblock %}

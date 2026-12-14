@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page">
+  <div class="page-head">
+    <h1>🏡 {{ farm.name }}</h1>
+    <span class="muted">{{ today|date:"l, F j" }}</span>
+  </div>
+
+  <div class="quicklog" style="margin-bottom:18px">
+    <a href="{{ fb }}garden/observations/new/?next={{ fb }}"><span class="ico">👀</span>Observation</a>
+    <a href="{{ fb }}garden/brix/new/?next={{ fb }}"><span class="ico">🍬</span>Brix</a>
+    <a href="{{ fb }}garden/harvests/new/?next={{ fb }}"><span class="ico">🧺</span>Harvest</a>
+    <a href="{{ fb }}inputs/applications/new/?next={{ fb }}"><span class="ico">💦</span>Application</a>
+    <a href="{{ fb }}reminders/new/?next={{ fb }}"><span class="ico">⏰</span>Reminder</a>
+    <a href="{{ fb }}weather/readings/new/?metric=rain_in&next={{ fb }}"><span class="ico">🌧️</span>Rain gauge</a>
+    <a href="{{ fb }}agronomist/"><span class="ico">🧑‍🌾</span>Ask</a>
+  </div>
+
+  {% if frosts %}<div class="banner frost">❄ <b>Frost risk</b>: {% for f in frosts %}{{ f.date|date:"D M j" }} (low {{ f.tmin_f|floatformat:0 }}°F){% if not forloop.last %}, {% endif %}{% endfor %}. Cover tender crops the evening before. <a href="{{ fb }}weather/">Weather →</a></div>{% endif %}
+  {% if week %}<a class="wx-strip compact" href="{{ fb }}weather/" title="Weather">{% for w in week %}<div class="wx-day{% if w.frost_alert %} frost{% endif %}"><div class="tiny">{{ w.date|date:"D" }}</div><b>{{ w.tmax_f|floatformat:0 }}°</b><div class="tiny">{{ w.tmin_f|floatformat:0 }}°{% if w.precip_in >= 0.1 %} 💧{% endif %}</div></div>{% endfor %}</a>{% endif %}
+
+  {% if pending_suggestions %}<div class="banner">📚 {{ pending_suggestions }} suggestion{{ pending_suggestions|pluralize }} for the Core Library waiting for review. <a href="/core/suggestions/">Review</a></div>{% endif %}
+
+  <div class="grid-cards">
+    <section class="panel">
+      <h2>✅ Due today &amp; overdue <a class="small" style="margin-left:auto" href="{{ fb }}reminders/">All reminders →</a></h2>
+      {% if tasks %}
+      <ul class="rem-list">
+        {% for t in tasks %}{% include "planner/_rem.html" with t=t compact=1 %}{% endfor %}
+      </ul>
+      {% else %}<p class="muted">Nothing due. 🌤️</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>🫙 Batches on hand <a class="small" style="margin-left:auto" href="{{ fb }}inputs/batches/">All →</a></h2>
+      {% for b in batches %}
+        <div class="row"><a class="grow" href="{{ fb }}inputs/batches/{{ b.pk }}/">{{ b.recipe.name }}</a>
+          {% if b.is_ready %}<span class="badge-ok">ready</span>{% else %}<span class="badge-warn">ready {{ b.ready_at|date:"D H:i" }}</span>{% endif %}</div>
+      {% empty %}<p class="muted">No batches yet. Make one from <a href="{{ fb }}inputs/recipes/">Recipes</a>.</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>👀 Recent observations</h2>
+      {% for o in recent_obs %}<div class="small"><a href="{{ fb }}garden/beds/{{ o.bed_id }}/">{{ o.bed.name }}</a> · {{ o.date|date:"M j" }} · {{ o.get_pyramid_level_display|truncatechars:30 }}{% if o.notes %} — {{ o.notes|truncatechars:60 }}{% endif %}</div>
+      {% empty %}<p class="muted">None yet.</p>{% endfor %}
+      <h2 style="margin-top:12px">🍬 Recent Brix</h2>
+      {% for b in recent_brix %}<div class="small"><a href="{{ fb }}garden/beds/{{ b.bed_id }}/">{{ b.bed.name }}</a> · {{ b.date|date:"M j" }} · <b>{{ b.brix }}°</b> {{ b.tissue }}</div>
+      {% empty %}<p class="muted">None yet.</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>💦 Recent applications</h2>
+      {% for a in recent_apps %}<div class="small"><a href="{{ fb }}inputs/applications/{{ a.pk }}/edit/">{{ a }}</a> · ${{ a.cost }}</div>
+      {% empty %}<p class="muted">None yet.</p>{% endfor %}
+      <h2 style="margin-top:12px">📚 Recently added to the library</h2>
+      {% for i in recent_items %}<div class="small"><a href="{{ fb }}library/?item={{ i.pk }}">{{ i.icon }} {{ i.display_title|truncatechars:60 }}</a></div>
+      {% empty %}<p class="muted">Nothing yet. <a href="{{ fb }}library/">Open the library</a>.</p>{% endfor %}
+    </section>
+  </div>
+  <p class="muted small">{{ bed_count }} active bed{{ bed_count|pluralize }} · <a href="{{ fb }}garden/beds/">Beds</a></p>
+</div>
+{% endblock %}

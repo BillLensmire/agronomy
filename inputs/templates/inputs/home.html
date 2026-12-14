@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🧪 Inputs &amp; recipes</h1>
+    <div class="actions"><a class="btn" href="{{ fb }}inputs/purchases/new/">+ Purchase</a><a class="btn primary" href="{{ fb }}inputs/applications/new/">+ Application</a></div></div>
+  <div class="row" style="gap:24px;margin-bottom:14px">
+    <div class="stat"><span class="muted small">Applications {{ year }}</span><b>{{ app_count }}</b></div>
+    <div class="stat"><span class="muted small">Input cost applied {{ year }}</span><b>{{ app_cost|money }}</b></div>
+  </div>
+  <div class="grid-cards">
+    <section class="panel"><h2>🫙 Recipes &amp; formulas <a class="small" style="margin-left:auto" href="{{ fb }}inputs/recipes/">All →</a></h2>
+      {% regroup recipes by get_kind_display as groups %}
+      {% for g in groups %}<h3 class="small muted" style="margin:10px 0 4px">{{ g.grouper }}</h3>
+        {% for r in g.list %}<div><a href="{{ fb }}inputs/recipes/{{ r.pk }}/">{{ r.name }}</a> {% if r.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}</div>{% endfor %}
+      {% empty %}<p class="muted">No recipes yet.</p>{% endfor %}
+    </section>
+    <section class="panel"><h2>🧴 Tank mixes</h2>
+      {% for t in tank_mixes %}<div><a href="{{ fb }}inputs/tank-mixes/{{ t.pk }}/">{{ t.name }}</a> {% if t.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}</div>{% empty %}<p class="muted">None yet.</p>{% endfor %}
+      <h2 style="margin-top:14px">🫙 Batches on hand</h2>
+      {% for b in batches %}<div class="row"><a class="grow" href="{{ fb }}inputs/batches/{{ b.pk }}/">{{ b }}</a>{% if b.is_ready %}<span class="badge-ok">ready</span>{% else %}<span class="badge-warn">ready {{ b.ready_at|date:"D H:i" }}</span>{% endif %}</div>{% empty %}<p class="muted">None.</p>{% endfor %}
+    </section>
+    <section class="panel"><h2>💦 Sprays <a class="small" style="margin-left:auto" href="{{ fb }}inputs/spray-programs/">Programs →</a></h2>
+      {% for ev in sprays %}<div class="row"><a class="grow" href="{{ fb }}inputs/sprays/{{ ev.pk }}/">{{ ev.date|date:"D M j" }} · {{ ev.program.name }}</a>{% if ev.date < today %}<span class="badge-bad">overdue</span>{% endif %}</div>
+      {% empty %}<p class="muted">No sprays planned in the next 14 days.</p>{% endfor %}
+      <p class="small"><a href="{{ fb }}inputs/spray-needs/">What the planned sprays need →</a></p>
+    </section>
+    <section class="panel"><h2>📦 Reorder</h2>
+      {% for i in low %}<div>⚠ {{ i.material }} — {{ i.on_hand|floatformat:"-2" }} {{ i.unit }} left</div>{% empty %}<p class="muted">Nothing below its reorder level.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Photo diagnosis · Agronomist{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1>📷 Photo diagnosis</h1></div>
+  {% include "agronomist/_nokey.html" %}
+  <p class="muted">Up to {{ max_photos }} photos: the whole plant, a close-up of the problem (top <i>and</i> underside of a leaf), and new vs old leaves.
+    Daylight without harsh shadows works best.</p>
+  <form method="post" enctype="multipart/form-data" class="stack-form panel">{% csrf_token %}
+    <div class="field"><label>Photos</label><input type="file" name="photos" accept="image/*" multiple required capture="environment"></div>
+    {% include "core/_fields.html" %}
+    <div class="form-actions"><button class="primary big" {% if not key_ok %}disabled{% endif %}>Diagnose</button></div>
+  </form>
+</div>
+{% endblock %}

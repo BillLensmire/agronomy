@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>{% if p %}Edit purchase{% else %}New purchase{% endif %}</h1></div>
+  <form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}
+    <div class="panel">{% include "core/_fields.html" %}{% if p.receipt %}<p class="small">Current receipt: <a href="{{ p.receipt.url }}" target="_blank">{{ p.receipt.original_name }}</a></p>{% endif %}</div>
+    <div class="panel"><h2>What you bought</h2><p class="small muted">Line total = what you paid for that item. You can spread shipping across the lines if you want it counted in the cost per application.</p>
+      {% include "core/_formset.html" with fs=lines %}</div>
+    <div class="form-actions"><button class="primary big">Save</button><a href="{{ fb }}inputs/purchases/">Cancel</a></div>
+  </form>
+  {% if p %}<form method="post" action="{{ fb }}inputs/purchases/{{ p.pk }}/delete/" data-confirm="Delete this purchase (and take its quantities back out of inventory)?">{% csrf_token %}<button class="danger">Delete purchase</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% if membership.can_edit %}
+<form method="post" action="{{ fb }}copy/{% firstof copy_kind crud.slug %}/{{ obj.pk }}/" style="display:inline">{% csrf_token %}
+  <button type="submit" class="btn" title="Make your own editable copy on this farm">📋 Copy to my farm</button>
+</form>
+{% endif %}

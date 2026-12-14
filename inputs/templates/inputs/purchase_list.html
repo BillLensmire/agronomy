@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🧾 Purchases</h1><div class="actions">{% if membership.can_edit %}<a class="btn primary" href="{{ fb }}inputs/purchases/new/">+ Purchase</a>{% endif %}</div></div>
+  <p class="muted">Each received purchase sets that material's price, which is used for recipe, batch and application costs, and adds the quantity to inventory. Attach the receipt.
+    An <b>ordered</b> purchase (e.g. from <a href="{{ fb }}inputs/spray-needs/">spray needs</a>) adds nothing until you mark it received.</p>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Date</th><th>Status</th><th>Supplier</th><th>Items</th><th class="num">Total</th><th>Receipt</th><th></th></tr></thead>
+    {% for p in purchases %}<tr><td>{{ p.date|date:"M j, Y" }}</td>
+      <td>{% if p.received %}<span class="badge-ok">received</span>{% else %}<span class="badge-warn">ordered</span>{% if p.expected_on %}<div class="tiny muted">due {{ p.expected_on|date:"M j" }}</div>{% endif %}
+        {% if membership.can_edit %}<form method="post" action="{{ fb }}inputs/purchases/{{ p.pk }}/receive/">{% csrf_token %}<button class="btn" title="Add its lines to inventory">Mark received</button></form>{% endif %}{% endif %}</td>
+      <td>{{ p.supplier|default:"" }}</td>
+      <td class="small">{% for ln in p.lines.all %}{{ ln.quantity|floatformat:"-3" }} {{ ln.unit }} {{ ln.material }} ({{ ln.total_cost|money }}){% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+      <td class="num">{{ p.total|money }}</td><td>{% if p.receipt %}<a href="{{ p.receipt.url }}" target="_blank">🧾 view</a>{% endif %}</td>
+      <td>{% if membership.can_edit %}<a href="{{ fb }}inputs/purchases/{{ p.pk }}/edit/">edit</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">No purchases recorded.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

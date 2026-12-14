@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Claims · {{ farm.name }}{% endblock %}
+{% block body %}
+{% if membership.can_edit %}
+<form method="post" action="{{ fb }}knowledge/new/" style="padding:8px 14px;background:var(--pane);border-bottom:1px solid var(--line);max-width:none">
+  {% csrf_token %}
+  <textarea name="statement" placeholder="Write a claim — one testable statement, e.g. “Boron is needed to move calcium into developing fruit”…" rows="1"></textarea>
+  <button class="primary" type="submit">Add claim</button>
+  <div class="qa-opts">
+    <select name="topic">{% for v, l in topic_choices %}<option value="{{ v }}" {% if f.topic == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    {% if can_curate %}<label class="small"><input type="checkbox" name="to_core" value="1" {% if f.scope == 'core' %}checked{% endif %}> save to <b>Core</b> (shared)</label>{% endif %}
+    <span class="small muted">To pull claims out of a paper or talk, open it in the <a href="{{ fb }}library/">Library</a> and press “Extract claims”.</span>
+  </div>
+</form>
+{% endif %}
+<div class="panes">
+  <nav id="nav" class="pane">
+    <h4>Claims</h4>
+    <ul class="navlist">
+      <li><a href="?" class="{% if not f.scope and not f.topic and not f.view %}active{% endif %}">🧠 Everything <span class="count">{{ counts.all }}</span></a></li>
+      <li><a href="?scope=core" class="{% if f.scope == 'core' %}active{% endif %}">🌐 Core <span class="count">{{ counts.core }}</span></a></li>
+      <li><a href="?scope=farm" class="{% if f.scope == 'farm' %}active{% endif %}">🏡 My farm <span class="count">{{ counts.farm }}</span></a></li>
+      {% if drafts %}<li><a href="?view=draft" class="{% if f.view == 'draft' %}active{% endif %}">📝 Drafts to review <span class="count">{{ drafts }}</span></a></li>{% endif %}
+    </ul>
+    <h4>Topics</h4>
+    <ul class="navlist">
+      {% for t in topics %}<li><a href="?topic={{ t.key }}{% if f.scope %}&scope={{ f.scope }}{% endif %}" class="{% if f.topic == t.key %}active{% endif %}">{{ t.label }} <span class="count">{{ t.n }}</span></a></li>{% endfor %}
+    </ul>
+    <h4>Also</h4>
+    <ul class="navlist"><li><a href="{{ fb }}library/">📚 Library (sources)</a></li><li><a href="{{ fb }}agronomist/">🧑‍🌾 Ask the agronomist</a></li></ul>
+  </nav>
+
+  <section id="listpane" class="pane {% if claim %}has-detail{% endif %}">
+    <form id="filters" method="get">
+      {% for k, v in f.items %}{% if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search claims (press /)…">
+      <div class="row">
+        <select name="mode" onchange="this.form.submit()">
+          <option value="both" {% if mode == 'both' %}selected{% endif %}>Words + meaning</option>
+          <option value="keyword" {% if mode == 'keyword' %}selected{% endif %}>Exact words</option>
+          <option value="semantic" {% if mode == 'semantic' %}selected{% endif %}>Meaning only</option>
+        </select>
+        <select name="confidence" onchange="this.form.submit()"><option value="">Any confidence</option>{% for v, l in confidence_choices %}<option value="{{ v }}" {% if f.confidence == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      </div>
+    </form>
+    <div class="list-head"><h2>{% if f.view == 'draft' %}Drafts to review{% elif q %}Results{% else %}Claims{% endif %}</h2><span class="muted small">{{ claims|length }}</span></div>
+    <div id="list">
+      {% for c in claims %}
+      <a class="item-row {% if claim and claim.pk == c.pk %}active{% endif %}" href="?{% for k, v in f.items %}{% if v %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}{% if q %}q={{ q|urlencode }}&{% endif %}claim={{ c.pk }}" style="color:inherit;text-decoration:none">
+        <div class="thumb">🧠</div>
+        <div>
+          <div class="title">{{ c.statement|truncatechars:160 }}</div>
+          <div class="meta">{% if c.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}
+            <span>{{ c.get_topic_display }}</span>
+            {% if c.status == 'draft' %}<span class="chip">draft</span>{% else %}<span class="chip">{{ c.get_confidence_display|truncatechars:22 }}</span>{% endif %}
+            <span class="muted">{{ c.sources.all|length }} source{{ c.sources.all|length|pluralize }}</span></div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty">{% if q %}No matches. Try other words, or “Meaning only”.{% elif f.view == 'draft' %}No drafts waiting.{% else %}No claims yet. Add one above, or open a library item and press “Extract claims”.{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="detail" class="pane {% if claim %}open{% endif %}">
+    {% if claim %}{% include "knowledge/_detail.html" %}{% else %}
+    <div class="empty-detail"><div><div style="font-size:42px">🧠</div><p>Pick a claim to see its mechanism and sources.<br>
+      <span class="small">A claim is one testable statement, with the research behind it and how sure we are.</span></p></div></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

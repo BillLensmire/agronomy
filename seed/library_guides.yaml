@@ -1,0 +1,104 @@
+items:
+  - title: "Brix guide — how to read a refractometer in the garden"
+    shelf: crops
+    tags: [brix, refractometer, how-to]
+    notes: |
+      **What you need:** a handheld Brix refractometer (0–32 %), a garlic press, and distilled water to zero it.
+
+      **Steps**
+      1. Zero the refractometer with distilled water at the temperature you'll measure at (or use an ATC model).
+      2. Sample the **same tissue at the same time of day**: for example the newest fully expanded leaf at 10 am.
+         Brix rises through the day in healthy plants and can fall in sick ones.
+      3. Squeeze 2–3 drops of sap onto the prism with the garlic press. Read where the line crosses the scale.
+      4. Note how sharp the line is. A **fuzzy line** suggests more calcium and other minerals are present; a sharp,
+         colourless line suggests few. Record that in the notes.
+      5. Log it in **Garden → Brix**, by bed (and planting).
+
+      **Interpreting it**
+      * Compare with the crop's poor → excellent values (Garden → Crops).
+      * Watch the **trend** across the season and the change 30–60 min after a foliar spray.
+      * As a rough rule (Reams/Kempf), insects struggle on plants above about 12 °Brix.
+  - title: "Sap analysis basics — new leaf vs old leaf"
+    shelf: crops
+    tags: [sap analysis, kempf, testing]
+    notes: |
+      **Why:** a soil test shows what *could* be available. Sap analysis shows what the plant actually took up in the last
+      few days, so you can correct problems before you see symptoms.
+
+      **How**
+      * Sample the **youngest fully developed leaves** and the **oldest healthy leaves** separately, from 20–30 plants,
+        in the morning. Keep the samples cool and ship them overnight.
+      * Repeat every 2–3 weeks through key stages for important crops (e.g. tomatoes, strawberries, raspberries).
+
+      **Reading it**
+      * **Mobile nutrients** (N, P, K, Mg, Mo…) move from old leaves to new leaves. If **old leaf > new leaf**, the plant is
+        short and stripping old leaves to feed new growth: supply more.
+      * **Immobile nutrients** (Ca, B, Fe, Mn, Cu, Zn…) should be higher in old leaves. New-leaf levels show current supply.
+      * Watch **nitrate vs total N**: high nitrate means incomplete protein synthesis (level 2 of the Pyramid).
+      * Sugars (Brix), pH and EC in sap give context.
+
+      **In this app:** Garden → Lab tests → type "Plant sap analysis", choose new/old leaf, attach the PDF, and type the key values.
+  - title: "Foliar spraying — timing and technique for best uptake"
+    shelf: crops
+    tags: [foliar, how-to, timing]
+    notes: |
+      * Spray in the **early morning (before 10 am) or evening**, below about 80 °F, with relative humidity above 50 %.
+        Leaves absorb through the cuticle and open stomata when evaporation is low.
+      * Use a **fine mist** and cover the **underside** of the leaves.
+      * Aim for a spray **pH of about 6–6.5** (citric acid lowers it). Add a carbon buffer (humic or fulvic) to lower the salt effect.
+      * **Do not spray** stressed or wilting plants, in full sun or wind, or right before rain.
+      * **Jar test** every new mix, and test-spray a few plants first. Check after 2–3 days for leaf-edge burn.
+      * Measure **Brix before and 30–60 min after** to see a response.
+      * Rates: dilute is better than strong. Several light passes beat one heavy one.
+  - title: "Field soil-health tests you can do yourself"
+    shelf: soil
+    tags: [soil health, field test, how-to]
+    notes: |
+      Record these under **Garden → Field tests**, once or twice a year per bed, at the same season and moisture.
+      * **Infiltration:** push a 6″ ring 3″ into the soil. Pour in 1 inch of water (about 444 mL for a 6″ ring) and time how long it takes to soak in. Under 10 min/inch is good.
+      * **Slake test:** drop a dry clod into a jar of water. Healthy, aggregated soil holds together (score 5); degraded soil falls apart (0–1).
+      * **Earthworms:** count the worms in one spade (about 1 ft² × 8″ deep) when the soil is moist and above 50 °F. 10+ is good.
+      * **Penetrometer:** depth at which resistance passes 300 psi, the point where roots struggle.
+      * **Smell:** earthy (geosmin) is good; sour or rotten means anaerobic.
+      * **pH and EC:** a soil:water 1:2 slurry with a pocket meter.
+  - title: "Weeds and pests as messengers"
+    shelf: pest
+    tags: [weeds, indicators, ipm, kempf]
+    notes: |
+      In the regenerative view, weeds and pests point to soil and plant conditions:
+      * **Broadleaf weeds** like lambsquarters and pigweed: high nitrate and disturbance.
+      * **Quackgrass and foxtail:** compaction and low oxygen. Broadfork and add living roots.
+      * **Dandelion and chicory:** low calcium, compaction.
+      * **Plantain:** compaction, poor drainage.
+      * **Thistle:** low calcium and copper.
+      * **Aphids, mites, thrips:** excess nitrate and free amino acids (Pyramid level 2).
+      * **Powdery mildew:** incomplete lipid/energy formation (level 3), often after stress.
+
+      **Organic response ladder:** fix nutrition and biology first, then physical barriers (insect netting, row cover),
+      then biologicals (Bt for caterpillars, Bacillus for leaf diseases), and only then OMRI-listed contact products.
+      Record what you saw and what you did in observations.
+  - title: "Cover crops for a zone 5 market garden"
+    shelf: sustain
+    tags: [cover crops, zone 5, no-till]
+    notes: |
+      | Window | Mix | Notes |
+      |---|---|---|
+      | Late Aug – Sep | **Cereal rye + hairy vetch** | Overwinters. Tarp or roll in late May, then plant tomatoes, squash and peppers into the residue. |
+      | Aug – early Sep | **Oats + field peas** | Winter-killed. Leaves a clean mulch for April greens and peas. |
+      | Jun – Aug gaps (3–6 wk) | **Buckwheat** | Smothers weeds and feeds pollinators. Mow at flowering. |
+      | Fall after garlic planting | Straw mulch | Not a cover crop, but keeps the soil armoured. |
+
+      Sow covers by the "last sowing" dates in the planting calendar. Record cover-crop plantings like any planting so the bed history shows them.
+  - title: "Local context: ZIP 53036 (Ixonia, Jefferson County, Wisconsin)"
+    shelf: water
+    tags: [local, climate, frost dates, wisconsin]
+    notes: |
+      * **USDA hardiness zone:** about **5b** (average annual minimum −15 to −10 °F).
+      * **Average frost dates:** last spring frost about **May 10–15**, first fall frost about **Oct 1–5**, giving
+        roughly 140–150 frost-free days. Frost pockets can be a week or more off these averages. Set yours in Farm settings.
+      * **Soils:** mostly glacial till and outwash: silt loams and loams, with some heavier and some sandy ground. Get a
+        soil test per block. pH and Ca:Mg vary widely with dolomitic parent material.
+      * **Water:** much well water in the region is hard (high Ca/Mg/carbonates). Use **rain water or RO** for mixing
+        stocks and foliar sprays, and test your well water (Lab tests → Water).
+      * **Season extension:** low tunnels and caterpillar tunnels add 3–5 weeks at each end. Spinach and kale overwinter under cover.
+      * **Resources:** UW–Madison Division of Extension (soil testing, Jefferson County office); Michael Fields Agricultural Institute (East Troy, WI).

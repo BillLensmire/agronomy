@@ -1,0 +1,11 @@
+{% load agro %}<div class="grid-fields">
+{% for name in names.split %}{% with f=form|field:name %}{% if f %}
+  <div class="field{% if f.field.widget.input_type == 'checkbox' and not f.field.widget.allow_multiple_selected %} check{% endif %}" {% if f.field.widget.attrs.rows or f.field.widget.allow_multiple_selected or f.field.widget.input_type == 'radio' %}style="grid-column: 1 / -1"{% endif %}>
+    {% if f.field.widget.input_type == 'checkbox' and not f.field.widget.allow_multiple_selected %}<label>{{ f }} {{ f.label }}</label>
+    {% elif f.field.widget.allow_multiple_selected or f.field.widget.input_type == 'radio' %}<label>{{ f.label }}</label>
+      <div class="row">{% for opt in f %}<label class="chip">{{ opt.tag }} {{ opt.choice_label }}</label>{% empty %}<span class="muted small">None yet.</span>{% endfor %}</div>
+    {% else %}<label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} *{% endif %}</label>{{ f }}{% endif %}
+    {% if f.help_text %}<div class="help">{{ f.help_text|safe }}</div>{% endif %}
+    {{ f.errors }}
+  </div>{% endif %}{% endwith %}{% endfor %}
+</div>

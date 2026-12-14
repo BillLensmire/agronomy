@@ -1,0 +1,8 @@
+<div class="subnav">
+  <a href="{{ fb }}agronomist/" class="{% if request.path == fb|add:'agronomist/' or '/chat/' in request.path %}active{% endif %}">💬 Ask</a>
+  <a href="{{ fb }}agronomist/plan/" class="{% if '/agronomist/plan/' in request.path %}active{% endif %}">🗓️ Make a plan</a>
+  <a href="{{ fb }}agronomist/photos/new/" class="{% if '/photos/' in request.path %}active{% endif %}">📷 Photo diagnosis</a>
+  <a href="{{ fb }}garden/lab-tests/">🧫 Lab tests</a>
+  <a href="{{ fb }}agronomist/proposals/" class="{% if '/proposals/' in request.path %}active{% endif %}">📋 Proposals</a>
+  {% if membership.can_edit %}<a href="{{ fb }}agronomist/usage/" class="{% if '/usage/' in request.path %}active{% endif %}">💲 Usage</a>{% endif %}
+</div>

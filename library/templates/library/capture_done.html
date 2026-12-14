@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block topbar %}{% endblock %}
+{% block body %}
+<div class="page" style="max-width:540px;padding:16px">
+  <h2>✔ Saved</h2><p>{{ item.display_title }}</p>
+  <p><a href="{{ farm.base_url }}library/?item={{ item.pk }}" target="_blank">Open in library</a> · <a href="#" onclick="window.close()">Close</a></p>
+</div>
+<script>setTimeout(()=>window.close(), 1800)</script>
+{% endblock %}

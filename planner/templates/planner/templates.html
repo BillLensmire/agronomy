@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load agro %}
+{% block title %}Recurring templates · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">{% include "planner/_subnav.html" %}
+  <div class="page-head"><h1>🔁 Recurring regen tasks</h1>
+    <div class="actions"><a class="btn" href="{{ fb }}planner/template-library/">Edit templates</a>
+      {% if membership.can_edit %}<a class="btn primary" href="{{ fb }}planner/template-library/new/">＋ New template</a>{% endif %}</div></div>
+  {% if missing_frost %}<div class="banner">Most templates are dated from your frost dates. Set them in <a href="{{ fb }}settings/">Farm settings</a> (53036: last ≈ May 12, first ≈ Oct 3).</div>{% endif %}
+  <p class="muted">Turn on the jobs you want. Each one lands on its board as a reminder ahead of time, every year. Templates that repeat in season (weekly Brix walks, sap tests every two weeks) stop by themselves at the end of the season.</p>
+  <div class="chipbar">
+    <a href="?" class="{% if not area %}on{% endif %}">All</a>
+    {% for a, label, color in areas %}<a href="?area={{ a }}" class="{% if area == a %}on{% endif %}"><span style="color:{{ color }}">●</span> {{ label }}</a>{% endfor %}
+  </div>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>On</th><th>Task</th><th>Board</th><th>When</th><th>Next</th></tr></thead>
+    {% for r in rows %}<tr>
+      <td>{% if membership.can_edit %}<form method="post" action="{{ fb }}planner/templates/{{ r.t.pk }}/subscribe/">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if r.sub %}<input type="hidden" name="off" value="1">{% endif %}
+        <label class="switch"><input type="checkbox" {% if r.sub %}checked{% endif %} onchange="this.form.submit()"><span class="slider"></span></label></form>
+        {% elif r.sub %}✓{% endif %}</td>
+      <td><b>{{ r.t.title }}</b>{% if r.t.is_core %} <span class="chip">CORE</span>{% endif %}
+        {% if r.t.notes %}<details class="small"><summary>Why &amp; how</summary><div class="prose">{{ r.t.notes|md }}</div></details>{% endif %}</td>
+      <td><span class="rem"><span class="area" style="background:{{ r.area.1 }}">{{ r.area.0 }}</span></span></td>
+      <td class="small">{{ r.t.when_label }}</td>
+      <td class="small">{{ r.next|date:"M j, Y"|default:"—" }}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="muted">No templates yet. Run <code>manage.py seed_core</code> for the starter set.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

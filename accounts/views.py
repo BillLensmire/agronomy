@@ -1,0 +1,288 @@
+import json
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import HttpResponseBadRequest, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from . import invites
+from .forms import AcceptInviteForm, FarmForm, InviteForm, NewFarmForm, ProfileForm
+from .models import Farm, Invitation, InvitationEvent, Membership, PushSubscription, Role, User
+from .permissions import farm_role
+
+
+@login_required
+def home(request):
+    """Go to the last farm used; otherwise list farms."""
+    farms = my_farms(request.user)
+    last = request.user.last_farm
+    # App-icon shortcuts (PWA manifest) land on a page of the last farm used.
+    go = {"log": "garden/log/", "reminders": "reminders/"}.get(request.GET.get("go", ""), "")
+    if last and last in farms and "list" not in request.GET:
+        return redirect(last.base_url + go)
+    if len(farms) == 1 and "list" not in request.GET:
+        return redirect(farms[0].base_url + go)
+    return render(request, "accounts/farms.html", {"farms": farms})
+
+
+def my_farms(user):
+    if user.is_superuser:
+        return list(Farm.objects.all())
+    return [m.farm for m in Membership.objects.filter(user=user).select_related("farm")]
+
+
+@login_required
+def farm_new(request):
+    """Create a farm. Inviting its owner is a separate step on the farm's Users page."""
+    if not request.user.is_superuser:
+        raise PermissionDenied("Only the site administrator creates farms.")
+    form = NewFarmForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        farm = form.save()
+        from planner.models import ensure_defaults
+        ensure_defaults(farm)
+        messages.success(request, f"{farm.name} created. Now invite its owner.")
+        return redirect(f"{farm.base_url}members/?role={Role.OWNER}")
+    return render(request, "accounts/farm_new.html", {"form": form})
+
+
+@farm_role(Role.OWNER)
+def farm_settings(request, farm):
+    form = FarmForm(request.POST or None, instance=request.farm)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Farm settings saved.")
+        return redirect(f"{request.farm.base_url}settings/")
+    return render(request, "accounts/farm_settings.html", {"form": form})
+
+
+def _users_url(request):
+    return f"{request.farm.base_url}members/"
+
+
+def _send_message(request, inv, ok):
+    if ok:
+        messages.success(request, f"Invitation emailed to {inv.email}.")
+    else:
+        messages.error(request, f"The email to {inv.email} failed ({inv.last_error}). "
+                                f"You can retry, or copy the link and send it yourself.")
+
+
+@farm_role(Role.OWNER)
+def members(request, farm):
+    """User management: members and their roles, invitations and the invitation log."""
+    initial = {"send_now": True}
+    if request.GET.get("role") in Role.values:
+        initial["role"] = request.GET["role"]
+    form = InviteForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        email = form.cleaned_data["email"].lower()
+        role = form.cleaned_data["role"]
+        user = User.objects.filter(email=email).first()
+        if user:
+            Membership.objects.update_or_create(user=user, farm=request.farm, defaults={"role": role})
+            messages.success(request, f"{email} already has an account and was added as {Role(role).label}.")
+        else:
+            inv, created = invites.create(request.farm, email, role, request.user)
+            if form.cleaned_data["send_now"]:
+                _send_message(request, inv, invites.send(inv, request.user))
+            elif created:
+                messages.success(request, f"Invitation for {email} created, not emailed. Its link, shown only now: "
+                                          f"{inv.accept_url()}")
+            else:
+                messages.info(request, f"{email} already has an open invitation (shown below).")
+        return redirect(_users_url(request))
+    invitations = Invitation.objects.filter(farm=request.farm)
+    return render(request, "accounts/members.html", {
+        "form": form,
+        "members": Membership.objects.filter(farm=request.farm).select_related("user").order_by("user__email"),
+        "invites": invitations.filter(accepted_at=None, cancelled_at=None).select_related("invited_by"),
+        "events": InvitationEvent.objects.filter(invitation__farm=request.farm)
+                  .select_related("invitation", "by")[:100],
+        "roles": Role.choices,
+    })
+
+
+@require_POST
+@farm_role(Role.OWNER)
+def member_update(request, farm, pk):
+    m = get_object_or_404(Membership, pk=pk, farm=request.farm)
+    action = request.POST.get("action")
+    owners = Membership.objects.filter(farm=request.farm, role=Role.OWNER)
+    if action == "remove":
+        if m.role == Role.OWNER and owners.count() == 1:
+            messages.error(request, "A farm needs at least one owner.")
+        else:
+            m.delete()
+            messages.success(request, f"{m.user.email} removed.")
+    elif action == "role" and request.POST.get("role") in Role.values:
+        new = request.POST["role"]
+        if m.role == Role.OWNER and new != Role.OWNER and owners.count() == 1:
+            messages.error(request, "A farm needs at least one owner.")
+        else:
+            m.role = new
+            m.save()
+            messages.success(request, f"{m.user.email} is now {Role(new).label}.")
+    return redirect(_users_url(request))
+
+
+def _open_invite(request, pk):
+    return get_object_or_404(Invitation, pk=pk, farm=request.farm, accepted_at=None, cancelled_at=None)
+
+
+@require_POST
+@farm_role(Role.OWNER)
+def invite_send(request, farm, pk):
+    """Send, or resend, an invitation email (an expired one gets a fresh 14 days)."""
+    inv = _open_invite(request, pk)
+    _send_message(request, inv, invites.send(inv, request.user))
+    return redirect(_users_url(request))
+
+
+@require_POST
+@farm_role(Role.OWNER)
+def invite_link(request, farm, pk):
+    """Make a new link without emailing it. Only a hash is stored (B.1), so the link is shown once and the old one dies."""
+    inv = _open_invite(request, pk)
+    inv.new_token()
+    inv.save(update_fields=["token_hash"])
+    invites._log(inv, invites.Action.RENEWED, request.user, "new link made (not emailed)")
+    messages.success(request, f"New link for {inv.email}, shown only now (the previous link no longer works): {inv.accept_url()}")
+    return redirect(_users_url(request))
+
+
+@require_POST
+@farm_role(Role.OWNER)
+def invite_update(request, farm, pk):
+    inv = _open_invite(request, pk)
+    role = request.POST.get("role")
+    if role in Role.values and role != inv.role:
+        invites.set_role(inv, role, request.user)
+        messages.success(request, f"The invitation for {inv.email} is now for {Role(role).label}.")
+    return redirect(_users_url(request))
+
+
+@require_POST
+@farm_role(Role.OWNER)
+def invite_cancel(request, farm, pk):
+    inv = _open_invite(request, pk)
+    invites.cancel(inv, request.user)
+    messages.success(request, f"Invitation for {inv.email} cancelled; its link no longer works.")
+    return redirect(_users_url(request))
+
+
+def accept_invite(request, token):
+    inv = get_object_or_404(Invitation, token_hash=Invitation.hash_token(token))
+    if not inv.is_valid:
+        return render(request, "accounts/invite_invalid.html", {"inv": inv}, status=410)
+    existing = User.objects.filter(email=inv.email).first()
+    if existing:
+        if request.user.is_authenticated and request.user == existing:
+            try:
+                invites.accept(inv, existing)
+            except invites.AlreadyUsed:
+                return render(request, "accounts/invite_invalid.html", {"inv": inv}, status=410)
+            return redirect(inv.farm.base_url)
+        messages.info(request, f"You already have an account. Sign in as {inv.email} to join {inv.farm.name}.")
+        return redirect(f"/accounts/login/?next=/accounts/invite/{token}/")
+    form = AcceptInviteForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                invites.accept(inv, User.objects.create_user(inv.email, form.cleaned_data["password1"],
+                                                             display_name=form.cleaned_data["display_name"]))
+                user = User.objects.get(email=inv.email)
+        except invites.AlreadyUsed:
+            return render(request, "accounts/invite_invalid.html", {"inv": inv}, status=410)
+        login(request, user, backend="accounts.throttle.ThrottledModelBackend")
+        messages.success(request, f"Welcome to {inv.farm.name}!")
+        return redirect(inv.farm.base_url)
+    return render(request, "accounts/accept_invite.html", {"inv": inv, "form": form})
+
+
+@login_required
+def profile(request):
+    form = ProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Profile saved.")
+        return redirect("/accounts/profile/")
+    from core import notify, webpush
+    return render(request, "accounts/profile.html", {
+        "form": form, "farms": my_farms(request.user),
+        "memberships": Membership.objects.filter(user=request.user).select_related("farm"), "vapid_key": webpush.vapid().public_key_b64,
+        "devices": request.user.push_subscriptions.all(), "email_on": notify.email_configured()})
+
+
+@login_required
+@require_POST
+def push_subscribe(request):
+    """Store this browser's push subscription (JSON from PushManager.subscribe())."""
+    try:
+        sub = json.loads(request.POST.get("subscription", ""))
+        endpoint, keys = sub["endpoint"], sub["keys"]
+        p256dh, auth = keys["p256dh"], keys["auth"]
+    except (ValueError, KeyError, TypeError):
+        return HttpResponseBadRequest("Bad subscription")
+    if not endpoint.startswith("https://") or len(endpoint) > 1000:
+        return HttpResponseBadRequest("Bad endpoint")
+    label = (request.POST.get("label") or "")[:40]
+    ua = request.headers.get("User-Agent", "")
+    browser = next((name for key, name in (("Edg", "Edge"), ("Firefox", "Firefox"), ("Chrome", "Chrome"),
+                                           ("Safari", "Safari")) if key in ua), "Browser")
+    label = f"{browser} on {label or 'this device'}"
+    PushSubscription.objects.update_or_create(endpoint=endpoint, defaults={
+        "user": request.user, "p256dh": p256dh, "auth": auth, "label": label, "failures": 0})
+    if not request.user.alert_push:
+        User.objects.filter(pk=request.user.pk).update(alert_push=True)
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def push_unsubscribe(request):
+    q = PushSubscription.objects.filter(user=request.user)
+    if request.POST.get("pk", "").isdigit():
+        q = q.filter(pk=int(request.POST["pk"]))
+    else:
+        q = q.filter(endpoint=request.POST.get("endpoint", ""))
+    q.delete()
+    if request.headers.get("X-CSRFToken"):
+        return JsonResponse({"ok": True})
+    messages.success(request, "Device removed.")
+    return redirect("/accounts/profile/")
+
+
+@login_required
+@require_POST
+def push_test(request):
+    from core.notify import push_to_user
+    n = push_to_user(request.user, "🌱 Test from RegenAgro", "Notifications work on this device.", "/accounts/profile/",
+                     tag="test")
+    if n:
+        messages.success(request, f"Sent to {n} device{'s' if n != 1 else ''}. It should pop up in a few seconds.")
+    else:
+        messages.error(request, "No device accepted it. Turn notifications on again on the phone.")
+    return redirect("/accounts/profile/")
+
+
+@farm_role(Role.OWNER)
+def audit_log(request, farm):
+    """Who changed what on this farm (STANDARD.md D.1). Read-only; owners only."""
+    from django.core.paginator import Paginator
+    from core.models import AuditLog
+    qs = AuditLog.objects.filter(farm_id=request.farm.pk)
+    action = request.GET.get("action", "")
+    if action:
+        qs = qs.filter(action=action)
+    model = request.GET.get("model", "").strip()
+    if model:
+        qs = qs.filter(model__icontains=model)
+    page = Paginator(qs, 50).get_page(request.GET.get("page"))
+    actions = list(AuditLog.objects.filter(farm_id=request.farm.pk).order_by().values_list("action", flat=True).distinct())
+    return render(request, "accounts/audit.html", {"page": page, "actions": actions, "action": action, "model": model})

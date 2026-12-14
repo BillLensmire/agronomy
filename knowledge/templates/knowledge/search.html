@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}{{ q }} · {% endif %}Search · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>🔎 Search everything</h1></div>
+  <form method="get" class="panel row">
+    <input class="grow" type="search" name="q" value="{{ q }}" placeholder="Library, claims, observations, notes, tasks, past agronomist answers…" autofocus>
+    <select name="mode"><option value="both" {% if mode == 'both' %}selected{% endif %}>Words + meaning</option>
+      <option value="keyword" {% if mode == 'keyword' %}selected{% endif %}>Exact words</option>
+      <option value="semantic" {% if mode == 'semantic' %}selected{% endif %}>Meaning only</option></select>
+    <button class="primary">Search</button>
+  </form>
+  {% if q and not sections %}<p class="muted">Nothing found. Try other words, or “Words + meaning”.</p>{% endif %}
+  {% for s in sections %}
+  <section class="panel"><h2>{{ s.icon }} {{ s.title }} <span class="muted small">{{ s.rows|length }}</span></h2>
+    {% for r in s.rows %}
+    <div style="margin:8px 0"><a href="{{ r.url }}"><b>{{ r.title|truncatechars:140 }}</b></a> {% if r.meta %}<span class="chip">{{ r.meta }}</span>{% endif %}
+      {% if r.text %}<div class="small muted">{% if r.safe %}{{ r.text|safe }}{% else %}{{ r.text|truncatechars:220 }}{% endif %}</div>{% endif %}</div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% if not q %}<p class="small muted">Searches your farm's library and Core, claims, observations, bed and lab notes, harvests, tasks and earlier agronomist answers.</p>{% endif %}
+</div>
+{% endblock %}

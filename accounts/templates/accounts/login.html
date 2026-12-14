@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block topbar %}{% endblock %}
+{% block body %}
+<div class="auth-box">
+  <h1>🌱 RegenAgro</h1>
+  <p class="muted">Regenerative market-garden records, library and planning.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% if form.errors %}<div class="errorbox">{% for e in form.non_field_errors %}{% if e|slice:":3" == "Too" %}{{ e }}{% else %}Email and password didn't match. Try again.{% endif %}{% endfor %}</div>{% endif %}
+    <div class="field"><label for="id_username">Email</label><input type="email" name="username" id="id_username" autofocus required autocomplete="email"></div>
+    <div class="field"><label for="id_password">Password</label><input type="password" name="password" id="id_password" required autocomplete="current-password"></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="primary big" type="submit">Sign in</button>
+    <a class="small" href="/accounts/password/reset/">Forgot your password?</a>
+  </form>
+  <p class="small muted" style="margin-top:16px">RegenAgro is invitation-only. Ask your farm's owner for an invitation.</p>
+</div>
+{% endblock %}

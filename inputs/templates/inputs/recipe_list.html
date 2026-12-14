@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🫙 Recipes &amp; formulas</h1>
+    <div class="actions">{% if membership.can_edit %}<a class="btn primary" href="{{ fb }}inputs/recipes/new/">+ New recipe</a>{% endif %}</div></div>
+  <div class="chipbar"><a href="?" class="{% if not kind %}on{% endif %}">All</a>{% for v, l in kinds %}<a href="?kind={{ v }}" class="{% if kind == v %}on{% endif %}">{{ l }}</a>{% endfor %}</div>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Recipe</th><th>Type</th><th>Tradition</th><th>Batch</th><th>Summary</th><th></th></tr></thead>
+    {% for r in recipes %}
+    <tr class="link-row" onclick="location.href='{{ fb }}inputs/recipes/{{ r.pk }}/'"><td><a href="{{ fb }}inputs/recipes/{{ r.pk }}/">{{ r.name }}</a></td><td>{{ r.get_kind_display }}</td><td>{{ r.tradition }}</td>
+      <td>{{ r.batch_volume|floatformat:"-2" }} {{ r.get_batch_unit_display }}</td><td class="small">{{ r.summary|truncatechars:90 }}</td>
+      <td>{% if r.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No recipes.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

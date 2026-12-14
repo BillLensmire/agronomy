@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}Agronomist · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1>🧑‍🌾 Agronomist</h1>
+    {% if membership.can_edit %}<span class="muted small">This month: <a href="{{ fb }}agronomist/usage/">{{ month_cost|money }}</a></span>{% endif %}</div>
+  {% include "agronomist/_nokey.html" %}
+
+  {% if membership.can_log %}
+  <form method="post" action="{{ fb }}agronomist/chat/new/" enctype="multipart/form-data" class="panel ask-box">{% csrf_token %}
+    <textarea name="q" rows="3" required placeholder="Ask anything about your soil, crops, pests or inputs, e.g. “My tomatoes in B-03 have yellow lower leaves and Brix of 4. What's going on and what should I spray?”"></textarea>
+    <div class="form-actions">
+      <button class="primary big" {% if not key_ok %}disabled{% endif %}>Ask</button>
+      <label class="small">📷 Photos <input type="file" name="photos" accept="image/*" multiple></label>
+      <span class="tiny muted">Answers use your library and your farm records, with sources.</span>
+    </div>
+  </form>
+  {% endif %}
+
+  <div class="grid-cards">
+    <section class="panel">
+      <h2>💬 Conversations</h2>
+      {% for c in chats %}
+        <div class="row" style="justify-content:space-between"><a href="{{ c.url }}">{{ c }}</a>
+          <span class="tiny muted">{% if c.shared %}shared · {% endif %}{{ c.updated|timesince }} ago</span></div>
+      {% empty %}<p class="muted">No conversations yet.</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>📋 Waiting for review <a class="small" style="margin-left:auto" href="{{ fb }}agronomist/proposals/">All →</a></h2>
+      {% for p in proposals %}<div><a href="{{ p.url }}">{{ p.title }}</a> <span class="tiny muted">{{ p.get_source_display }} · {{ p.created|date:"M j" }}</span></div>
+      {% empty %}<p class="muted">Nothing waiting.</p>{% endfor %}
+      {% if membership.can_edit %}<p><a class="btn" href="{{ fb }}agronomist/plan/">🗓️ Make a plan</a></p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>🧫 Lab tests</h2>
+      {% for t in lab_tests %}
+        <div class="row" style="justify-content:space-between">
+          <a href="{{ fb }}garden/lab-tests/{{ t.pk }}/edit/">{{ t }}</a>
+          {% if membership.can_edit %}<form method="post" action="{{ fb }}agronomist/lab/test/{{ t.pk }}/">{% csrf_token %}<button class="small" {% if not key_ok %}disabled{% endif %}>Interpret</button></form>{% endif %}
+        </div>
+      {% empty %}<p class="muted">No lab tests yet. <a href="{{ fb }}garden/lab-tests/new/">Add one</a> and attach the lab's PDF.</p>{% endfor %}
+      {% if labs %}<h3 class="small">Interpretations</h3>
+      {% for li in labs %}<div class="small"><a href="{{ li.url }}">{{ li.lab_test }}</a> <span class="tiny muted">{{ li.get_status_display }} · {{ li.created|date:"M j" }}</span></div>{% endfor %}{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>📷 Photo diagnosis</h2>
+      {% if membership.can_log %}<p><a class="btn primary" href="{{ fb }}agronomist/photos/new/">Diagnose a photo</a></p>{% endif %}
+      {% for d in photos %}<div class="small"><a href="{{ d.url }}">{{ d.created|date:"M j" }}{% if d.bed %} · {{ d.bed.name }}{% endif %}</a> <span class="tiny muted">{% if d.issues %}{{ d.issues.0.name }}{% else %}{{ d.get_status_display }}{% endif %}</span></div>
+      {% empty %}<p class="muted">No photos yet.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Reminders · {{ farm.name }}{% endblock %}
+{% block bodyclass %}{% if show_done %}show-completed{% endif %}{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="rem-head">
+    <h1>Reminders</h1>
+    {% if membership.can_log %}<a class="btn primary" href="{{ fb }}reminders/new/?area={{ area }}">＋ Add Reminder</a>{% endif %}
+    <a class="btn" href="{{ fb }}garden/log/">🌱 Quick Log</a>
+    <a class="btn" href="{{ fb }}planner/calendar/">📅 Calendar</a>
+    <a class="btn hide-sm" href="{{ fb }}planner/">🗂️ Boards</a>
+    <label class="row small" style="gap:6px"><span class="switch"><input type="checkbox" {% if show_done %}checked{% endif %} onchange="const u=new URL(location);this.checked?u.searchParams.set('done','1'):u.searchParams.delete('done');location=u"><span class="slider"></span></span>Show Completed</label>
+  </div>
+
+  <div class="chipbar">
+    <a href="?who={{ who }}{% if show_done %}&done=1{% endif %}" class="{% if not area %}on{% endif %}">All areas</a>
+    {% for v, l, c in areas %}<a href="?area={{ v }}&who={{ who }}{% if show_done %}&done=1{% endif %}" class="{% if area == v %}on{% endif %}"><span style="color:{{ c }}">●</span> {{ l }}</a>{% endfor %}
+    <span style="width:12px"></span>
+    <a href="?area={{ area }}{% if show_done %}&done=1{% endif %}" class="{% if who != 'mine' %}on{% endif %}">Everyone</a>
+    <a href="?area={{ area }}&who=mine{% if show_done %}&done=1{% endif %}" class="{% if who == 'mine' %}on{% endif %}">Mine</a>
+  </div>
+
+  {% if membership.can_log %}
+  <div class="ics-drop hide-sm" data-url="{{ fb }}reminders/import/">
+    Drag and drop an .ics calendar file here to create reminders
+    <div style="margin-top:6px"><label class="btn small">📂 Or click to browse<input type="file" accept=".ics,text/calendar" hidden></label></div>
+  </div>
+  {% endif %}
+
+  {% for key, label, groups in sections %}
+  <section class="rem-section {{ key }}">
+    <h2>{{ label }}</h2>
+    {% for day, tasks in groups %}
+    <div class="rem-day" {% if day %}data-date="{{ day|date:'Y-m-d' }}"{% endif %}>
+      {% if day %}<h3>{{ day|date:"D M j, Y" }}</h3>{% endif %}
+      <ul class="rem-list">{% for t in tasks %}{% include "planner/_rem.html" %}{% endfor %}</ul>
+      {% if membership.can_log and key != 'completed' %}
+      <form class="rem-add" method="post" action="{{ fb }}reminders/add/">{% csrf_token %}
+        <input type="hidden" name="due_date" value="{% if day %}{{ day|date:'Y-m-d' }}{% endif %}">
+        <input type="hidden" name="area" value="{{ add_area }}"><input type="hidden" name="qs" value="{{ qs }}">
+        <input type="text" name="title" placeholder="Add a reminder…" required>
+        <button type="submit">Add</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <p class="small muted">Planting dates, batch "ready" times, frost warnings and your recurring <a href="{{ fb }}planner/templates/">templates</a> add themselves here. Drag a reminder onto another day to move it. Reminders marked 🔒 are visible only to you.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Rotation check · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "alerts/_nav.html" %}
+  <div class="page-head"><h1>🔄 Rotation check {{ year }}</h1></div>
+  <form method="get" class="panel row"><label>Year <input type="number" name="year" value="{{ year }}" onchange="this.form.submit()"></label></form>
+  {% for r in rows %}<section class="panel"><b>Bed {{ r.bed.name }}</b>: {{ r.family }} again in {{ year }} ({{ r.crops|join:", " }})
+    <p class="small muted">Same family grew here in {{ r.years|join:", " }} ({{ r.past_crops|join:", " }}). Rotating families breaks pest and disease cycles; consider another family or a cover crop.</p></section>
+  {% empty %}<p class="muted">No bed repeats a crop family within the last 3 years.</p>{% endfor %}
+  {% if missing %}<p class="tiny muted">Can't check, no crop family set: {{ missing|join:", " }}. Add a family (e.g. Solanaceae) to the crop.</p>{% endif %}
+</div>
+{% endblock %}

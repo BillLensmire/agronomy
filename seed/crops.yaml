@@ -1,0 +1,61 @@
+# Zone 5 (ZIP 53036 ≈ zone 5b) planting calendar for U-pick market gardens.
+# Weeks are relative to the farm's AVERAGE LAST SPRING FROST (53036 ≈ May 10–15): negative = before.
+# last = latest sowing/planting, in weeks BEFORE the average FIRST FALL FROST (≈ Oct 1–5); negative = after the frost.
+# rows / spacing assume a 30" bed. Brix: Reams-style "poor" and "excellent" refractometer readings (approximate; charts differ).
+# Columns: name, category, family, start_indoors, transplant, direct_sow, last, days, rows, spacing_in, succession_days, frost_tolerant, brix_poor, brix_excellent, life_cycle, notes
+# life_cycle: annual | perennial | tender (a perennial grown as an annual, e.g. dahlias lifted each fall).
+# Perennials take their life, years to first harvest and harvest windows from the `perennials:` section below.
+crops:
+  - [Tomato, veg, Solanaceae, -7, 1, null, null, 70, 1, 18, null, false, 4, 12, annual, "Calcium + boron at fruit set prevents blossom-end rot. Prune to 1–2 leaders on a trellis for U-pick."]
+  - [Cherry tomato, veg, Solanaceae, -7, 1, null, null, 65, 1, 18, null, false, 6, 14, annual, "U-pick favourite. Brix above 10 is easily tasted."]
+  - [Sweet pepper, veg, Solanaceae, -9, 2, null, null, 75, 2, 18, null, false, 4, 12, annual, "Needs warm soil (65 °F+). Use black plastic or a tarp to warm the bed."]
+  - [Eggplant, veg, Solanaceae, -9, 2, null, null, 75, 2, 18, null, false, 6, 12, annual, "Flea beetles: insect netting until flowering. Strong Brix (Pyramid level 4) deters beetles."]
+  - [Potato, veg, Solanaceae, null, null, -2, null, 90, 1, 12, null, false, 3, 8, annual, "Colorado potato beetle pressure falls as plant health rises."]
+  - [Lettuce (head), veg, Asteraceae, -6, -2, -4, 8, 55, 4, 10, 14, true, 4, 10, annual, "Successions every 2 weeks. Summer: heat-tolerant varieties + shade cloth."]
+  - [Salad mix / baby greens, veg, Asteraceae, null, null, -4, 6, 30, 8, 1, 10, true, 4, 10, annual, "Cut-and-come-again; 2–3 cuts."]
+  - [Spinach, veg, Amaranthaceae, null, null, -6, 6, 40, 5, 2, 14, true, 4, 10, annual, "Bolts in long days. Grow spring and fall; overwinters under low tunnels."]
+  - [Swiss chard, veg, Amaranthaceae, -6, -2, -2, null, 55, 3, 8, null, true, 6, 12, annual, ""]
+  - [Kale, veg, Brassicaceae, -8, -3, null, 10, 55, 2, 18, null, true, 8, 16, annual, "Fall kale is sweetest after frost. Aphids point to excess nitrate (Pyramid level 2)."]
+  - [Broccoli, veg, Brassicaceae, -8, -2, null, 12, 65, 2, 18, null, true, 6, 12, annual, "Needs boron and molybdenum."]
+  - [Cabbage, veg, Brassicaceae, -8, -2, null, 12, 70, 2, 18, null, true, 6, 12, annual, "Cabbage worms/loopers point to an incomplete protein (Pyramid level 2) problem."]
+  - [Radish, veg, Brassicaceae, null, null, -5, 5, 28, 5, 1.5, 10, true, 4, 8, annual, ""]
+  - [Carrot, veg, Apiaceae, null, null, -3, 11, 70, 4, 2, 21, true, 4, 18, annual, "A favourite for Brix comparisons: high-Brix carrots taste remarkably sweet."]
+  - [Beet, veg, Amaranthaceae, null, null, -3, 9, 55, 4, 3, 21, true, 6, 12, annual, ""]
+  - [Snap peas, veg, Fabaceae, null, null, -6, null, 60, 2, 2, null, true, 4, 12, annual, "Trellis. Inoculate with Rhizobia; cobalt and molybdenum support fixation."]
+  - [Bush beans, veg, Fabaceae, null, null, 1, 10, 55, 2, 4, 21, false, 4, 10, annual, ""]
+  - [Cucumber, veg, Cucurbitaceae, -3, 2, 2, 10, 55, 1, 12, null, false, 4, 12, annual, "Trellis. Cucumber beetles and powdery mildew are classic Pyramid level 3–4 indicators."]
+  - [Zucchini / summer squash, veg, Cucurbitaceae, -3, 2, 2, 9, 50, 1, 24, 30, false, 6, 14, annual, "A second succession in early July escapes squash vine borer."]
+  - [Winter squash, veg, Cucurbitaceae, -3, 2, 2, null, 95, 1, 24, null, false, 6, 14, annual, ""]
+  - [Melon (cantaloupe), fruit, Cucurbitaceae, -4, 2, null, null, 80, 1, 24, null, false, 8, 16, annual, "Black plastic/low tunnel in zone 5. Brix 12+ at harvest."]
+  - [Sweet corn, veg, Poaceae, null, null, 2, 11, 80, 2, 9, 14, false, 6, 24, annual, "Plant in blocks for pollination."]
+  - [Onion (storage), veg, Amaryllidaceae, -10, -3, null, null, 100, 4, 4, null, true, 4, 10, annual, "Long-day varieties for Wisconsin."]
+  - [Garlic, veg, Amaryllidaceae, null, null, null, -3, 270, 4, 6, null, true, null, null, annual, "Plant cloves about 3 weeks after the first fall frost; mulch. Scapes in June, harvest in July."]
+  - [Basil, herb, Lamiaceae, -6, 2, null, null, 60, 3, 10, 28, false, 6, 12, annual, ""]
+  - [Cilantro, herb, Apiaceae, null, null, -2, 6, 50, 4, 2, 21, true, null, null, annual, "Bolts in heat. Sow spring and fall."]
+  - [Parsley, herb, Apiaceae, -10, -2, null, null, 75, 3, 8, null, true, null, null, annual, ""]
+  - [Dill, herb, Apiaceae, null, null, 0, 8, 50, 3, 8, 21, false, null, null, annual, "Flowers attract beneficial wasps."]
+  - [Calendula, herb, Asteraceae, -6, -1, -2, null, 55, 3, 9, null, true, null, null, annual, "Medicinal and edible flower. Keep picking for continuous bloom."]
+  - [German chamomile, herb, Asteraceae, null, null, -3, null, 60, 4, 6, null, true, null, null, annual, "Medicinal. Surface-sow (needs light to germinate)."]
+  - [Echinacea, herb, Asteraceae, -10, 0, null, null, null, 2, 18, null, true, null, null, perennial, "Perennial medicinal. Roots harvested in year 3."]
+  - [Strawberry (June-bearing), fruit, Rosaceae, null, -3, null, null, null, 2, 12, null, true, 6, 16, perennial, "Plant dormant crowns in early spring. Remove flowers in year 1. U-pick in June of year 2 onward."]
+  - [Raspberry, fruit, Rosaceae, null, -4, null, null, null, 1, 24, null, true, 6, 14, perennial, "Summer-bearing (window below) or fall-bearing primocane: give primocane varieties their own window, about Aug 15 – Oct 1, or a second window. Trellis. Calcium + boron for firm fruit."]
+  - [Blueberry, fruit, Ericaceae, null, -4, null, null, null, 1, 48, null, true, 6, 14, perennial, "Needs pH 4.5–5.5: test and acidify with elemental sulfur well ahead of planting. Plant 2+ varieties."]
+  - [Zinnia, flower, Asteraceae, -5, 1, 1, 9, 75, 3, 9, 21, false, null, null, annual, "Cut-and-come-again. Powdery mildew late in the season is a Pyramid level 3 indicator."]
+  - [Sunflower (single-stem), flower, Asteraceae, null, null, 1, 10, 60, 3, 6, 10, false, null, null, annual, "Pollenless cut varieties. Sow weekly to fortnightly."]
+  - [Cosmos, flower, Asteraceae, -5, 1, 1, null, 80, 2, 12, null, false, null, null, annual, ""]
+  - [Snapdragon, flower, Plantaginaceae, -10, -2, null, null, 110, 4, 6, null, true, null, null, annual, "Cool-season cut flower. Pinch once."]
+  - [Lisianthus, flower, Gentianaceae, -16, 0, null, null, 150, 4, 6, null, false, null, null, annual, "Slow: start in January or buy plugs."]
+  - [Dahlia, flower, Asteraceae, null, 1, null, null, 100, 2, 18, null, false, null, null, tender, "Tubers. Dig and store over winter in zone 5."]
+  - [Winter cereal rye (cover), cover, Poaceae, null, null, null, -2, null, null, null, null, true, null, null, annual, "Hardy fall cover. Roll or tarp at anthesis in late May for no-till. Pair with hairy vetch."]
+  - [Hairy vetch (cover), cover, Fabaceae, null, null, null, 6, null, null, null, null, true, null, null, annual, "Hardy N-fixer. Sow with rye in late August to early September."]
+  - [Oats (winter-killed cover), cover, Poaceae, null, null, null, 6, null, null, null, null, false, null, null, annual, "Dies over winter, leaving a mulch for early spring beds."]
+  - [Buckwheat (summer cover), cover, Polygonaceae, null, null, 2, 10, 40, null, null, null, false, null, null, annual, "Fast summer gap cover; feeds pollinators. Mow before seed set."]
+  - [Field peas + oats (cover), cover, Fabaceae, null, null, -6, 8, null, null, null, null, true, null, null, annual, ""]
+
+# Perennials, zone 5 (53036). harvest / harvest2 are calendar windows (month day); varieties can override them.
+# years_to_first_harvest: seasons after planting (0 = the planting year).
+perennials:
+  Echinacea: {life_years: 5, years_to_first_harvest: 2, harvest: [Sep 15, Oct 31]}
+  Strawberry (June-bearing): {life_years: 4, years_to_first_harvest: 1, harvest: [Jun 5, Jul 5]}
+  Raspberry: {life_years: 12, years_to_first_harvest: 1, harvest: [Jul 1, Jul 31]}
+  Blueberry: {life_years: 30, years_to_first_harvest: 3, harvest: [Jul 10, Aug 25]}

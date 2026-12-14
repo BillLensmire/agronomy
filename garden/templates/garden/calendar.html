@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page wide">{% include "garden/_subnav.html" %}
+  <div class="page-head"><h1>📅 Planting calendar {{ year }}</h1>
+    <div class="actions"><a class="btn" href="?year={{ year|add:'-1' }}">← {{ year|add:'-1' }}</a><a class="btn" href="?year={{ year|add:'1' }}">{{ year|add:'1' }} →</a></div></div>
+  {% if missing_frost %}<div class="banner">Set your farm's average frost dates in <a href="{{ fb }}settings/">Farm settings</a> to see dated windows (53036: last ≈ May 12, first ≈ Oct 3).</div>{% else %}
+  <p class="muted">Average last spring frost <b>{{ lf|date:"M j" }}</b> · first fall frost <b>{{ ff|date:"M j" }}</b>. These dates are starting points: also watch soil temperature and the 10-day forecast.</p>{% endif %}
+  <form method="post" action="{{ fb }}planner/crop-windows/">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}">
+  {% if membership.can_edit and not missing_frost %}<div class="row" style="margin-bottom:8px"><button class="primary">⏰ Add ticked windows to reminders</button><span class="small muted">Puts each window on the Crops board and the calendar. Running it again updates the dates instead of adding more.</span></div>{% endif %}
+  <div class="table-wrap"><table class="plain calc-table">
+    <thead><tr>{% if membership.can_edit %}<th><input type="checkbox" title="All" onclick="this.closest('table').querySelectorAll('input[name=crop]').forEach(c=>c.checked=this.checked)"></th>{% endif %}<th><a href="?year={{ year }}&sort=name">Crop</a></th><th><a href="?year={{ year }}">Seed indoors</a></th><th>Transplant</th><th>Direct sow</th><th>Last sowing</th><th title="Annuals: days to maturity. Perennials: harvest window and expected life">Days / harvest</th><th></th></tr></thead>
+    {% for r in rows %}<tr>{% if membership.can_edit %}<td><input type="checkbox" name="crop" value="{{ r.crop.pk }}"></td>{% endif %}<td><a href="{{ fb }}garden/crops/{{ r.crop.pk }}/edit/">{{ r.crop.name }}</a> <span class="tiny muted">{{ r.crop.get_category_display }}{% if r.crop.is_perennial %} · perennial{% endif %}</span></td>
+      <td>{{ r.start_indoors|date:"M j"|default:"" }}</td><td>{{ r.transplant|date:"M j"|default:"" }}</td><td>{{ r.direct_sow|date:"M j"|default:"" }}</td>
+      <td>{{ r.last_sow|date:"M j"|default:"" }}</td><td>{% if r.crop.is_perennial %}{{ r.crop.harvest_label }}{% if r.crop.life_years %} <span class="tiny muted">{{ r.crop.life_years }}-yr life</span>{% endif %}{% else %}{{ r.crop.days_to_maturity|default:"" }}{% endif %}</td>
+      <td>{% if membership.can_edit %}<a class="small" href="{{ fb }}garden/plantings/new/?crop={{ r.crop.pk }}">+ plant</a>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+  </form>
+</div>
+{% endblock %}

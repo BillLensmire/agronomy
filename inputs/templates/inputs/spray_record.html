@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}Record spray · {{ ev.program.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>✔ Record: {{ ev.program.name }} ({{ ev.date|date:"M j" }})</h1></div>
+  <p class="muted">Amounts are filled in from the plan ({{ plan.gallons|num:2 }} gal on {{ plan.coverage.bed_ft|num:0 }} bed-ft). Change them to what you
+    really used — those amounts come off inventory (or the stock batch). Leave one at 0 if you left it out.</p>
+  <form method="post" class="stack-form panel">{% csrf_token %}
+    {% include "core/_fields.html" %}
+    <div class="form-actions"><button class="primary big">Record application</button><a href="{{ fb }}inputs/sprays/{{ ev.pk }}/">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

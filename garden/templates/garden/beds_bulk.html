@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">{% include "garden/_subnav.html" %}
+  <div class="page-head"><h1>Add many beds</h1></div>
+  <form method="post" class="stack-form panel">{% csrf_token %}{% include "core/_fields.html" %}
+    <p class="small muted">Names that already exist are skipped. You can change each bed's length afterwards.</p>
+    <div class="form-actions"><button class="primary big">Create beds</button><a href="{{ fb }}garden/">Cancel</a></div></form>
+</div>
+{% endblock %}

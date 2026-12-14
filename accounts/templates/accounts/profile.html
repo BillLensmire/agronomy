@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>👤 {{ user.name }}</h1></div>
+  <form method="post" class="stack-form panel">{% csrf_token %}{% include "core/_fields.html" %}
+    {% if not email_on %}<p class="tiny muted">Email isn't set up on this server yet, so alerts go to phones only.</p>{% endif %}
+    <div class="form-actions"><button class="primary">Save</button><a href="/accounts/password/change/">Change password</a></div></form>
+
+  <div class="panel" data-push-box data-key="{{ vapid_key }}" data-subscribe-url="/accounts/push/subscribe/" data-unsubscribe-url="/accounts/push/unsubscribe/">
+    <h2>📱 Phone app &amp; notifications</h2>
+    <p class="small">Install RegenAgro on your phone's home screen: it opens full-screen, keeps the pages you've visited for when
+      there's no signal in the field, and can pop up reminders (2 h / 1 h / 15 min before a task with a time), the morning summary
+      and low-stock alerts.</p>
+    <p class="small muted"><b>Android (Chrome):</b> menu ⋮ → <i>Install app</i>. <b>iPhone (Safari):</b> Share → <i>Add to Home Screen</i>,
+      then open RegenAgro from the home screen and turn notifications on there.</p>
+    <p><button type="button" class="primary" data-install hidden>⬇ Install app</button></p>
+    <p data-push-state class="small">Checking this device…</p>
+    <p class="row" style="gap:8px;flex-wrap:wrap">
+      <button type="button" class="primary" data-push-on hidden>🔔 Turn on notifications on this device</button>
+      <button type="button" data-push-off hidden>🔕 Turn off on this device</button>
+    </p>
+    {% if devices %}
+    <h3 class="small muted" style="margin-top:12px">Devices that get notifications</h3>
+    <ul class="device-list plain-list">
+      {% for d in devices %}<li><span>📱 {{ d.label|default:"Device" }}</span>
+        <span class="tiny muted">added {{ d.created|date:"M j, Y" }}{% if d.last_ok %} · last delivered {{ d.last_ok|timesince }} ago{% endif %}</span>
+        <form method="post" action="/accounts/push/unsubscribe/" style="margin-left:auto">{% csrf_token %}<input type="hidden" name="pk" value="{{ d.pk }}"><button class="link small">remove</button></form></li>{% endfor %}
+    </ul>
+    <form method="post" action="/accounts/push/test/" style="margin-top:8px">{% csrf_token %}<button>Send a test notification</button></form>
+    {% endif %}
+  </div>
+
+  <div class="panel"><h2>Farms &amp; roles</h2>
+    {% if user.is_superuser %}<p class="small"><b>Site administrator</b> <span class="muted">(full access to every farm)</span></p>{% endif %}
+    {% if user.is_core_curator %}<p class="small"><b>Core Library curator</b></p>{% endif %}
+    {% for m in memberships %}<div><a href="{{ m.farm.base_url }}">{{ m.farm.name }}</a> <span class="muted">— {{ m.get_role_display }}</span></div>
+    {% empty %}{% if not user.is_superuser %}<p class="muted">None</p>{% endif %}{% endfor %}
+    {% if user.is_superuser %}<p><a href="/accounts/farms/new/">+ New farm</a> · <a href="/admin/">Admin</a></p>{% endif %}</div>
+  <form method="post" action="/accounts/logout/" onsubmit="navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage('clear-pages')">{% csrf_token %}<button class="big">Sign out</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>{% if t %}Edit {{ t.name }}{% else %}New tank mix{% endif %}</h1></div>
+  <form method="post" class="stack-form">{% csrf_token %}
+    <div class="panel">{% include "core/_fields.html" %}</div>
+    <div class="panel"><h2>What goes in (in mixing order)</h2>
+      <p class="small muted">Each row is either a <b>stock recipe</b> with a target ppm, or a <b>material</b> with a rate per gallon or a % of the tank (for example a humic carbon buffer at 3%).</p>
+      {% include "core/_formset.html" with fs=lines %}</div>
+    {% if not t %}{% include "core/_to_core.html" %}{% endif %}
+    <div class="form-actions"><button class="primary big">Save</button><a href="{{ fb }}inputs/tank-mixes/">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}Spray programs · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>💦 Spray programs</h1>
+    <div class="actions">
+      <a class="btn" href="{{ fb }}inputs/spray-needs/">📋 What we need</a>
+      <a class="btn" href="{{ fb }}inputs/applicators/">🎒 Applicators</a>
+      {% if membership.can_edit %}<a class="btn primary" href="{{ fb }}inputs/spray-programs/new/">+ Spray program</a>{% endif %}
+    </div></div>
+  <p class="muted">A program is one tank mix on chosen blocks, beds or crops, on a repeat (for example a weekly foliar
+    until first frost). Every spray in it is on the reminder list, the Crops board and the calendar. Tick it there,
+    or record it from its mix sheet, and the stock it used comes off inventory.</p>
+
+  <section class="panel"><h2>Next two weeks</h2>
+    {% for ev in upcoming %}<div class="row"><a class="grow" href="{{ fb }}inputs/sprays/{{ ev.pk }}/">{{ ev.date|date:"D M j" }} · {{ ev.program.name }} <span class="muted small">({{ ev.program.tank_mix.name }})</span></a>
+      {% if ev.date < today %}<span class="badge-bad">overdue</span>{% elif ev.date == today %}<span class="badge-warn">today</span>{% endif %}</div>
+    {% empty %}<p class="muted">No sprays planned in the next 14 days.</p>{% endfor %}
+  </section>
+
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Program</th><th>Tank mix</th><th>Targets</th><th>Repeat</th><th>Next</th><th class="num">Done / planned</th><th class="num">Cost so far</th></tr></thead>
+    {% for p, nxt in programs %}<tr{% if not p.active %} class="muted"{% endif %}>
+      <td><a href="{{ fb }}inputs/spray-programs/{{ p.pk }}/">{{ p.name }}</a>{% if not p.active %} <span class="badge">paused</span>{% endif %}</td>
+      <td>{{ p.tank_mix.name }}</td><td class="small">{{ p.targets_label }}</td><td class="small">{{ p.get_repeat_display }}</td>
+      <td>{% if nxt %}<a href="{{ fb }}inputs/sprays/{{ nxt.pk }}/">{{ nxt.date|date:"M j" }}</a>{% else %}—{% endif %}</td>
+      <td class="num">{{ p.n_done }} / {{ p.n_open }}</td><td class="num">{{ p.cost|default:0|money }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">No spray programs yet. Open a tank mix and choose <b>Schedule this mix</b>, or add one here.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

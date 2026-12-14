@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow"><div class="page-head"><h1>New farm</h1></div>
+<form method="post" class="stack-form panel">{% csrf_token %}{% include "core/_fields.html" %}
+<div class="form-actions"><button class="primary big">Create farm</button><a href="/?list=1">Cancel</a></div></form></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<div class="subnav">
+  <a href="{{ fb }}inputs/" class="{% if request.path == fb|add:'inputs/' %}active{% endif %}">Overview</a>
+  <a href="{{ fb }}inputs/recipes/" class="{% if '/recipes/' in request.path %}active{% endif %}">Recipes &amp; formulas</a>
+  <a href="{{ fb }}inputs/tank-mixes/" class="{% if '/tank-mixes/' in request.path %}active{% endif %}">Tank mixes</a>
+  <a href="{{ fb }}inputs/spray-programs/" class="{% if '/spray-programs/' in request.path or '/sprays/' in request.path or '/spray-needs/' in request.path %}active{% endif %}">Spray programs</a>
+  <a href="{{ fb }}inputs/batches/" class="{% if '/batches/' in request.path %}active{% endif %}">Batches</a>
+  <a href="{{ fb }}inputs/applications/" class="{% if '/applications/' in request.path %}active{% endif %}">Applications</a>
+  <a href="{{ fb }}inputs/materials/" class="{% if '/materials/' in request.path %}active{% endif %}">Materials</a>
+  <a href="{{ fb }}inputs/purchases/" class="{% if '/purchases/' in request.path %}active{% endif %}">Purchases</a>
+  <a href="{{ fb }}inputs/inventory/" class="{% if '/inventory/' in request.path %}active{% endif %}">Inventory</a>
+  <a href="{{ fb }}inputs/applicators/" class="{% if '/applicators/' in request.path %}active{% endif %}">Applicators</a>
+  <a href="{{ fb }}inputs/suppliers/" class="{% if '/suppliers/' in request.path %}active{% endif %}">Suppliers</a>
+</div>

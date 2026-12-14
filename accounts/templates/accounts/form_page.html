@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-box">
+  <h1>{{ title }}</h1>
+  {% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+  {% if validlink is not None and not validlink %}<div class="errorbox">This link is no longer valid. Request a new one.</div>{% else %}
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}{{ field.errors }}</div>{% endfor %}
+    {{ form.non_field_errors }}
+    <button class="primary big" type="submit">Continue</button>
+  </form>{% endif %}
+</div>
+{% endblock %}

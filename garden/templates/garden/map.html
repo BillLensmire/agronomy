@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page wide">
+  {% include "garden/_subnav.html" %}
+  <div class="page-head"><h1>🗺️ Farm map</h1>
+    <div class="actions">
+      {% if edit %}<a class="btn" href="{{ fb }}garden/map/">Done</a>
+      {% elif membership.can_edit and beds %}<a class="btn" href="?edit=1">✋ Arrange beds</a>{% endif %}
+    </div></div>
+
+  {% if not beds %}
+    <div class="panel"><p>No beds yet. <a href="{{ fb }}garden/beds/bulk/">Add many beds at once</a>, then come back to lay them out.</p></div>
+  {% else %}
+
+  {% if edit %}
+  <div class="panel map-help small">
+    <b>Arranging.</b> Drag a bed to move it; drag a block's name to move the whole block. Tap a bed, then <b>Turn</b> to switch it
+    between up-down and left-right. Positions snap to 6 inches. Nothing changes until you press <b>Save map</b>.
+    {% if unplaced %}<br><span class="muted">{{ unplaced }} bed{{ unplaced|pluralize }} {{ unplaced|pluralize:"has,have" }} never been placed and {{ unplaced|pluralize:"sits,sit" }} in a default row; saving keeps {{ unplaced|pluralize:"it,them" }} there.</span>{% endif %}
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button type="button" class="primary" id="map-save" data-url="{{ fb }}garden/map/save/">💾 Save map</button>
+      <button type="button" id="map-turn" disabled>↻ Turn selected bed</button>
+      <span id="map-status" class="muted"></span>
+      <form method="post" action="{{ fb }}garden/map/save/" style="margin-left:auto" onsubmit="return confirm('Put every bed back in the default rows?')">{% csrf_token %}
+        <input type="hidden" name="reset" value="1"><button class="danger">Reset layout</button></form>
+    </div>
+  </div>
+  {% else %}
+  <form method="get" class="map-controls row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <div class="seg">{% for key, text in modes %}<a href="?color={{ key }}&year={{ year }}" class="{% if key == mode %}active{% endif %}">{{ text }}</a>{% endfor %}</div>
+    {% if mode == "brix" or mode == "yield" %}<input type="hidden" name="color" value="{{ mode }}">
+      <select name="year" onchange="this.form.submit()" style="width:auto">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>{% endif %}
+  </form>
+  <div class="map-legend small">
+    {% for c, text in legend %}<span><i style="background:{{ c }}"></i>{{ text }}</span>{% endfor %}
+    {% if unplaced and membership.can_edit %}<span class="muted">· {{ unplaced }} bed{{ unplaced|pluralize }} in default rows — <a href="?edit=1">arrange</a></span>{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="map-zoom"><button type="button" data-zoom="-1" title="Zoom out">−</button><button type="button" data-zoom="1" title="Zoom in">+</button></div>
+  <div class="map-wrap" id="map-wrap">
+    <svg id="bedmap" class="bedmap{% if edit %} editing{% endif %}" viewBox="{{ vb }}" style="aspect-ratio:{{ aspect }};--ar:{{ ar }}"
+         role="img" aria-label="Map of the farm's beds" font-family="system-ui, sans-serif">
+      {% for fr in frames %}
+        <g class="frame" data-block="{{ fr.name }}">
+          <rect x="{{ fr.x|floatformat:'1u' }}" y="{{ fr.y|floatformat:'1u' }}" width="{{ fr.w|floatformat:'1u' }}" height="{{ fr.h|floatformat:'1u' }}" rx="1.2"/>
+          <text x="{{ fr.x|floatformat:'1u' }}" dx="0.8" y="{{ fr.label_y|floatformat:'1u' }}" font-size="1.6">{{ fr.name }}</text>
+        </g>
+      {% endfor %}
+      {% for mb in beds %}
+        {% if not edit %}<a href="{{ fb }}garden/beds/{{ mb.bed.pk }}/" id="bed-{{ mb.bed.pk }}">{% endif %}
+        <g class="bed{% if mb.dark %} dark{% endif %}{% if not mb.placed %} unplaced{% endif %}" data-id="{{ mb.bed.pk }}"
+           data-x="{{ mb.x|floatformat:'1u' }}" data-y="{{ mb.y|floatformat:'1u' }}" data-w="{{ mb.w|floatformat:'2u' }}" data-h="{{ mb.h|floatformat:'2u' }}"
+           data-v="{% if mb.vertical %}1{% endif %}" data-block="{{ mb.bed.block.name|default:'' }}" data-tip="{{ mb.tip }}">
+          <rect x="{{ mb.x|floatformat:'1u' }}" y="{{ mb.y|floatformat:'1u' }}" width="{{ mb.w|floatformat:'2u' }}" height="{{ mb.h|floatformat:'2u' }}" rx="0.4" fill="{{ mb.fill }}"/>
+          <text x="{{ mb.cx|floatformat:'2u' }}" y="{{ mb.cy|floatformat:'2u' }}" font-size="{{ label_ft }}" text-anchor="middle" dominant-baseline="central"
+                {% if mb.vertical %}transform="rotate(-90 {{ mb.cx|floatformat:'2u' }} {{ mb.cy|floatformat:'2u' }})"{% endif %}><tspan font-weight="600">{{ mb.bed.name }}</tspan>{% if mb.label %} · {{ mb.label }}{% endif %}</text>
+        </g>
+        {% if not edit %}</a>{% endif %}
+      {% endfor %}
+    </svg>
+  </div>
+
+  <details class="chart-table panel" style="margin-top:12px"><summary>List view</summary>
+    <table class="plain"><tr><th>Bed</th><th>Block</th><th>{{ modes|first|last }}</th><th>Shown</th></tr>
+      {% for mb in beds %}<tr><td><a href="{{ fb }}garden/beds/{{ mb.bed.pk }}/">{{ mb.bed.name }}</a></td><td>{{ mb.bed.block.name|default:"" }}</td>
+        <td>{% for p in mb.crops %}{{ p.crop.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">empty</span>{% endfor %}</td>
+        <td class="small">{{ mb.tip }}</td></tr>{% endfor %}</table></details>
+  {% endif %}
+</div>
+{% endblock %}

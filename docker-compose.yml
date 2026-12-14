@@ -1,0 +1,18 @@
+# Development database only (run Django from the venv):  docker compose up -d
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: regenagro-db
+    environment:
+      POSTGRES_DB: regenagro
+      POSTGRES_USER: regenagro
+      POSTGRES_PASSWORD: regenagro
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - regenagro-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  regenagro-pgdata:
+    external: true

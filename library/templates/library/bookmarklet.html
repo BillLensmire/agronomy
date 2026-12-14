@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">
+  <h1>Save web pages with one click</h1>
+  <p>Drag this button to your browser's bookmarks bar. On any page, click it to save the page into your library — exactly as your browser shows it (works with pages that block downloads, too).</p>
+  <p><a class="btn primary big" href="{{ js }}">🌱 Save to RegenAgro</a></p>
+  <p>If a site blocks that one, use the light version (link, title and selected text only):</p>
+  <p><a class="btn" href="{{ js_light }}">🌱 Save link (light)</a></p>
+  <p class="small muted">Tip: select a paragraph before clicking — it's saved as a quote in your notes. On a phone, use your browser's Share → copy link, then paste it into the library's box.</p>
+</div>
+{% endblock %}

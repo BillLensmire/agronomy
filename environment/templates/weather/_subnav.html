@@ -1,0 +1,5 @@
+<div class="subnav">
+  <a href="{{ fb }}weather/" class="{% if request.path == fb|add:'weather/' %}active{% endif %}">🌦️ Weather &amp; sensors</a>
+  <a href="{{ fb }}weather/readings/" class="{% if '/weather/readings/' in request.path %}active{% endif %}">📏 Manual readings</a>
+  {% if membership.can_edit %}<a href="{{ fb }}weather/sensors/new/">＋ Sensor device</a>{% endif %}
+</div>

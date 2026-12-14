@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Trials · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "trials/_nav.html" %}
+  <div class="page-head"><h1>🧪 Hypotheses &amp; trials</h1>
+    <div class="actions">{% if membership.can_edit %}<a class="btn primary" href="{{ fb }}trials/new/">+ New hypothesis</a>{% endif %}</div></div>
+  <p class="small muted">Turn what you've read into something you can check on your own beds: <b>test → apply → observe → record → compare</b>.
+    Claims inspire hypotheses; trials compare treated beds with similar untreated ones; the outcome feeds back onto the claim.</p>
+  {% if running %}<section class="panel"><h3>Running now</h3>{% for t in running %}<div><a href="{{ t.url }}">{{ t.name }}</a> <span class="muted small">since {{ t.start_date|date:"M j" }}</span></div>{% endfor %}</section>{% endif %}
+  {% if open_recs %}<p><a href="{{ fb }}trials/recs/">💡 {{ open_recs }} recommendation{{ open_recs|pluralize }} to do</a></p>{% endif %}
+  <div class="row small">{% for v, l in statuses %}<a class="chip {% if status == v %}active{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}<a class="chip" href="?">All</a></div>
+  {% for row in rows %}{% with h=row.h %}
+  <section class="panel"><a href="{{ h.url }}"><b>{{ h.statement }}</b></a>
+    <div class="small muted">{{ h.get_metric_display }} {{ h.get_direction_display }} · {{ h.get_status_display }} · {{ h.n_trials }} trial{{ h.n_trials|pluralize }}
+      {% for o in row.outcomes %}<span class="chip">{{ o }}</span>{% endfor %}</div>
+    {% for c in h.claims.all %}<div class="tiny muted">🧠 {{ c.statement|truncatechars:110 }}</div>{% endfor %}
+  </section>{% endwith %}
+  {% empty %}<p class="muted">No hypotheses yet. Open a <a href="{{ fb }}knowledge/">claim</a> and press “Test this on my farm”, or start one here.</p>{% endfor %}
+</div>
+{% endblock %}

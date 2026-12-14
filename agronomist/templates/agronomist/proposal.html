@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }} · Agronomist{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1 class="small-h">📋 {{ p.title }}</h1>
+    {% if membership.is_owner %}<div class="actions"><form method="post" action="{{ p.url }}delete/" onsubmit="return confirm('Delete this proposal? Tasks already created stay.')">{% csrf_token %}<button class="small">🗑</button></form></div>{% endif %}</div>
+  <p class="tiny muted">{{ p.get_source_display }} · {{ p.created|date:"M j, Y g:i a" }}{% if p.created_by %} · asked by {{ p.created_by }}{% endif %}
+    {% if p.lab_test %} · <a href="{{ fb }}garden/lab-tests/{{ p.lab_test_id }}/edit/">the lab test</a>{% endif %}</p>
+  {% if p.request %}<details class="panel small"><summary>What was asked</summary><div style="white-space:pre-wrap">{{ p.request|truncatechars:3000 }}</div></details>{% endif %}
+  {% include "agronomist/_proposal_tasks.html" with show_summary=1 %}
+</div>
+{% endblock %}

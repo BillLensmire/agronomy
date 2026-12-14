@@ -1,0 +1,44 @@
+{% load ai %}
+{% if p.busy %}{% include "agronomist/_poller.html" with label="Working out the plan…" %}
+{% elif p.run_status == "failed" %}
+  <div class="banner error">{{ p.error }}</div>
+  {% if membership.can_edit and p.source == "plan" %}<form method="post" action="{{ p.url }}retry/">{% csrf_token %}<button class="primary">Try again</button></form>{% endif %}
+{% else %}
+  {% if p.summary and show_summary %}<div class="prose panel">{{ p.summary|ai_md }}</div>{% endif %}
+  {% if tasks or plantings %}
+  <form method="post" action="{{ p.url }}apply/">{% csrf_token %}
+    {% if tasks %}<h3>Tasks</h3>
+    <ul class="proposal-list">
+      {% for t in tasks %}
+      <li><label class="row" style="align-items:flex-start">
+        <input type="checkbox" name="task" value="{{ t.pk }}" {% if t.accepted %}checked{% endif %} {% if not can_apply %}disabled{% endif %}>
+        <span><b>{{ t.title }}</b>
+          <span class="tiny muted">{{ t.due_date|date:"D M j"|default:"no date" }} · {{ t.area }}{% for b in t.beds.all %}{% if forloop.first %} · {% endif %}{{ b.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if t.priority == 1 %} · <b>high</b>{% endif %}</span>
+          {% if t.task %}<a class="badge-ok" href="{{ fb }}reminders/{{ t.task.pk }}/edit/">created</a>{% endif %}
+          {% if t.notes %}<details><summary class="tiny">Details</summary><div class="prose small">{{ t.notes|ai_md }}</div></details>{% endif %}
+        </span></label></li>
+      {% endfor %}
+    </ul>{% endif %}
+    {% if plantings %}<h3>Plantings</h3>
+    <ul class="proposal-list">
+      {% for pl in plantings %}
+      <li><label class="row" style="align-items:flex-start">
+        <input type="checkbox" name="planting" value="{{ pl.pk }}" {% if pl.accepted %}checked{% endif %} {% if not can_apply %}disabled{% endif %}>
+        <span><b>{{ pl.crop.name }}{% if pl.variety %} '{{ pl.variety.name }}'{% endif %} → {{ pl.bed.name }}</b>
+          <span class="tiny muted">{% if pl.start_indoors_date %}indoors {{ pl.start_indoors_date|date:"M j" }} · {% endif %}{% if pl.sow_date %}sow {{ pl.sow_date|date:"M j" }} · {% endif %}{% if pl.transplant_date %}transplant {{ pl.transplant_date|date:"M j" }} · {% endif %}{% if pl.first_harvest_date %}harvest {{ pl.first_harvest_date|date:"M j" }}{% endif %}{% if pl.bed_feet %} · {{ pl.bed_feet }} ft{% endif %}</span>
+          {% if pl.planting %}<a class="badge-ok" href="{{ fb }}garden/beds/{{ pl.bed_id }}/">created</a>{% endif %}
+          {% if pl.notes %}<div class="small muted">{{ pl.notes }}</div>{% endif %}
+        </span></label></li>
+      {% endfor %}
+    </ul>{% endif %}
+    {% if can_apply %}
+    <div class="form-actions">
+      <button class="primary big">✓ Create the ticked items</button>
+      <button formaction="{{ p.url }}discard/" onclick="return confirm('Discard this proposal? Nothing will be created.')">Discard</button>
+      <span class="tiny muted">Nothing is created until you press the button. You can edit the tasks afterwards.</span>
+    </div>
+    {% elif p.status == "pending" %}<p class="tiny muted">A manager or owner reviews and approves proposals.</p>{% endif %}
+  </form>
+  {% elif not p.busy %}<p class="muted">No tasks proposed.</p>{% endif %}
+  {% if p.status != "pending" %}<p class="tiny muted">{{ p.get_status_display }}{% if p.reviewed_by %} by {{ p.reviewed_by }}{% endif %}{% if p.reviewed %}, {{ p.reviewed|date:"M j, Y" }}{% endif %}.</p>{% endif %}
+{% endif %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}Spray needs · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>📋 What the planned sprays need</h1></div>
+  <form method="get" class="row panel" style="align-items:flex-end">
+    <label class="small">From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+    <label class="small">To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+    <button class="primary">Update</button>
+    <a class="small" href="?start={{ today|date:'Y-m-d' }}&end={{ season_end|date:'Y-m-d' }}">rest of season</a>
+  </form>
+  <p class="muted">{{ n }} planned spray{{ n|pluralize }} between {{ start|date:"M j" }} and {{ end|date:"M j" }}, compared with inventory, ready batches and
+    orders not yet received. Stock solutions you're short of are turned into the ingredients to make them.</p>
+
+  {% if stocks %}<section class="panel"><h2>🫙 Stock solutions</h2>
+    <div class="table-wrap"><table class="plain"><thead><tr><th>Stock</th><th class="num">Needed</th><th class="num">In batches</th><th class="num">To make</th></tr></thead>
+    {% for s in stocks %}<tr><td><a href="{{ fb }}inputs/recipes/{{ s.recipe.pk }}/">{{ s.recipe.name }}</a></td><td class="num">{{ s.needed_ml|num:0 }} mL</td><td class="num">{{ s.available_ml|num:0 }} mL</td>
+      <td class="num">{% if s.short_ml %}<b>{{ s.short_ml|num:0 }} mL</b> ≈ {{ s.batches|num:2 }} batch{{ s.batches|pluralize:"es" }} of {{ s.recipe.batch_volume|num:1 }} {{ s.recipe.batch_unit }}{% else %}<span class="badge-ok">enough</span>{% endif %}</td></tr>{% endfor %}
+    </table></div></section>{% endif %}
+
+  {% for supplier, rows in grouped %}<section class="panel"><h2>🏪 {{ supplier|default:"No supplier set" }}</h2>
+    <div class="table-wrap"><table class="plain"><thead><tr><th>Material</th><th class="num">Needed</th><th class="num">On hand</th><th class="num">On order</th><th class="num">Short</th><th class="num">Est. cost</th></tr></thead>
+    {% for r in rows %}<tr><td>{{ r.material.name }}{% if r.for_stock %}<div class="tiny muted">for {{ r.for_stock|join:", " }}</div>{% endif %}</td>
+      <td class="num">{{ r.needed|num:2 }} {{ r.unit_label }}</td>
+      <td class="num">{% if r.on_hand is None %}<span class="badge-warn" title="Inventory is counted by weight and the recipe uses volume (or the reverse)">can't compare</span>{% else %}{{ r.on_hand|num:2 }} {{ r.unit_label }}{% endif %}</td>
+      <td class="num">{% if r.on_order %}{{ r.on_order|num:2 }} {{ r.unit_label }}{% endif %}</td>
+      <td class="num">{% if r.short > 0 %}<b>{{ r.short|num:2 }} {{ r.unit_label }}</b>{% else %}<span class="badge-ok">ok</span>{% endif %}</td>
+      <td class="num">{% if r.short > 0 and r.est_cost is not None %}{{ r.est_cost|money }}{% endif %}</td></tr>{% endfor %}
+    </table></div></section>
+  {% empty %}<p class="muted">Nothing planned in this period.</p>{% endfor %}
+
+  {% if any_short and membership.can_edit %}<form method="post" class="panel row" style="align-items:flex-end">{% csrf_token %}
+    <div class="grow"><b>Order what's short</b> — about {{ short_total|money }}. One “Ordered” purchase per supplier; nothing goes into inventory until you mark it received.</div>
+    <label class="small">Expected <input type="date" name="expected_on"></label>
+    <button class="primary">Create orders</button></form>{% endif %}
+</div>
+{% endblock %}

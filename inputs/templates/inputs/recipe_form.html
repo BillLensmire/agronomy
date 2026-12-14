@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>{% if r %}Edit {{ r.name }}{% else %}New recipe{% endif %}</h1>{% if r and not r.farm_id %}<span class="badge-core">CORE</span>{% endif %}</div>
+  <form method="post" class="stack-form">{% csrf_token %}
+    <div class="panel">{% include "core/_fields.html" %}</div>
+    <div class="panel"><h2>Ingredients</h2>
+      <p class="small muted">For mineral stocks, enter weights in g. The calculator uses each material's formula weight, element % and purity. Ligands (glycine) and acidifiers (citric acid) count toward the ligand-to-metal ratio.</p>
+      {% include "core/_formset.html" with fs=comps %}</div>
+    <div class="panel"><h2>Dilution targets (ppm in the spray)</h2>{% include "core/_formset.html" with fs=targets %}</div>
+    {% if not r %}{% include "core/_to_core.html" %}{% endif %}
+    <div class="form-actions"><button class="primary big">Save recipe</button><a href="{% if r %}{{ fb }}inputs/recipes/{{ r.pk }}/{% else %}{{ fb }}inputs/recipes/{% endif %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

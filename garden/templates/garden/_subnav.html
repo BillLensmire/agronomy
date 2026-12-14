@@ -1,0 +1,16 @@
+<div class="subnav">
+  <a href="{{ fb }}garden/" class="{% if request.path == fb|add:'garden/' %}active{% endif %}">Overview</a>
+  <a href="{{ fb }}garden/map/" class="{% if '/garden/map/' in request.path %}active{% endif %}">Map</a>
+  <a href="{{ fb }}garden/trends/" class="{% if '/garden/trends/' in request.path %}active{% endif %}">Trends</a>
+  <a href="{{ fb }}garden/beds/" class="{% if '/garden/beds/' in request.path %}active{% endif %}">Beds</a>
+  <a href="{{ fb }}garden/blocks/" class="{% if '/blocks/' in request.path %}active{% endif %}">Blocks</a>
+  <a href="{{ fb }}garden/plantings/" class="{% if '/plantings/' in request.path %}active{% endif %}">Plantings</a>
+  <a href="{{ fb }}garden/observations/" class="{% if '/observations/' in request.path %}active{% endif %}">Observations</a>
+  <a href="{{ fb }}garden/brix/" class="{% if '/brix/' in request.path %}active{% endif %}">Brix</a>
+  <a href="{{ fb }}garden/field-tests/" class="{% if '/field-tests/' in request.path %}active{% endif %}">Field tests</a>
+  <a href="{{ fb }}garden/lab-tests/" class="{% if '/lab-tests/' in request.path %}active{% endif %}">Lab tests</a>
+  <a href="{{ fb }}garden/harvests/" class="{% if '/harvests/' in request.path %}active{% endif %}">Harvests</a>
+  <a href="{{ fb }}garden/crops/" class="{% if '/crops/' in request.path and 'calendar' not in request.path %}active{% endif %}">Crops</a>
+  <a href="{{ fb }}garden/varieties/" class="{% if '/varieties/' in request.path %}active{% endif %}">Varieties</a>
+  <a href="{{ fb }}garden/crops/calendar/" class="{% if 'calendar' in request.path %}active{% endif %}">Planting calendar</a>
+</div>

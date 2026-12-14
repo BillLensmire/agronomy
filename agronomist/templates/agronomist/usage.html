@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load agro %}
+{% block title %}AI usage · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1>💲 AI usage</h1><span class="muted">This month: <b>{{ month_cost|money }}</b></span></div>
+  <p class="muted small">Estimated from token counts at list prices. The farm's own Anthropic account is billed; the Claude Console shows the exact amount.</p>
+  <div class="grid-cards">
+    <section class="panel"><h2>By feature (this month)</h2>
+      {% for name, v in by_feature.items %}<div class="row" style="justify-content:space-between"><span>{{ name }}</span><span>{{ v.calls }} call{{ v.calls|pluralize }} · {{ v.cost|money }}</span></div>
+      {% empty %}<p class="muted">No calls this month.</p>{% endfor %}</section>
+    <section class="panel"><h2>By person (this month)</h2>
+      {% for u in by_user %}<div class="row" style="justify-content:space-between"><span>{{ u.user__display_name|default:u.user__email|default:"—" }}</span><span>{{ u.calls }} · {{ u.cost|money }}</span></div>
+      {% empty %}<p class="muted">—</p>{% endfor %}</section>
+    <section class="panel"><h2>Last 6 months</h2>
+      {% for m in months %}<div class="row" style="justify-content:space-between"><span>{{ m.month|date:"M Y" }}</span><span>{{ m.cost|money }}</span></div>{% endfor %}</section>
+  </div>
+  <h2>Recent calls</h2>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>When</th><th>Who</th><th>Feature</th><th>Model</th><th>In</th><th>Cached</th><th>Out</th><th>Cost</th><th></th></tr></thead>
+    <tbody>{% for u in recent %}<tr><td>{{ u.created|date:"M j g:i a" }}</td><td>{{ u.user|default:"—" }}</td><td>{{ u.get_feature_display }}</td><td class="tiny">{{ u.model }}</td>
+      <td>{{ u.input_tokens }}</td><td>{{ u.cache_read_tokens }}</td><td>{{ u.output_tokens }}</td><td>{{ u.cost_usd|money }}</td><td>{% if not u.ok %}<span class="badge-bad" title="{{ u.error }}">failed</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="9" class="muted">No calls yet.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

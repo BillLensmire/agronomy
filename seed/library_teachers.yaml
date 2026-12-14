@@ -1,0 +1,194 @@
+items:
+  - title: "John Kempf — Regenerative agriculture through plant health"
+    shelf: teachers
+    tags: [kempf, plant health pyramid, sap analysis, nutrition]
+    source_url: "https://www.advancingecoag.com"
+    notes: |
+      **Who:** founder of **Advancing Eco Agriculture (AEA)**. Grew up in an Amish farming community in Ohio, where
+      crop failures from pests and disease led him to study plant nutrition. He hosts the *Regenerative Agriculture
+      Podcast* and teaches online courses.
+
+      **Core idea:** pests and diseases are *symptoms*. A plant with complete, balanced nutrition is not attractive or
+      digestible to them. Insects and pathogens are nature's clean-up crew for poorly formed plants.
+
+      **Key teachings to apply on a market garden**
+      1. **The Plant Health Pyramid** (separate item): four stages of plant health, each giving resistance to a wider group of pests and diseases.
+      2. **Test the plant, not only the soil.** **Sap analysis** shows what the plant is taking up *now*. Compare **new leaves
+         with old leaves**: a mobile nutrient that is higher in old leaves than new is being under-supplied.
+      3. **Brix as a quick daily check.** Rising Brix and a sharp line on the refractometer show progress; falling Brix
+         after weather or an input is a warning.
+      4. **Nitrogen form matters.** Excess **nitrate** (from high soluble N) makes for weak, sappy growth with free
+         amino acids, which aphids, mites and other sucking insects target. Aim for N as amino acids and ammonium cycled by
+         biology, and supply the cofactors that turn nitrate into protein: **molybdenum, magnesium, sulfur, manganese, boron**.
+      5. **Photosynthesis first.** Magnesium, iron, manganese, phosphorus and nitrogen drive complete photosynthesis. The
+         sugars it makes feed the soil biology through the roots.
+      6. **Foliar nutrition** can correct the plant's needs quickly while you build the soil. Soil biology delivers long term.
+      7. **Microbial first.** Plants can absorb microbial metabolites and even whole cells. Inoculate seeds, soil and leaves.
+
+      **How this app helps:** log sap tests as Lab tests (new vs old leaf), take Brix readings before and after each
+      foliar pass, record the Pyramid level in observations, and link each application to the test that justified it.
+  - title: "The Plant Health Pyramid (Kempf) — what each level protects against"
+    shelf: crops
+    tags: [kempf, plant health pyramid, pest, disease]
+    notes: |
+      | Level | What the plant achieves | Resistance gained | Key nutrients / practices |
+      |---|---|---|---|
+      | **1 · Complete photosynthesis** | High sugar production, more root exudates feeding soil life | Soil-borne fungal diseases (Fusarium, Pythium, Rhizoctonia, Verticillium) | Mg, Fe, Mn, N, P; healthy soil biology; sunlight and leaf area |
+      | **2 · Complete protein synthesis** | Nitrate and free amino acids turned into whole proteins | Larval and sucking insects with simple digestive systems: aphids, thrips, leafhoppers, mites, whiteflies, caterpillars | Mo, S, Mg, Mn, B; avoid excess nitrate |
+      | **3 · Lipid synthesis / surplus energy** | Strong cell membranes and a waxy cuticle | Airborne fungal and bacterial diseases: powdery and downy mildew, blights, rusts | Surplus sugars moved into lipids; Cu, Ca, Si, Zn; biology |
+      | **4 · Secondary metabolites** | Essential oils, flavonoids, terpenes (immunity) | Beetles and other insects with complex digestion; UV; herbivores | The full mineral spectrum and an abundant, diverse microbiome |
+
+      **Using it:** when a pest shows up, ask *which level the plant has not reached*. Aphids on kale → level 2 (nitrate
+      not turned into protein → check Mo, S, Mg, and N form). Powdery mildew on squash → level 3. Cucumber beetles → level 4.
+
+      Higher levels also mean better **flavour, shelf life and nutrient density**, the "crops that support human health" goal.
+  - title: "Dr. Elaine Ingham — The Soil Food Web"
+    shelf: teachers
+    tags: [ingham, soil biology, compost tea, microscope]
+    source_url: "https://www.soilfoodweb.com"
+    notes: |
+      **Who:** soil microbiologist, founder of the **Soil Food Web School**. She teaches growers to *look* at soil
+      biology under a microscope.
+
+      **Key ideas**
+      * Plants feed microbes with root exudates. Bacteria and fungi hold nutrients in their bodies. **Protozoa and
+        nematodes eat them and release plant-available nutrients near the roots** (the nutrient cycle).
+      * **Fungal-to-bacterial ratio** shifts with succession. Brassicas and vegetables prefer roughly 1:1 (slightly
+        bacterial), berries and perennials more fungal, and orchards strongly fungal.
+      * Tillage, bare soil, high-salt fertilisers and pesticides destroy the food web. Compost, extracts and teas rebuild it.
+      * **Compost quality matters most.** Thermal compost needs about 55–65 °C for 3 days, turned, with a balanced C:N.
+        Check it under a microscope before making teas.
+
+      **Apply:** use the AACT and compost extract recipes. Add a ~$200 microscope (400×) to your tools and log what you see in observations.
+  - title: "Gabe Brown — Soil health principles (Dirt to Soil)"
+    shelf: teachers
+    tags: [gabe brown, soil health, principles, cover crops]
+    source_url: "https://brownsranch.us"
+    notes: |
+      **Who:** North Dakota farmer and rancher (Brown's Ranch). Author of *Dirt to Soil* (2018). Rebuilt degraded soils
+      by following nature's principles.
+
+      **The principles (applied to a market garden)**
+      0. **Context:** your goals, resources, climate (zone 5b), market (U-pick).
+      1. **Minimise disturbance:** no-till or low-till beds; broadfork rather than rototiller; tarps to flip beds.
+      2. **Armour the soil:** keep it covered with mulch, compost, crop residue or a living crop.
+      3. **Diversity:** many crops, interplanting, multispecies cover crops, flower strips for beneficial insects.
+      4. **Living roots as long as possible:** relay plant, undersow, overwinter cover crops.
+      5. **Integrate animals:** poultry after harvest, or compost/vermicompost as the "animal" component.
+
+      **Apply:** for each bed, record cover crops and disturbance in the planting notes. Track infiltration, slake test and worm counts each year as soil-health scores.
+  - title: "Carey Reams & Dr. Arden Andersen — Brix, calcium and energy"
+    shelf: teachers
+    tags: [reams, andersen, brix, calcium, refractometer]
+    notes: |
+      **Carey Reams** created the Biological Theory of Ionization and popularised **Brix** (refractometer readings of
+      plant sap) as a measure of plant health. High-Brix plants resist insects and frost, store longer and taste better.
+
+      **Dr. Arden Andersen** (*Science in Agriculture*; *The Anatomy of Life & Energy in Agriculture*) carried these
+      ideas into modern biological farming. He stresses **calcium** as the foundation, **phosphate** for energy, and
+      paramagnetism and biology.
+
+      **Apply in this garden**
+      * Use Brix as your daily dashboard (see the Brix guide). Record it by bed and crop, at the same time of day.
+      * Compare readings with the "poor → excellent" Brix chart values stored on each crop (Garden → Crops).
+      * Before and after every foliar pass, record Brix. A rise within 30–60 minutes suggests the input was used.
+  - title: "Jean-Martin Fortier — The Market Gardener (bio-intensive, 30-inch beds)"
+    shelf: teachers
+    tags: [fortier, market gardening, beds, tools]
+    source_url: "https://themarketgardener.com"
+    notes: |
+      **Who:** Québec grower (Les Jardins de la Grelinette), author of *The Market Gardener*. He made the standardised
+      **30-inch (75 cm) bed** with 18-inch paths popular. Each bed is a unit for planning, crop rotation, input
+      rates, row covers and tarps.
+
+      **Ideas:** permanent beds, no driving on beds, broadfork, tarps for weed control, intensive spacing, successions,
+      a careful crop plan and record-keeping.
+
+      **Apply:** this app works in 30″ beds. Enter crop rows per bed and in-row spacing (already filled for the Core
+      crops), and express rates per 100 bed-feet.
+  - title: "Jesse Frost — The Living Soil Handbook (no-till market gardening)"
+    shelf: teachers
+    tags: [jesse frost, no-till, cover crops, tarps]
+    notes: |
+      **Who:** Kentucky grower (Rough Draft Farmstead), author of *The Living Soil Handbook*, host of the *No-Till
+      Growers* podcast.
+
+      **Ideas:** don't till. Keep living roots and cover. Use compost as mulch, occultation tarps to terminate covers and
+      weeds, roll-crimp or tarp cover crops, broadfork only when needed, and minimise bare soil. He focuses on the
+      practical sequencing of no-till beds.
+
+      **Apply:** in zone 5, fall-sow rye + vetch on beds that come free after late summer. Tarp them in late May,
+      then transplant warm-season crops into the residue.
+  - title: "Cho Han Kyu — Korean Natural Farming (KNF)"
+    shelf: teachers
+    tags: [knf, cho han kyu, imo, fpj, ohn, lab]
+    notes: |
+      **Who:** Korean farmer and teacher (Janong) who developed **Korean Natural Farming**: local indigenous
+      microorganisms and home-made inputs that follow the plant's **nutritive cycle**.
+
+      **Main inputs:** IMO 1–4, FPJ (fermented plant juice), FFJ (fermented fruit juice), OHN (oriental herbal
+      nutrient), LAB (lactic acid bacteria), WCA (water-soluble calcium), WCaP (water-soluble calcium phosphate), FAA
+      (fish amino acid). All are in Recipes.
+
+      **Nutritive cycle:** vegetative growth (more N: FPJ, FAA) → transition (WCaP, FFJ) → fruiting (WCA, FFJ),
+      applied at 1:500–1:1000.
+  - title: "Youngsang Cho — JADAM organic farming (ultra-low-cost)"
+    shelf: teachers
+    tags: [jadam, jms, jlf, low cost]
+    notes: |
+      **Who:** son of Cho Han Kyu, founder of **JADAM**. Teaches very low-cost, do-it-yourself organic farming that
+      eliminates purchased inputs.
+
+      **Main inputs:** **JMS** (JADAM microbial solution: leaf mould + boiled potato + a pinch of salt), **JLF**
+      (JADAM liquid fertiliser from local plants), **JWA** (wetting agent made from soap) and **JS** (home-made sulfur)
+      for pest and disease control.
+
+      **Apply:** JMS before planting and after tarping to reinoculate beds. JLF from your own weeds and crop residues
+      returns minerals to the same beds.
+  - title: "Dr. Christine Jones — Liquid carbon pathway & multispecies covers"
+    shelf: teachers
+    tags: [christine jones, carbon, mycorrhiza, cover crops]
+    source_url: "https://www.amazingcarbon.com"
+    notes: |
+      **Who:** Australian soil ecologist.
+
+      **Ideas:** the **liquid carbon pathway**: green plants send sugars through mycorrhizal fungi deep into the soil,
+      where they become stable humus fast. **Diversity** in cover crops (multispecies) drives microbial diversity
+      and "quorum sensing". High rates of soluble P and N switch off this partnership.
+
+      **Apply:** keep living roots and diverse covers, and avoid heavy soluble P. Inoculate transplants with mycorrhizae (except brassicas and beets).
+  - title: "William Albrecht & Neal Kinsey — Base saturation soil balancing"
+    shelf: teachers
+    tags: [albrecht, kinsey, base saturation, soil test, calcium, magnesium]
+    notes: |
+      **Dr. William Albrecht** (University of Missouri) linked soil mineral balance to animal and human health.
+      **Neal Kinsey** (*Hands-On Agronomy*) applies this as **base saturation** targets on the soil's CEC.
+
+      **Typical targets (% of CEC)**
+      | Cation | Target |
+      |---|---|
+      | Calcium | 60–70 % (lighter soils toward 60, heavy clays up to 68–70) |
+      | Magnesium | 10–20 % (sandy soils higher, clays lower) |
+      | Potassium | 3–5 % |
+      | Sodium | 0.5–3 % |
+      | Other bases / H | 10–15 % |
+
+      Also watch: P (Bray/Mehlich), sulfur ≥ 50 ppm, boron 1–2 ppm, and Fe, Mn, Zn, Cu at sufficient levels.
+
+      **Apply:** order a "base saturation / Albrecht" soil test (e.g. Logan Labs, Mehlich 3) for each block every 1–2
+      years. Enter it under Lab tests. Balance Ca:Mg first (gypsum or high-Ca lime vs. dolomite), as that drives soil
+      structure and infiltration.
+  - title: "Dan Kittredge — Nutrient density & the Bionutrient Food Association"
+    shelf: teachers
+    tags: [nutrient density, bfa, kittredge, human health]
+    source_url: "https://www.bionutrient.org"
+    notes: |
+      **Who:** founder of the **Bionutrient Food Association (BFA)**, which runs the Real Food Campaign and the
+      **Bionutrient Meter** (a handheld spectrometer for estimating nutrient density).
+
+      **Idea:** the same crop can vary many-fold in nutrients, antioxidants and polyphenols. Soil health and
+      management practices drive that difference. This is the link between your soil work and **crops that support
+      human health**.
+
+      **Apply:** record harvest Brix, flavour and shelf life on every harvest. Send samples for nutrient testing (Lab tests →
+      "Produce nutrient density") and compare beds with different practices.

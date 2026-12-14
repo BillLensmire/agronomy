@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page">
+  {% include "garden/_subnav.html" %}
+  <div class="page-head"><h1>🛏️ Bed {{ bed.name }}</h1>
+    <span class="muted">{% if bed.block %}{{ bed.block.name }} · {% endif %}{{ bed.length_ft|num:0 }} ft × {{ bed.width_in }}″ = {{ bed.area_sqft }} ft²</span>
+    <div class="actions"><a class="btn" href="{{ fb }}garden/map/#bed-{{ bed.pk }}">🗺️ On the map</a>{% if membership.can_edit %}<a class="btn" href="{{ fb }}garden/beds/{{ bed.pk }}/edit/">Edit bed</a><form method="post" action="{{ fb }}garden/beds/{{ bed.pk }}/duplicate/">{% csrf_token %}<button title="Make a new bed with the same block, size and notes, then edit it">⧉ Duplicate bed</button></form>{% endif %}</div></div>
+  <div class="quicklog" style="margin-bottom:16px">
+    <a href="{{ fb }}garden/observations/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">👀</span>Observation</a>
+    <a href="{{ fb }}agronomist/photos/new/?bed={{ bed.pk }}"><span class="ico">📷</span>Diagnose</a>
+    <a href="{{ fb }}garden/brix/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">🍬</span>Brix</a>
+    <a href="{{ fb }}garden/harvests/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">🧺</span>Harvest</a>
+    <a href="{{ fb }}inputs/applications/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">💦</span>Application</a>
+    <a href="{{ fb }}garden/field-tests/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">🔬</span>Field test</a>
+    {% if membership.can_edit %}<a href="{{ fb }}garden/plantings/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">🌱</span>Planting</a>{% endif %}
+    <a href="{{ fb }}reminders/new/?bed={{ bed.pk }}&next={{ request.path }}"><span class="ico">⏰</span>Reminder</a>
+  </div>
+  {% if plantings %}<div class="panel"><h2>Growing now</h2>{% for p in plantings %}<div><a href="{{ fb }}garden/plantings/{{ p.pk }}/edit/?next={{ request.path }}">{{ p.crop.name }}{% if p.variety %} – {{ p.variety.name }}{% endif %}</a> <span class="muted small">{{ p.get_status_display }}{% if p.transplant_date %} · transplanted {{ p.transplant_date|date:"M j" }}{% endif %}{% if p.first_harvest_date %} · harvest from {{ p.first_harvest_date|date:"M j" }}{% endif %}</span></div>{% endfor %}</div>{% endif %}
+  {% if tasks %}<div class="panel"><h2>Open reminders</h2><ul class="rem-list">{% for t in tasks %}{% include "planner/_rem.html" with compact=1 %}{% endfor %}</ul></div>{% endif %}
+  {% if bed.notes %}<div class="panel prose">{{ bed.notes|md }}</div>{% endif %}
+  {% if brix_chart or yield_chart %}
+  <div class="chart-grid">
+    {% if brix_chart %}<div class="panel"><h2>🍬 Brix over time</h2>{{ brix_chart.svg }}
+      <details class="chart-table"><summary>Table</summary><table class="plain"><tr><th>Date</th><th>°Brix</th><th>Detail</th></tr>
+        {% for d, v, tip in brix_chart.table %}<tr><td>{{ d|date:"M j, Y" }}</td><td>{{ v|floatformat:1 }}</td><td class="small muted">{{ tip }}</td></tr>{% endfor %}</table></details></div>{% endif %}
+    {% if yield_chart %}<div class="panel"><h2>🧺 Harvest by year</h2>{{ yield_chart.svg }}
+      <details class="chart-table" {% if not yield_chart.svg %}open{% endif %}><summary>Table</summary><table class="plain"><tr><th>Year</th><th>lb</th><th>lb / 100 ft</th><th>Other units</th></tr>
+        {% for r in yield_chart.rows %}<tr><td>{{ r.year }}</td><td>{{ r.lb|floatformat:1 }}</td><td>{{ r.per100|floatformat:0 }}</td><td>{{ r.other }}</td></tr>{% endfor %}</table></details></div>{% endif %}
+  </div>
+  {% endif %}
+  <div class="panel"><h2>History</h2>
+    <ul class="timeline">
+      {% for when, ico, text, url, photos in events %}
+      <li><span class="when">{{ when|date:"M j, Y" }}</span><span>{{ ico }}</span><span><a href="{{ url }}?next={{ request.path }}">{{ text }}</a>
+        {% if photos %}<div class="photos">{% for ph in photos %}<a href="{{ ph.url }}" target="_blank"><img src="{{ ph.thumb_url|default:ph.url }}" alt=""></a>{% endfor %}</div>{% endif %}</span></li>
+      {% empty %}<li class="muted">Nothing recorded for this bed yet. Use the buttons above.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

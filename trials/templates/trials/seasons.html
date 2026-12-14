@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Season by season · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "trials/_nav.html" %}
+  <div class="page-head"><h1>📈 Season by season</h1></div>
+  <form method="get" class="panel row"><label class="grow">Crop <select name="crop" onchange="this.form.submit()">{% for c in crops %}<option value="{{ c.pk }}" {% if crop and crop.pk == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label></form>
+  {% if rows %}
+  {% if charts %}<div class="chart-grid">{% for c in charts %}<div class="panel"><h3>{{ c.title }}</h3>{{ c.svg }}</div>{% endfor %}</div>{% endif %}
+  <div style="overflow-x:auto"><table class="table"><thead><tr><th>Year</th><th>Beds</th><th>Brix</th><th>Yield lb/100 ft</th><th>Vigor</th><th>Pests</th><th>Disease</th><th>Weeds</th><th>Applications</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td><b>{{ r.year }}</b></td><td>{{ r.n_beds }}</td>
+      <td>{% if r.brix is not None %}{{ r.brix|floatformat:1 }}{% else %}—{% endif %}</td><td>{% if r.yield is not None %}{{ r.yield|floatformat:0 }}{% else %}—{% endif %}</td>
+      <td>{% if r.vigor is not None %}{{ r.vigor|floatformat:1 }}{% else %}—{% endif %}</td><td>{% if r.pest is not None %}{{ r.pest|floatformat:1 }}{% else %}—{% endif %}</td>
+      <td>{% if r.disease is not None %}{{ r.disease|floatformat:1 }}{% else %}—{% endif %}</td><td>{% if r.weed is not None %}{{ r.weed|floatformat:1 }}{% else %}—{% endif %}</td>
+      <td>{{ r.apps }}{% if r.top_inputs %}<div class="tiny muted">{% for n, c in r.top_inputs %}{{ n }} ×{{ c }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="tiny muted">Averages over every bed that grew {{ crop.name }} that year, from your own records. Weather and varieties differ between years, so look for patterns across several seasons before drawing a conclusion.</p>
+  {% else %}<p class="muted">No plantings recorded yet.</p>{% endif %}
+</div>
+{% endblock %}

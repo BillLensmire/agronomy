@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load ai %}
+{% block title %}Photo diagnosis · Agronomist{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1 class="small-h">📷 Photo diagnosis</h1></div>
+  <p class="tiny muted">{{ d.created|date:"M j, Y g:i a" }}{% if d.bed %} · bed <a href="{{ fb }}garden/beds/{{ d.bed_id }}/">{{ d.bed.name }}</a>{% endif %}{% if d.planting %} · {{ d.planting.crop.name }}{% endif %}{% if d.requested_by %} · {{ d.requested_by }}{% endif %}</p>
+  <div class="row">{% for f in photos %}<a href="{{ f.url }}" target="_blank"><img class="thumb big" src="{{ f.thumb_url|default:f.url }}" alt="photo"></a>{% endfor %}</div>
+  {% if d.question %}<p class="small"><b>You said:</b> {{ d.question }}</p>{% endif %}
+  {% if d.busy %}{% include "agronomist/_poller.html" with label="Looking at the photos…" %}
+  {% elif d.status == "failed" %}
+    <div class="banner error">{{ d.error }}</div>
+    {% if membership.can_log %}<form method="post" action="{{ d.url }}retry/">{% csrf_token %}<button class="primary">Try again</button></form>{% endif %}
+  {% else %}
+    <div class="panel prose">{{ d.summary|ai_md }}</div>
+    {% if d.issues %}<div class="panel"><h2>Possible causes</h2>
+      {% for i in d.issues %}<div class="issue"><span class="{% if i.likelihood == 'high' %}badge-bad{% elif i.likelihood == 'medium' %}badge-warn{% else %}badge-ok{% endif %}">{{ i.likelihood }}</span>
+        <b>{{ i.name }}</b> <span class="tiny muted">{{ i.kind }}</span>
+        <div class="small"><b>Seen:</b> {{ i.evidence }}</div><div class="small"><b>To confirm:</b> {{ i.what_to_check }}</div></div>{% endfor %}
+      {% if d.pyramid_level %}<p class="small">Estimated Plant Health Pyramid level: <b>{{ d.pyramid_level }}</b></p>{% endif %}
+    </div>{% endif %}
+    <div class="form-actions">
+      {% if d.proposal %}<a class="btn primary" href="{{ d.proposal.url }}">Review the suggested tasks →</a>{% endif %}
+      {% if membership.can_log %}{% if d.observation %}<a class="btn" href="{{ fb }}garden/beds/{{ d.bed_id }}/">Saved as an observation ✓</a>
+      {% elif d.bed %}<form method="post" action="{{ d.url }}observe/">{% csrf_token %}<button>Save as an observation on {{ d.bed.name }}</button></form>{% endif %}{% endif %}
+    </div>
+  {% endif %}
+  <p class="tiny muted">A photo diagnosis is a starting point, not a verdict: confirm with the checks above before you treat.</p>
+</div>
+{% endblock %}

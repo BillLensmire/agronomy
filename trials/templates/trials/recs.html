@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load ai %}
+{% block title %}Recommendations · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "trials/_nav.html" %}
+  <div class="page-head"><h1>💡 Recommendations</h1><div class="actions">{% if membership.can_edit %}<a class="btn" href="{{ fb }}trials/recs/new/">+ Add</a>{% endif %}</div></div>
+  <p class="small muted">Advice with its reasons: the claims and records it rests on. Rate it afterwards so you learn what actually works here.
+    {% if rated %}Rated so far: {% for k, n in rated.items %}{{ k }} {{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+  <div class="row small">{% for v, l in statuses %}<a class="chip {% if status == v %}active{% endif %}" href="?status={{ v }}">{{ l }}</a>{% endfor %}<a class="chip {% if status == 'all' %}active{% endif %}" href="?status=all">All</a></div>
+  {% for r in recs %}
+  <section class="panel"><b>{{ r.title }}</b> {% if r.ai %}<span class="chip">🤖 agronomist</span>{% endif %} {% if r.bed %}<span class="chip">{{ r.bed.name }}</span>{% endif %} <span class="chip">{{ r.get_status_display }}</span>
+    {% if r.body %}<div class="prose">{{ r.body|ai_md }}</div>{% endif %}
+    <div class="small"><b>Why:</b> {% for x in r.reasons %}<a href="{{ x.url }}">{{ x.label|truncatechars:90 }}</a>{% if not forloop.last %} · {% endif %}{% empty %}<span class="muted">no reasons recorded</span>{% endfor %}</div>
+    {% if r.feedback %}<p class="small">Result: <span class="chip">{{ r.get_feedback_display }}</span> {{ r.feedback_note }}</p>
+    {% elif membership.can_log %}
+    <form method="post" action="{{ fb }}trials/recs/{{ r.pk }}/feedback/" class="row small">{% csrf_token %}
+      <select name="feedback">{% for v, l in feedbacks %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select><input type="text" name="feedback_note" placeholder="What happened? (optional)"><button>Rate</button></form>{% endif %}
+    {% if membership.can_log %}<div class="row small">{% if r.status == 'open' %}
+      <form method="post" action="{{ fb }}trials/recs/{{ r.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="link">✓ Done</button></form>
+      <form method="post" action="{{ fb }}trials/recs/{{ r.pk }}/status/">{% csrf_token %}<input type="hidden" name="status" value="dismissed"><button class="link">Dismiss</button></form>{% endif %}
+      {% if membership.can_edit %}<form method="post" action="{{ fb }}trials/recs/{{ r.pk }}/delete/" data-confirm="Delete?">{% csrf_token %}<button class="link">Delete</button></form>{% endif %}</div>{% endif %}
+  </section>
+  {% empty %}<p class="muted">Nothing here. Ask the <a href="{{ fb }}agronomist/">agronomist</a> what to do, then say “make that a recommendation”.</p>{% endfor %}
+</div>
+{% endblock %}

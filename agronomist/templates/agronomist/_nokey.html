@@ -1,0 +1,3 @@
+{% if not key_ok %}<div class="banner error">🔑 This farm has no Anthropic API key yet, so the AI agronomist can't answer.
+{% if membership.is_owner %}<a href="{{ fb }}settings/">Add the key in Farm settings</a>.{% else %}Ask the farm owner to add it in Farm settings.{% endif %}
+Get a key at console.anthropic.com → API keys. The farm's own account is billed.</div>{% endif %}

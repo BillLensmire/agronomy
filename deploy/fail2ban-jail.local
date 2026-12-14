@@ -1,0 +1,27 @@
+# Install as /etc/fail2ban/jail.d/__APP_NAME__.local. STANDARD.md E.7.
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+
+# Debian 13 has no /var/log/auth.log, so read sshd logins from the systemd journal (needs python3-systemd).
+# This also works on Ubuntu. Check with: fail2ban-client status sshd
+[sshd]
+enabled = true
+backend = systemd
+
+# Repeated failed requests (login throttle hits, scanners) seen by nginx.
+[nginx-limit-req]
+enabled = true
+logpath = /var/log/nginx/error.log
+
+[nginx-botsearch]
+enabled = true
+logpath = /var/log/nginx/access.log /var/log/nginx/error.log
+
+# Anyone banned several times in a day gets a week.
+[recidive]
+enabled  = true
+bantime  = 1w
+findtime = 1d
+maxretry = 3

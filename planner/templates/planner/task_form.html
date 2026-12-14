@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>⏰ {% if t %}Edit reminder{% else %}New reminder{% endif %}</h1></div>
+  {% if t.source_type_id %}<div class="banner">This reminder was created automatically{% with u=t.source_url %}{% if u %} from <a href="{{ u }}">its source</a>{% endif %}{% endwith %}. If you change the date here, editing the source again may move it back.</div>{% endif %}
+  <form method="post" class="stack-form panel">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "core/_fields.html" %}
+    <p class="small muted">Email alerts need a time. Area <b>Personal</b> is always private ("Just me").</p>
+    <div class="form-actions"><button class="primary big">Save</button><a href="{% if next %}{{ next }}{% else %}{{ fb }}reminders/{% endif %}">Cancel</a>
+      {% if t %}<a class="danger-text" style="margin-left:auto" href="{{ fb }}reminders/{{ t.pk }}/delete/">Delete…</a>{% endif %}</div>
+  </form>
+</div>
+{% endblock %}

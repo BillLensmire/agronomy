@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load agro %}
+{% block body %}
+<div class="page wide">
+  {% include "inputs/_subnav.html" %}
+  <div class="page-head"><h1>🧴 {{ t.name }}</h1>{% if t.farm_id %}<span class="badge-farm">MY FARM</span>{% else %}<span class="badge-core">CORE</span>{% endif %}
+    <div class="actions">
+      {% if not t.farm_id and membership.can_edit %}{% include "core/_copy_button.html" with obj=t copy_kind="tank-mixes" %}{% endif %}
+      {% if editable %}<a class="btn" href="{{ fb }}inputs/tank-mixes/{{ t.pk }}/edit/">Edit</a>{% endif %}
+      {% include "core/_publish_button.html" with obj=t kind="tank-mixes" %}
+      {% if membership.can_edit %}<a class="btn" href="{{ fb }}inputs/spray-programs/new/?tank_mix={{ t.pk }}">📅 Schedule this mix</a>{% endif %}
+      {% if membership.can_log %}<a class="btn primary" href="{{ fb }}inputs/applications/new/?tank_mix={{ t.pk }}&method={{ t.method }}&spray_volume_gal={{ tank_gal }}&extra_cost={{ result.cost|floatformat:2 }}{% if beds_csv %}&beds={{ beds_csv }}{% endif %}&rate_note={{ t.name|urlencode }}">💦 Log this application</a>{% endif %}
+    </div></div>
+  {% for c in my_copies %}<div class="banner">Your copy: <a href="{{ fb }}inputs/tank-mixes/{{ c.pk }}/">{{ c.name }}</a>{% if c.core_updated_since_copy %} — <b>the Core version changed since you copied it</b>{% endif %}</div>{% endfor %}
+  <p class="muted">{{ t.purpose }}</p>
+  <form method="get" class="panel">
+    <h2>How much to mix?</h2>
+    <div class="row" style="align-items:flex-end">
+      <label class="small">Spray rate (gal per 100 bed-ft)<input type="number" step="any" name="rate" value="{{ rate }}" style="width:110px"></label>
+      <label class="small">…or tank size (gal)<input type="number" step="any" name="tank" value="{{ tank_gal }}" style="width:110px"></label>
+      <button class="primary">Calculate</button>
+    </div>
+    {% if beds %}<details {% if chosen %}open{% endif %} style="margin-top:8px"><summary>Choose beds ({{ chosen|length }} chosen{% if bed_ft %}, {{ bed_ft|num:0 }} bed-ft{% endif %})</summary>
+      <div class="row" style="margin-top:6px">{% for b in beds %}<label class="chip"><input type="checkbox" name="beds" value="{{ b.pk }}" {% if b.pk in chosen %}checked{% endif %}> {{ b.name }} ({{ b.length_ft|num:0 }}′)</label>{% endfor %}</div></details>{% endif %}
+  </form>
+  <section class="panel"><h2>For {{ tank_gal|num:2 }} gal of spray</h2>
+    <div class="table-wrap"><table class="plain calc-table">
+      <thead><tr><th>#</th><th>Add</th><th class="num">Amount</th><th class="num">Target</th><th class="num">Cost</th></tr></thead>
+      <tr><td>0</td><td>Clean, warm water (RO or rain water) — about ¾ of the tank</td><td></td><td></td><td></td></tr>
+      {% for row in rows %}<tr><td>{{ forloop.counter }}</td><td>{% if row.line.recipe %}<a href="{{ fb }}inputs/recipes/{{ row.line.recipe.pk }}/">{{ row.line.recipe.name }}</a>{% else %}{{ row.line.material.name }}{% endif %}{% if row.line.note %}<div class="tiny muted">{{ row.line.note }}</div>{% endif %}</td>
+        <td class="num">{% if row.needs_area %}<span class="badge-warn" title="Per-acre rate: choose the beds to spray">pick beds</span>{% else %}<b>{{ row.amount|num:1 }} {{ row.unit }}</b>{% endif %}</td><td class="num">{% if row.ppm %}{{ row.ppm|num:0 }} ppm {{ row.element }}{% else %}{{ row.line.rate_label }}{% endif %}</td><td class="num">{{ row.cost|money }}</td></tr>{% endfor %}
+      <tr><td></td><td>Top up to {{ tank_gal|num:2 }} gal and mix well</td><td></td><td></td><td class="num"><b>{{ result.cost|money }}</b></td></tr>
+    </table></div>
+    <p class="small">≈ {{ per_gal|money }} per gallon of finished spray.{% if bed_ft %} Covers {{ bed_ft|num:0 }} bed-ft ({{ area_sqft|num:0 }} sq ft) at {{ rate }} gal/100 ft.{% endif %}</p>
+    {% if result.element_ppm %}<p class="small">In the tank: {% for el, p in result.element_ppm.items %}<b>{{ el }}</b> {{ p|num:1 }} ppm{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    {% for w in result.warnings %}<div class="safety">⚠ {{ w }}</div>{% endfor %}
+  </section>
+  {% if t.mixing_notes %}<section class="panel prose"><h2>Mixing &amp; timing</h2>{{ t.mixing_notes|md }}</section>{% endif %}
+  {% include "inputs/_suggest.html" with obj=t kind="tank-mixes" what="tank mix" %}
+  {% if editable %}<form method="post" action="{{ fb }}inputs/tank-mixes/{{ t.pk }}/delete/" data-confirm="Delete this tank mix?">{% csrf_token %}<button class="danger">Delete tank mix</button></form>{% endif %}
+</div>
+{% endblock %}

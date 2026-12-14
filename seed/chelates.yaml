@@ -1,0 +1,127 @@
+# DIY complexed mineral stocks — from "DIY Chelated Mineral Recipes — Updated Master Reference" (user's notebook PDF),
+# re-checked by the app's formulation calculator. Prices per kg are back-calculated from the PDF's batch costs so the
+# app reproduces them; replace them with your own purchase prices (Inputs → Purchases).
+source_item: "DIY Chelated Mineral Recipes — Master Reference (with audit notes)"
+
+recipes:
+  - name: "Complexed Calcium stock (Ca acetate + glycine)"
+    target_element: Ca
+    summary: "Calcium for cell walls and signalling; ~13,200 ppm Ca stock for foliar use at 150–500 ppm."
+    components:
+      - [Calcium acetate monohydrate, 219.80, g, mineral, "Corrected from 50 g — the acetate is only 22.75% Ca"]
+      - [Glycine, 187.30, g, ligand, "2 mol glycine per mol Ca"]
+    targets: [[LOW, 150, false], [MID, 325, true], [HIGH, 500, false]]
+    stated: {stock_ppm: 13208.61, element_g: 50.0, molar_ratio: 2.00, batch_cost: 8.66}
+    steps: |
+      1. Measure a little under 1 gallon of warm (100–120 °F) RO or rain water. Avoid hard well water.
+      2. Calcium uses **no citric acid**: skip the acidifying step.
+      3. Dissolve the glycine completely (stir until clear).
+      4. Slowly add the calcium acetate while stirring; stir until clear.
+      5. Top up to exactly 1 gallon (3,785 mL) final volume.
+      6. Label the jug (date, "Ca ~13,200 ppm") and let it stand **24 hours** before use.
+    uses: |
+      * Most useful at **cell division**: pre-bloom and just after pollination/fruit set, and on new growth.
+      * Pair with **boron** (soil or foliar) so calcium can move into fruit.
+      * Typical foliar target 150–500 ppm Ca; start LOW on tender crops and test on a few plants first.
+    notes: |
+      **Correction (audit):** the original sheet listed 50 g of calcium acetate. Calcium acetate monohydrate is only
+      22.75 % Ca, so 50 g of salt gives a stock about **77 % weaker** than stated. 219.80 g gives the intended 50 g Ca.
+
+      **Chemistry note:** calcium binds only weakly to glycine in water, so this is best described as a *complexed /
+      buffered* calcium solution rather than a true chelate. Judge it by plant response (Brix, sap Ca before/after).
+  - name: "Chelated Copper stock (Cu sulfate + citric + glycine)"
+    target_element: Cu
+    summary: "Copper for strong cell walls/cuticle and pollen viability; ~6,700 ppm Cu stock, use at 15–30 ppm."
+    components:
+      - [Copper sulfate pentahydrate, 100.00, g, mineral, ""]
+      - [Citric acid monohydrate, 55.55, g, acidifier, ""]
+      - [Glycine, 20.44, g, ligand, ""]
+    targets: [[LOW, 15, false], [MID, 22, true], [HIGH, 30, false]]
+    stated: {stock_ppm: 6723.18, element_g: 25.45, molar_ratio: 1.34, batch_cost: 5.21}
+    steps: &micro_steps |
+      1. Measure a little under 1 gallon of warm (100–120 °F) RO or rain water. Avoid hard well water.
+      2. Dissolve the **citric acid** first: it lowers pH and neutralises carbonates.
+      3. Add the **glycine** and stir until completely clear.
+      4. Slowly add the **mineral salt** while stirring until clear. If still cloudy, add 1–2 g more citric acid.
+      5. Top up to exactly 1 gallon (3,785 mL) final volume.
+      6. Label the jug and let it stand **24 hours** before use. Store cool and dark, tightly closed.
+    uses: |
+      * Copper thickens cell walls and the cuticle and supports pollen viability.
+      * Keep foliar Cu at **15–30 ppm**. Above about 50 ppm there is a risk of leaf-margin burn.
+      * Use it when a sap or tissue test shows a need. Under organic rules, synthetic micronutrients need a documented deficiency.
+    notes: |
+      **Correction (audit):** the original sheet labelled this element "Co" under foliar guidance — it is **Cu**.
+      Also, 22 ppm needs **12.4 mL** of stock per gallon, not the 12.7 mL listed (12.7 mL gives ~22.5 ppm).
+    safety: "Copper sulfate is harmful if swallowed and toxic to aquatic life. Wear gloves and eye protection; don't breathe the dust; keep out of drains and ponds."
+  - name: "Chelated Cobalt stock (Co sulfate + citric + glycine)"
+    target_element: Co
+    summary: "Micro-dose cobalt (1–5 ppm) — ethylene regulation; essential for legume nodule bacteria."
+    components:
+      - [Cobalt sulfate heptahydrate, 100.00, g, mineral, ""]
+      - [Citric acid monohydrate, 49.35, g, acidifier, ""]
+      - [Glycine, 18.16, g, ligand, ""]
+    targets: [[LOW, 1, false], [MID, 3, true], [HIGH, 5, false]]
+    stated: {stock_ppm: 5539.69, element_g: 20.97, molar_ratio: 1.34, batch_cost: 25.52}
+    steps: *micro_steps
+    uses: |
+      * Micro-dose only: 1–5 ppm in the spray. A 1-gallon stock lasts for years at these rates.
+      * Cobalt slows ethylene production (helps delay premature senescence) and is required by the Rhizobia in legume nodules.
+    notes: |
+      Batch math checked: 100 g CoSO₄·7H₂O → 20.97 g Co → ~5,540 ppm in 1 gal.
+    safety: "**Cobalt sulfate is a suspected carcinogen (by inhalation) and a skin/respiratory sensitiser.** Weigh it with a dust mask (N95/P100), gloves and eye protection, ideally outdoors. Keep away from children and food areas."
+  - name: "Chelated Iron stock (Fe sulfate + citric + glycine)"
+    target_element: Fe
+    summary: "Iron for chlorophyll and electron transport; extra ligand (3:1) keeps Fe²⁺ from oxidising."
+    components:
+      - [Ferrous sulfate heptahydrate, 200.00, g, mineral, ""]
+      - [Citric acid monohydrate, 199.59, g, acidifier, ""]
+      - [Glycine, 91.82, g, ligand, ""]
+    targets: [[LOW, 50, false], [MID, 75, true], [HIGH, 100, false]]
+    stated: {stock_ppm: 10614.44, element_g: 40.18, molar_ratio: 3.02, batch_cost: 20.62}
+    steps: *micro_steps
+    uses: |
+      * Iron is part of chlorophyll formation and the electron transport chain (level 1 of the Plant Health Pyramid: complete photosynthesis).
+      * Typical foliar target is 50–100 ppm Fe. Amino acid complexing lowers the salt effect and the risk of burn.
+    notes: |
+      The 3.02 : 1 ligand-to-metal ratio is deliberate: the excess citrate/glycine helps keep iron in the ferrous (Fe²⁺)
+      form and prevents rusty ferric hydroxide from settling out. Even so, iron stocks oxidise over time: keep the jug
+      full, closed and dark, and make smaller batches more often.
+    shelf_life_days: 120
+    safety: "Ferrous sulfate is harmful if swallowed (keep away from children — iron poisoning). It stains concrete and clothing."
+  - name: "Chelated Manganese stock (Mn sulfate + citric + glycine)"
+    target_element: Mn
+    summary: "Manganese for photosynthesis (water splitting) and sugar → sucrose conversion; ~14,600 ppm stock."
+    components:
+      - [Manganese sulfate monohydrate, 170.00, g, mineral, ""]
+      - [Citric acid monohydrate, 139.49, g, acidifier, ""]
+      - [Glycine, 51.34, g, ligand, ""]
+    targets: [[LOW, 40, false], [MID, 60, true], [HIGH, 80, false]]
+    stated: {stock_ppm: 14595.51, element_g: 55.25, molar_ratio: 1.34, batch_cost: 12.47}
+    steps: *micro_steps
+    uses: |
+      * Manganese splits water in photosynthesis.
+      * Kempf emphasises Mn as a cofactor in converting reducing sugars to sucrose. Lower reducing sugars in the sap
+        means fewer signals that attract sucking insects.
+      * Typical foliar target 40–80 ppm Mn.
+    safety: "Manganese dust is harmful by long-term inhalation; wear a dust mask and gloves when weighing."
+
+common_notes: |
+  ### General notes for all five stocks
+  * **Final volume.** ppm figures assume the batch is topped up to 1 gallon *after* dissolving. Dissolving 300–500 g of
+    solids into a full gallon makes the stock a few % weaker.
+  * **"Chelated".** Copper, iron and cobalt bind well to citrate and glycine. Calcium binds only weakly. Adding the citric
+    acid first also leaves most of the glycine protonated (less able to bind) until the pH rises. Treat these as
+    *citrate/glycine-complexed* minerals, and let your **Brix and sap tests before and after spraying** show whether
+    they work on your farm.
+  * **Organic rules.** Under the USDA National Organic Program, synthetic micronutrient salts (sulfates are allowed;
+    nitrates and chlorides are not) may be used only when a deficiency is documented by soil or tissue testing. In
+    the app, link each application to the test that justifies it.
+  * **Cost per pass.** The PDF's "$0.44 per full tank pass" is per **gallon** of spray. At a typical 20–50 gal/acre,
+    0.15 acre takes about 3–8 gallons, so roughly $1.30–$3.50 per pass. That is still very cheap.
+  * **Mixing tank.** Add clean warm water → citric acid to condition the water → carbon buffer (e.g. humic/fulvic,
+    ~3 %) → each stock **separately**, with agitation. Never combine concentrated stocks (calcium + sulfates can form
+    gypsum). Do a jar test with a new combination before filling the sprayer.
+  * **Timing.** Spray in the early morning or evening (low evaporative demand, stomata open, humidity higher), below
+    about 80 °F, with a fine droplet.
+  * **Why not EDTA.** EDTA's very high stability constants can strip native minerals from tissue, and plants don't
+    metabolise it. Citric acid and glycine are natural plant metabolites.

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ai %}
+{% block title %}Lab interpretation · Agronomist{% endblock %}
+{% block body %}
+<div class="page narrow">{% include "agronomist/_subnav.html" %}
+  <div class="page-head"><h1 class="small-h">🧫 {{ test }}</h1>
+    <div class="actions"><a class="btn" href="{{ fb }}garden/lab-tests/{{ test.pk }}/edit/">Open the test</a></div></div>
+  <p class="tiny muted">{{ test.lab|default:"Lab not set" }} · beds {% for b in test.beds.all %}{{ b.name }}{% if not forloop.last %}, {% endif %}{% empty %}not linked{% endfor %} · interpreted {{ li.created|date:"M j, Y" }}{% if li.requested_by %} for {{ li.requested_by }}{% endif %}</p>
+  {% if li.busy %}{% include "agronomist/_poller.html" with label="Reading the report and working out a plan…" %}
+  {% elif li.status == "failed" %}
+    <div class="banner error">{{ li.error }}</div>
+    {% if membership.can_edit %}<form method="post" action="{{ li.url }}retry/">{% csrf_token %}<button class="primary">Try again</button></form>{% endif %}
+  {% else %}
+    {% if li.findings %}<div class="panel"><h2>Findings</h2><ul class="findings">
+      {% for f in li.findings %}<li><span class="{% if f.status == 'ok' %}badge-ok{% elif f.status == 'low' or f.status == 'excess' %}badge-bad{% else %}badge-warn{% endif %}">{{ f.status }}</span> <b>{{ f.nutrient }}</b> <span class="small">{{ f.detail }}</span></li>{% endfor %}
+    </ul></div>{% endif %}
+    <div class="panel prose">{{ li.summary|ai_md }}</div>
+    {% if li.proposal %}<div class="panel"><h2>Proposed tasks</h2>
+      <p><a class="btn primary" href="{{ li.proposal.url }}">Review and approve the tasks →</a> <span class="tiny muted">{{ li.proposal.tasks.count }} suggested · {{ li.proposal.get_status_display }}</span></p></div>{% endif %}
+  {% endif %}
+  {% if li.extracted.values %}<details class="panel small"><summary>Values read from the report ({{ li.extracted.values|length }})</summary>
+    {% if li.extracted.notes %}<p class="muted">{{ li.extracted.notes }}</p>{% endif %}
+    <table class="plain"><tbody>{% for v in li.extracted.values %}<tr><td>{{ v.name }}</td><td>{% if v.value is not None %}{{ v.value }}{% else %}{{ v.text }}{% endif %}</td><td class="muted">{{ v.unit }}</td></tr>{% endfor %}</tbody></table>
+    <p class="tiny muted">These were saved into the test's results. Check them against the PDF.</p></details>{% endif %}
+  {% if membership.can_edit and not li.busy %}<form method="post" action="{{ fb }}agronomist/lab/test/{{ test.pk }}/" class="row">{% csrf_token %}
+    <button class="small">↻ Interpret again</button>{% if test.report %}<label class="tiny"><input type="checkbox" name="re_extract" value="1"> re-read the PDF</label>{% endif %}</form>{% endif %}
+</div>
+{% endblock %}
