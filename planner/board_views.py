@@ -45,7 +45,14 @@ def board(request, farm, area):
     info = next((a for a in areas if a[0] == area), None)
     if info is None:
         raise Http404
-    tasks = decorate(_board_tasks(request).filter(area=area), request.farm)
+    qs = _board_tasks(request)
+    if area == "personal":
+        # "Just Me": everything private to this user, whatever its area (visible_to already hides others' cards)
+        qs = qs.filter(Q(area="personal") | Q(visibility=Task.Visibility.PRIVATE), owner=request.user)
+        info = (area, "Just Me", info[2])
+    else:
+        qs = qs.filter(area=area)
+    tasks = decorate(qs, request.farm)
     return render(request, "planner/board.html", {
         "area": area, "board_name": info[1], "board_color": info[2], "columns": _columns(tasks), "areas": areas,
         "statuses": Task.Status.choices})

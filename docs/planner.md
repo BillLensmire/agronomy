@@ -14,7 +14,7 @@ Reminders, board cards and calendar entries are the **same tasks**, shown three 
 * **All boards** shows one row per area. **My tasks** lists everything assigned to you (plus unassigned tasks you made)
   across every board.
 * A task's *secondary areas* note work that spans areas (a foliar Ca/Mn spray on Crops that is also a Pest & Weed measure).
-* Personal ("just me") tasks appear only to their owner, in a Personal row.
+* Personal ("just me") tasks appear only to their owner, in a Personal row and on the **Just Me** board (every private card you own, whatever its area).
 
 ## Calendar
 * **Month**, **Week** and **Agenda** (next 60 days) views. Every area is shown in its board's colour.

@@ -132,3 +132,34 @@ def test_planting_and_batch_create_tasks(farm_a, users):
     r = Recipe.objects.create(farm=None, name="Ca stock", kind="stock", stabilization_hours=24)
     b = RecipeBatch.objects.create(farm=farm_a, recipe=r, volume=Decimal("1"))
     assert Task.objects.filter(source_id=b.pk, source_key="ready", farm=farm_a).exists()
+
+
+def test_list_has_21_blank_days(login, users, farm_a):
+    r = login(users["owner"]).get("/f/farm-a/reminders/")
+    today = r.context["today"]
+    days = {d for _, _, groups in r.context["sections"] for d, _ in groups}
+    assert {today + timedelta(days=i) for i in range(21)} <= days
+    assert today + timedelta(days=21) not in days
+
+
+def test_quick_add_defaults_to_personal_just_me(login, users, farm_a):
+    c = login(users["helper"])
+    r = c.get("/f/farm-a/reminders/")
+    assert r.context["add_area"] == "personal"
+    c.post("/f/farm-a/reminders/add/", {"title": "Call vet", "due_date": "2026-12-20"})
+    t = Task.objects.get(title="Call vet")
+    assert t.area == "personal" and t.visibility == Task.Visibility.PRIVATE
+    assert login(users["owner"]).get("/f/farm-a/reminders/new/").context["form"].initial["visibility"] == "private"
+
+
+def test_just_me_board_and_calendar_are_private(login, users, farm_a):
+    today = timezone.localdate()
+    task(farm_a, users["owner"], title="Secret errand", visibility=Task.Visibility.PRIVATE, area="personal", due_date=today)
+    task(farm_a, users["owner"], title="Secret crops", visibility=Task.Visibility.PRIVATE, area="crops", due_date=today)
+    mine = login(users["owner"])
+    html = mine.get("/f/farm-a/planner/b/personal/").content.decode()
+    assert "Just Me" in html and "Secret errand" in html and "Secret crops" in html
+    assert "Secret errand" in mine.get("/f/farm-a/planner/calendar/").content.decode()
+    other = login(users["manager"])
+    for url in ("planner/b/personal/", "planner/calendar/", "planner/", "planner/b/crops/"):
+        assert "Secret" not in other.get(f"/f/farm-a/{url}").content.decode()

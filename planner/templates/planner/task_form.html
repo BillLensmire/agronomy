@@ -6,7 +6,7 @@
   <form method="post" class="stack-form panel">{% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     {% include "core/_fields.html" %}
-    <p class="small muted">Email alerts need a time. Area <b>Personal</b> is always private ("Just me").</p>
+    <p class="small muted">Email alerts need a time. Area <b>Just Me</b> is always private ("Just me").</p>
     <div class="form-actions"><button class="primary big">Save</button><a href="{% if next %}{{ next }}{% else %}{{ fb }}reminders/{% endif %}">Cancel</a>
       {% if t %}<a class="danger-text" style="margin-left:auto" href="{{ fb }}reminders/{{ t.pk }}/delete/">Delete…</a>{% endif %}</div>
   </form>

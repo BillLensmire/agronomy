@@ -50,6 +50,17 @@ def _group(tasks, farm=None):
     return list(out.items())
 
 
+BLANK_DAYS = 21  # today plus the next 20 days always have a slot to type a quick reminder into
+
+
+def _with_blank_days(groups, today):
+    """Upcoming groups plus an empty day for each of the 21 days from today that has nothing on it."""
+    by_day = dict(groups)
+    for i in range(2, BLANK_DAYS):  # today and tomorrow have their own sections
+        by_day.setdefault(today + timedelta(days=i), [])
+    return sorted(by_day.items())
+
+
 @farm_role(Role.VIEWER)
 def reminder_list(request, farm):
     today = timezone.localdate()
@@ -68,18 +79,19 @@ def reminder_list(request, farm):
         ("pastdue", "Past Due", _group(open_qs.filter(due_date__lt=today).order_by(*order), request.farm)),
         ("today", "Today", _group(open_qs.filter(due_date=today).order_by(*order), request.farm) or [(today, [])]),
         ("tomorrow", "Tomorrow", _group(open_qs.filter(due_date=tomorrow).order_by(*order), request.farm) or [(tomorrow, [])]),
-        ("upcoming", "Upcoming", _group(open_qs.filter(due_date__gt=tomorrow).order_by(*order), request.farm)),
+        ("upcoming", "Upcoming", _with_blank_days(
+            _group(open_qs.filter(due_date__gt=tomorrow).order_by(*order), request.farm), today)),
         ("nodate", "No date", [(None, decorate(open_qs.filter(due_date__isnull=True).order_by("priority", "created"), request.farm))]),
     ]
     if show_done:
         recent = qs.filter(completed=True, completed_at__gte=timezone.now() - timedelta(days=30)).order_by("-completed_at")
         sections.append(("completed", "Completed (last 30 days)", [(None, decorate(recent, request.farm))]))
     sections = [(k, label, groups) for k, label, groups in sections
-                if k in ("today", "tomorrow") or any(ts for _, ts in groups)]
+                if k in ("today", "tomorrow", "upcoming") or any(ts for _, ts in groups)]
     return render(request, "planner/reminders.html", {
         "sections": sections, "today": today, "area": area, "who": who, "show_done": show_done,
         "areas": areas_for(request.farm),
-        "add_area": area or "general", "qs": request.GET.urlencode()})
+        "add_area": area or Area.PERSONAL, "qs": request.GET.urlencode()})
 
 
 @require_POST
@@ -89,7 +101,7 @@ def quick_add(request, farm):
     if not title:
         return redirect(request.POST.get("next") or f"{request.farm.base_url}reminders/")
     due = request.POST.get("due_date") or None
-    area = request.POST.get("area") or Area.GENERAL
+    area = request.POST.get("area") or Area.PERSONAL
     t = Task(farm=request.farm, title=title[:200], due_date=date.fromisoformat(due) if due else None, area=area,
              owner=request.user, visibility=Task.Visibility.PRIVATE if area == Area.PERSONAL else Task.Visibility.FARM)
     save_task(t)
@@ -133,7 +145,9 @@ def edit(request, farm, pk=None):
     t = _get(request, pk) if pk else None
     initial = None
     if t is None:
-        initial = {"due_date": request.GET.get("date") or timezone.localdate(), "area": request.GET.get("area") or "general"}
+        initial = {"due_date": request.GET.get("date") or timezone.localdate(), "area": request.GET.get("area") or Area.PERSONAL}
+        if initial["area"] == Area.PERSONAL:
+            initial["visibility"] = Task.Visibility.PRIVATE
         if request.GET.get("bed"):
             initial["bed"] = request.GET["bed"]
             initial["area"] = request.GET.get("area") or "crops"
