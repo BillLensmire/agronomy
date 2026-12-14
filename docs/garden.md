@@ -62,3 +62,9 @@ Its first-harvest date fills in from the harvest window, and each later season a
 appears about two months ahead, until the planting reaches the end of its expected life.
 
 **Quick Log** (phone): big buttons for Observation, Brix, Harvest, Application, Field test and Reminder.
+
+## Legacy notes (imported from the old garden log)
+Notes brought over from the previous garden-log app sit on an inactive bed called **Legacy**, one Observation per day
+with the original text and photos (scores left blank). Make the export with `tools/export_legacy_logs.py`, copy the zip to
+the server and run `manage.py import_legacy_logs legacy-logs.zip --farm <id> [--user <email>]` (a dry run; add `--commit`
+to import). Running it again skips what is already there; `manage.py delete_batch legacy-logs` removes it all.
