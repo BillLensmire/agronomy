@@ -92,6 +92,7 @@ class Crud:
     after_save: object = None      # callable(obj, request, created)
     per_page: int = 100
     app: str = ""
+    extra_rows: object = None      # callable(request) -> [(cells, url)]: built-in rows shown after the stored ones
 
     def __post_init__(self):
         self.singular = self.singular or self.title.rstrip("s")
@@ -170,6 +171,8 @@ class Crud:
                 cells.append("" if v is None else v)
             rows.append({"obj": obj, "cells": cells, "core": self.shared and obj.farm_id is None,
                          "url": self.detail_url(obj, request.farm) if self.detail_url else f"{self.base(request)}{obj.pk}/edit/"})
+        if self.extra_rows and not q and page.number == 1:
+            rows += [{"obj": None, "cells": cells, "core": False, "url": url} for cells, url in self.extra_rows(request)]
         return render(request, "core/crud_list.html", {
             "crud": self, "rows": rows, "page": page, "q": q, "filters": active_filters,
             "headers": [c[0] for c in self.columns], "base": self.base(request),

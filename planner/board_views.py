@@ -17,7 +17,7 @@ from accounts.permissions import farm_role
 from core.crud import Crud, FarmModelForm
 
 from . import services
-from .models import Anchor, Board, FarmTemplate, Task, TaskTemplate, areas_for, decorate
+from .models import AREA_COLORS, Anchor, Board, FarmTemplate, Task, TaskTemplate, areas_for, decorate
 
 DONE_DAYS = 14  # the Done column shows the last two weeks
 
@@ -47,9 +47,9 @@ def board(request, farm, area):
         raise Http404
     qs = _board_tasks(request)
     if area == "personal":
-        # "Just Me": everything private to this user, whatever its area (visible_to already hides others' cards)
+        # Personal: everything private to this user, whatever its area (visible_to already hides others' cards)
         qs = qs.filter(Q(area="personal") | Q(visibility=Task.Visibility.PRIVATE), owner=request.user)
-        info = (area, "Just Me", info[2])
+        info = (area, "Personal", info[2])
     else:
         qs = qs.filter(area=area)
     tasks = decorate(qs, request.farm)
@@ -359,6 +359,11 @@ BOARDS = Crud(Board, "boards-setup", "Boards", BoardForm.Meta.fields,
                ("Open tasks", lambda b: Task.objects.filter(farm_id=b.farm_id, area=b.area, completed=False).count())],
               singular="Board", icon="🗂️", app="planner", form_class=BoardForm,
               detail_url=lambda o, f: f"{f.base_url}planner/boards-setup/{o.pk}/edit/",
+              extra_rows=lambda r: [(["Personal 🔒", "personal", AREA_COLORS["personal"], "built in",
+                                      Task.objects.visible_to(r.farm, r.user).filter(
+                                          Q(area="personal") | Q(visibility=Task.Visibility.PRIVATE),
+                                          owner=r.user, completed=False).count()],
+                                     f"{r.farm.base_url}planner/b/personal/")],
               intro="Every task lives on one board (its area). Add a board for anything you track separately, "
                     "e.g. Water or U-Pick. Deleting a board keeps its tasks: they show under “Other” on the All board.")
 

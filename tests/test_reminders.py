@@ -158,8 +158,9 @@ def test_just_me_board_and_calendar_are_private(login, users, farm_a):
     task(farm_a, users["owner"], title="Secret crops", visibility=Task.Visibility.PRIVATE, area="crops", due_date=today)
     mine = login(users["owner"])
     html = mine.get("/f/farm-a/planner/b/personal/").content.decode()
-    assert "Just Me" in html and "Secret errand" in html and "Secret crops" in html
+    assert "Personal" in html and "Secret errand" in html and "Secret crops" in html
     assert "Secret errand" in mine.get("/f/farm-a/planner/calendar/").content.decode()
+    assert "built in" in mine.get("/f/farm-a/planner/boards-setup/").content.decode()
     other = login(users["manager"])
     for url in ("planner/b/personal/", "planner/calendar/", "planner/", "planner/b/crops/"):
         assert "Secret" not in other.get(f"/f/farm-a/{url}").content.decode()
