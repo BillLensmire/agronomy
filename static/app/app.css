@@ -559,3 +559,4 @@ button.dictate.on { background: #c0392b; color: #fff; animation: pulse 1.2s infi
 .md-view { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; min-height: 2.5em; background: var(--bg, #fff); }
 .md-toggle { margin: 4px 0 8px; }
 textarea[hidden], .md-view[hidden] { display: none; }
+.cal-entry.projected { opacity: .7; border-style: dashed; }

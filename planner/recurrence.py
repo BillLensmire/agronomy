@@ -64,3 +64,15 @@ def next_date(current: date, rule: str) -> date | None:
 def label(rule: str) -> str:
     return dict(_choices).get(rule, "")
 
+
+
+def occurrences(start: date, rule: str, until: date, since: date, limit: int = 400) -> list[date]:
+    """Dates after `start` (the task's own date) that the rule lands on up to `until`, from `since` on."""
+    out, d = [], start
+    for _ in range(limit * 4):
+        d = next_date(d, rule)
+        if d is None or d > until or len(out) >= limit:
+            break
+        if d >= since:
+            out.append(d)
+    return out

@@ -9,6 +9,7 @@ Reminders, board cards and calendar entries are the **same tasks**, shown three 
 * Columns: **Ideas → Planned → This Week → Doing → Done**. Done shows the last two weeks.
 * **Drag** a card to another column. On the All board you can also drag it to another row, or drop it on a board name in
   the menu bar to move it to that board. On a phone, use the card's **⋮** menu.
+* A repeating reminder with a **Repeat until** date shows every occurrence on the list until that date (the later ones are read-only previews; tick the real one and the next becomes real).
 * Dropping a card on **Done** completes it. A repeating task creates its next occurrence, just as ticking it on
   the reminder list does. Moving it out of Done reopens it.
 * **All boards** shows one row per area. **My tasks** lists everything assigned to you (plus unassigned tasks you made)

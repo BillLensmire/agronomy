@@ -1,4 +1,5 @@
 """Reminders — the U-Pick Manager list (Past Due / Today / Tomorrow / Upcoming) over the unified Task table."""
+import copy
 from collections import OrderedDict
 from datetime import date, timedelta
 
@@ -15,6 +16,7 @@ from core.crud import FarmModelForm
 
 from . import ics
 from .models import Area, Task, area_choices, areas_for, decorate
+from .recurrence import occurrences
 from .services import save_task, set_completed
 
 
@@ -50,6 +52,18 @@ def _group(tasks, farm=None):
     return list(out.items())
 
 
+def _projected(open_qs, today):
+    """Later occurrences of repeating reminders that have an end date, so the list shows every one until then.
+    They are read-only copies: ticking the real reminder creates the next one, as always."""
+    out = []
+    for t in open_qs.exclude(repeat="none").filter(repeat_until__isnull=False, due_date__isnull=False):
+        for d in occurrences(t.due_date, t.repeat, t.repeat_until, today):
+            c = copy.copy(t)
+            c.due_date, c.projected = d, True
+            out.append(c)
+    return out
+
+
 BLANK_DAYS = 21  # today plus the next 20 days always have a slot to type a quick reminder into
 
 
@@ -75,12 +89,19 @@ def reminder_list(request, farm):
     show_done = request.GET.get("done") == "1"
     open_qs = qs.filter(completed=False)
     order = ("due_date", "due_time", "priority", "sort", "created")
+    ahead = _projected(open_qs, today)
+
+    def merged(real, lo, hi=None):
+        """The real reminders in the range plus the projected ones, in the usual order."""
+        extra = [c for c in ahead if c.due_date >= lo and (hi is None or c.due_date <= hi)]
+        key = lambda t: (t.due_date, t.due_time is None, t.due_time or timezone.now().time(), t.priority, t.sort)
+        return sorted(list(real) + extra, key=key) if extra else real
     sections = [
         ("pastdue", "Past Due", _group(open_qs.filter(due_date__lt=today).order_by(*order), request.farm)),
-        ("today", "Today", _group(open_qs.filter(due_date=today).order_by(*order), request.farm) or [(today, [])]),
-        ("tomorrow", "Tomorrow", _group(open_qs.filter(due_date=tomorrow).order_by(*order), request.farm) or [(tomorrow, [])]),
+        ("today", "Today", _group(merged(open_qs.filter(due_date=today).order_by(*order), today, today), request.farm) or [(today, [])]),
+        ("tomorrow", "Tomorrow", _group(merged(open_qs.filter(due_date=tomorrow).order_by(*order), tomorrow, tomorrow), request.farm) or [(tomorrow, [])]),
         ("upcoming", "Upcoming", _with_blank_days(
-            _group(open_qs.filter(due_date__gt=tomorrow).order_by(*order), request.farm), today)),
+            _group(merged(open_qs.filter(due_date__gt=tomorrow).order_by(*order), tomorrow + timedelta(days=1)), request.farm), today)),
         ("nodate", "No date", [(None, decorate(open_qs.filter(due_date__isnull=True).order_by("priority", "created"), request.farm))]),
     ]
     if show_done:

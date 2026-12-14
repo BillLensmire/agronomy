@@ -164,3 +164,39 @@ def test_just_me_board_and_calendar_are_private(login, users, farm_a):
     other = login(users["manager"])
     for url in ("planner/b/personal/", "planner/calendar/", "planner/", "planner/b/crops/"):
         assert "Secret" not in other.get(f"/f/farm-a/{url}").content.decode()
+
+
+def test_repeat_until_lists_every_occurrence(login, users, farm_a):
+    today = timezone.localdate()
+    task(farm_a, users["owner"], title="Weekly Brix", due_date=today, repeat="weekly",
+         repeat_until=today + timedelta(days=15))
+    task(farm_a, users["owner"], title="Forever", due_date=today, repeat="weekly")
+    r = login(users["owner"]).get("/f/farm-a/reminders/")
+    got = sorted(t.due_date for _, _, groups in r.context["sections"] for _, ts in groups for t in ts if t.title == "Weekly Brix")
+    assert got == [today, today + timedelta(days=7), today + timedelta(days=14)]
+    forever = [t for _, _, groups in r.context["sections"] for _, ts in groups for t in ts if t.title == "Forever"]
+    assert len(forever) == 1
+    assert Task.objects.filter(title="Weekly Brix").count() == 1  # projections are never saved
+
+
+def test_calendar_shows_repeat_until_occurrences(login, users, farm_a):
+    today = timezone.localdate()
+    task(farm_a, users["owner"], title="Weekly Brix", due_date=today, repeat="weekly",
+         repeat_until=today + timedelta(days=20))
+    r = login(users["owner"]).get("/f/farm-a/planner/calendar/?view=agenda")
+    dates = sorted(d["date"] for d in r.context["days"] for e in d["entries"] if e["task"].title == "Weekly Brix")
+    assert dates == [today + timedelta(days=n) for n in (0, 7, 14)]
+
+
+@pytest.mark.parametrize("rule", ["daily", "weekly", "monthly", "weekdays"])
+def test_repeat_until_any_rule_in_list_and_calendar(login, users, farm_a, rule):
+    today = timezone.localdate()
+    task(farm_a, users["owner"], title="R", due_date=today, repeat=rule, repeat_until=today + timedelta(days=40))
+    c = login(users["owner"])
+    r = c.get("/f/farm-a/reminders/")
+    n = sum(1 for _, _, g in r.context["sections"] for _, ts in g for t in ts if t.title == "R")
+    r2 = c.get("/f/farm-a/planner/calendar/?view=agenda")
+    m = sum(1 for d in r2.context["days"] for e in d["entries"] if e["task"].title == "R")
+    assert n > 1 and m > 1
+    if rule == "daily":
+        assert n == 41 and m == 41

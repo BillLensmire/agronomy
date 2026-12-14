@@ -1,6 +1,7 @@
 """Phase 2 planner views over the same Task table: area Kanban boards, the All board, My tasks, the combined
 calendar (month / week / agenda), recurring regen templates and crop-window reminders."""
 import calendar as pycal
+import copy
 import re
 from datetime import date, timedelta
 
@@ -17,6 +18,7 @@ from accounts.permissions import farm_role
 from core.crud import Crud, FarmModelForm
 
 from . import services
+from .recurrence import occurrences
 from .models import AREA_COLORS, Anchor, Board, FarmTemplate, Task, TaskTemplate, areas_for, decorate
 
 DONE_DAYS = 14  # the Done column shows the last two weeks
@@ -184,6 +186,15 @@ def calendar_entries(farm, user, start, end, hidden=(), windows=False):
     days = {}
     for t in decorate(qs, farm):
         days.setdefault(t.due_date, []).append({"kind": "task", "task": t})
+    # later occurrences of open repeating tasks that have an end date (read-only previews, never saved)
+    repeating = (Task.objects.visible_to(farm, user).exclude(repeat="none").filter(completed=False, repeat_until__isnull=False,
+                                                           due_date__isnull=False, due_date__lt=end)
+                 .exclude(area__in=list(hidden)).select_related("bed"))
+    for t in decorate(repeating, farm):
+        for d in occurrences(t.due_date, t.repeat, min(t.repeat_until, end), start):
+            c = copy.copy(t)
+            c.due_date, c.projected = d, True
+            days.setdefault(d, []).append({"kind": "task", "task": c})
     if windows and "crops" not in hidden:
         crops = Crop.objects.visible_to(farm)
         planted = set(Planting.objects.for_farm(farm).filter(year__in={start.year, end.year})
