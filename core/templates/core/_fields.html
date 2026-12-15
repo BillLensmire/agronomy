@@ -2,6 +2,16 @@
 {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
 <div class="grid-fields">
 {% for field in form.visible_fields %}
+  {% if field.name == "notify_1h" or field.name == "notify_15m" %}{% elif field.name == "notify_2h" %}
+  <div class="field notify-row" style="grid-column: 1 / -1">
+    <label>Notify before</label>
+    <div class="row" style="gap:6px 22px">
+      <label class="row" style="gap:6px;font-weight:normal">{{ form.notify_2h }} 2 hours</label>
+      <label class="row" style="gap:6px;font-weight:normal">{{ form.notify_1h }} 1 hour</label>
+      <label class="row" style="gap:6px;font-weight:normal">{{ form.notify_15m }} 15 minutes</label>
+    </div>{{ form.notify_2h.errors }}{{ form.notify_1h.errors }}{{ form.notify_15m.errors }}
+  </div>
+  {% else %}
   <div class="field{% if field.field.widget.input_type == 'checkbox' %} check{% endif %}" {% if field.field.widget.attrs.rows or field.field.widget.allow_multiple_selected %}style="grid-column: 1 / -1"{% endif %}{% if field.field.show_if %} data-show-if="{{ field.field.show_if }}"{% endif %}>
     {% if field.field.widget.input_type == 'checkbox' %}
       <label>{{ field }} {{ field.label }}</label>
@@ -12,5 +22,6 @@
     {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
     {{ field.errors }}
   </div>
+  {% endif %}
 {% endfor %}
 </div>

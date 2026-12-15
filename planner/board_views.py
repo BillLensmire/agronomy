@@ -31,7 +31,7 @@ def _tasks(request):
 def _board_tasks(request):
     cutoff = timezone.now() - timedelta(days=DONE_DAYS)
     return (_tasks(request).filter(Q(completed=False) | Q(completed_at__gte=cutoff))
-            .select_related("bed", "assignee").order_by("due_date", "due_time", "priority", "sort", "created"))
+            .select_related("bed", "block", "assignee").order_by("due_date", "due_time", "priority", "sort", "created"))
 
 
 def _columns(tasks):
@@ -83,7 +83,7 @@ def all_board(request, farm):
 def my_tasks(request, farm):
     today = timezone.localdate()
     qs = (_tasks(request).filter(Q(assignee=request.user) | Q(assignee__isnull=True, owner=request.user))
-          .select_related("bed", "assignee"))
+          .select_related("bed", "block", "assignee"))
     show_done = request.GET.get("done") == "1"
     if not show_done:
         qs = qs.filter(completed=False)
@@ -182,14 +182,14 @@ def calendar_entries(farm, user, start, end, hidden=(), windows=False):
     """{date: [entry]} for the calendar. Entries are tasks (coloured by area) plus, optionally, crop windows."""
     from garden.models import Crop, Planting
     qs = (Task.objects.visible_to(farm, user).filter(due_date__gte=start, due_date__lte=end)
-          .exclude(area__in=list(hidden)).select_related("bed").order_by("due_time", "priority", "created"))
+          .exclude(area__in=list(hidden)).select_related("bed", "block").order_by("due_time", "priority", "created"))
     days = {}
     for t in decorate(qs, farm):
         days.setdefault(t.due_date, []).append({"kind": "task", "task": t})
     # later occurrences of open repeating tasks that have an end date (read-only previews, never saved)
     repeating = (Task.objects.visible_to(farm, user).exclude(repeat="none").filter(completed=False, repeat_until__isnull=False,
                                                            due_date__isnull=False, due_date__lt=end)
-                 .exclude(area__in=list(hidden)).select_related("bed"))
+                 .exclude(area__in=list(hidden)).select_related("bed", "block"))
     for t in decorate(repeating, farm):
         for d in occurrences(t.due_date, t.repeat, min(t.repeat_until, end), start):
             c = copy.copy(t)

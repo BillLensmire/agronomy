@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{% if seq %}Edit{% else %}New{% endif %} sequence · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>🔗 {% if seq %}Edit sequence{% else %}New sequence{% endif %}</h1></div>
+  <form method="post" class="stack-form" id="seq-form" data-located="{{ located|yesno:"1,0" }}">{% csrf_token %}
+    <div class="panel">
+      {% include "core/_fields.html" %}
+    </div>
+    <div class="panel">
+      <h3>Follow-up reminders</h3>
+      <p class="small muted">Each is counted from the reminder above it (the lead for the first). Hours need no time of their own; days and weeks do.</p>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}<div class="errorbox">{{ formset.non_form_errors }}</div>{% endif %}
+      <div id="steps">{% for f in formset %}{% include "planner/_sequence_step.html" with f=f %}{% endfor %}</div>
+      <button type="button" id="add-step" class="btn">＋ Add follower</button>
+      <template id="step-tpl">{% include "planner/_sequence_step.html" with f=formset.empty_form %}</template>
+    </div>
+    <div class="form-actions"><button class="primary big">Save</button><a href="{{ fb }}planner/sequences/">Cancel</a>
+      {% if seq %}<a class="danger-text" style="margin-left:auto" href="{{ fb }}planner/sequences/{{ seq.pk }}/delete/">Delete…</a>{% endif %}</div>
+  </form>
+</div>
+<script>
+(() => {
+  const box = document.getElementById("steps"), total = document.getElementById("id_steps-TOTAL_FORMS");
+  const rows = () => [...box.querySelectorAll(".step-row:not(.removed)")];
+  const located = document.getElementById("seq-form").dataset.located === "1";
+  const flagOf = (t) => t.form.elements[t.name.replace(/start_time$/, "sunrise").replace(/^lead_time$/, "lead_sunrise")];
+  const PICKS = [["8am", "08:00"], ["Noon", "12:00"], ["☀ ½ h before sunrise", "sunrise"], ["5pm", "17:00"]];
+  function paint(t) {
+    const sun = flagOf(t).value === "True";
+    t.parentNode.querySelectorAll("[data-pick]").forEach((b) => {
+      b.classList.toggle("primary", b.dataset.pick === "sunrise" ? sun : b.dataset.pick === t.value);
+    });
+    t.required = !sun && !t.disabled;
+    t.classList.toggle("sun-on", sun);
+  }
+  function picks(t) {
+    const bar = document.createElement("div");
+    bar.className = "row"; bar.style.cssText = "gap:4px;margin-top:4px";
+    PICKS.forEach(([label, v]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn small"; b.textContent = label; b.dataset.pick = v;
+      if (v === "sunrise" && !located) { b.disabled = true; b.title = "Set a ZIP code or location in Farm settings to use this"; }
+      b.addEventListener("click", () => {
+        const f = flagOf(t);
+        if (v === "sunrise") { f.value = "True"; t.value = ""; } else { f.value = "False"; t.value = v; }
+        paint(t);
+      });
+      bar.appendChild(b);
+    });
+    if (!located) {
+      const hint = document.createElement("div");
+      hint.className = "small muted"; hint.textContent = "Sunrise needs your ZIP code or location in Farm settings.";
+      bar.appendChild(hint);
+    }
+    t.insertAdjacentElement("afterend", bar);
+    t.addEventListener("input", () => { flagOf(t).value = "False"; paint(t); });
+    paint(t);
+  }
+  function sync(row) {
+    const hours = row.querySelector("[name$='-delta_unit']").value === "HOURS";
+    const t = row.querySelector("[name$='-start_time']"), cell = row.querySelector(".step-time");
+    cell.hidden = hours; t.disabled = hours;
+    row.querySelector("[data-hours-note]").textContent = hours ? "Auto-calculated from lead time" : "";
+    if (hours) { t.value = ""; flagOf(t).value = "False"; }
+    paint(t);
+  }
+  function refresh() {
+    const one = rows().length <= 1;
+    box.querySelectorAll(".step-remove").forEach((b) => (b.disabled = one));
+    rows().forEach((r, i, all) => {
+      r.querySelector(".step-up").disabled = i === 0;
+      r.querySelector(".step-down").disabled = i === all.length - 1;
+    });
+  }
+  function wire(row) {
+    picks(row.querySelector("[name$='-start_time']"));
+    row.querySelector("[name$='-delta_unit']").addEventListener("change", () => sync(row));
+    const move = (dir) => {
+      const all = rows(), i = all.indexOf(row), other = all[i + dir];
+      if (!other) return;
+      dir < 0 ? other.before(row) : other.after(row);
+      refresh();
+      row.querySelector(dir < 0 ? ".step-up" : ".step-down").focus();
+    };
+    row.querySelector(".step-up").addEventListener("click", () => move(-1));
+    row.querySelector(".step-down").addEventListener("click", () => move(1));
+    row.querySelector(".step-remove").addEventListener("click", () => {
+      if (rows().length <= 1) return;
+      const del = row.querySelector("[name$='-DELETE']");
+      if (del && row.querySelector("[name$='-id']")?.value) { del.checked = true; row.hidden = true; row.classList.add("removed"); }
+      else row.remove();
+      refresh();
+    });
+    sync(row);
+  }
+  // On save: record the order on screen in each row's hidden position, then number the rows 0..n-1 for Django.
+  // Saved rows keep the first numbers (Django needs them first); new rows follow. Rows can be added, removed and
+  // moved in any order, so this must not depend on the page order.
+  document.getElementById("seq-form").addEventListener("submit", () => {
+    const all = [...box.querySelectorAll(".step-row")];
+    all.forEach((row, i) => (row.querySelector("[name$='-position']").value = i));
+    const saved = (r) => !!r.querySelector("[name$='-id']")?.value;
+    [...all.filter(saved), ...all.filter((r) => !saved(r))].forEach((row, i) => {
+      row.querySelectorAll("[name],[id]").forEach((el) => {
+        ["name", "id"].forEach((a) => {
+          if (el.hasAttribute(a)) el.setAttribute(a, el.getAttribute(a).replace(/^(id_)?steps-\d+-/, `$1steps-${i}-`));
+        });
+      });
+    });
+    total.value = all.length;
+  });
+  picks(document.getElementById("id_lead_time"));
+  box.querySelectorAll(".step-row").forEach(wire);
+  document.getElementById("add-step").addEventListener("click", () => {
+    const html = document.getElementById("step-tpl").innerHTML.replaceAll("__prefix__", total.value);
+    box.insertAdjacentHTML("beforeend", html);
+    total.value = +total.value + 1;
+    wire(box.lastElementChild);
+    refresh();
+  });
+  refresh();
+})();
+</script>
+{% endblock %}

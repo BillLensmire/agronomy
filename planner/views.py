@@ -24,7 +24,7 @@ class TaskForm(FarmModelForm):
     class Meta:
         model = Task
         fields = ["title", "due_date", "due_time", "area", "secondary_areas", "visibility", "assignee", "priority",
-                  "repeat", "repeat_until", "bed", "notify_2h", "notify_1h", "notify_15m", "status", "location_url", "notes"]
+                  "repeat", "repeat_until", "bed", "block", "notify_2h", "notify_1h", "notify_15m", "status", "location_url", "notes"]
         widgets = {"area": forms.Select(choices=Area.choices), "notes": forms.Textarea(attrs={"rows": 4})}
         labels = {"status": "Board column"}
 
@@ -32,6 +32,12 @@ class TaskForm(FarmModelForm):
         super().__init__(*args, **kwargs)
         if self.farm:
             self.fields["area"].widget = forms.Select(choices=area_choices(self.farm))
+
+    def clean(self):
+        data = super().clean()
+        if data.get("bed") and data.get("block"):
+            self.add_error("block", "Pick a bed or a block, not both.")
+        return data
 
 
 def _tasks(request):
@@ -79,7 +85,7 @@ def _with_blank_days(groups, today):
 def reminder_list(request, farm):
     today = timezone.localdate()
     tomorrow = today + timedelta(days=1)
-    qs = _tasks(request).select_related("bed", "assignee")
+    qs = _tasks(request).select_related("bed", "block", "assignee")
     area = request.GET.get("area", "")
     if area:
         qs = qs.filter(area=area)

@@ -4,6 +4,8 @@ from datetime import date, datetime, timedelta
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -121,6 +123,8 @@ class Task(FarmScoped):
     notify_15m = models.BooleanField("Notify 15 minutes before", default=False)
     location_url = models.URLField(blank=True)
     bed = models.ForeignKey("garden.Bed", null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks")
+    block = models.ForeignKey("garden.Block", null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks",
+                              help_text="A whole block, instead of one bed")
     # Where an automatic task came from (a planting date, a batch becoming ready, …)
     source_type = models.ForeignKey(ContentType, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
     source_id = models.PositiveBigIntegerField(null=True, blank=True)
@@ -180,6 +184,8 @@ class Task(FarmScoped):
             return f"{base}garden/crops/calendar/"
         if isinstance(obj, FarmTemplate):
             return f"{base}planner/templates/"
+        if isinstance(obj, ReminderSequence):
+            return f"{base}planner/sequences/{obj.pk}/use/"
         if obj.__class__.__name__ == "SprayEvent":
             return f"{base}inputs/sprays/{obj.pk}/"
         if obj.__class__.__name__ == "InventoryItem":
@@ -321,3 +327,63 @@ class DigestLog(models.Model):
 
     class Meta:
         unique_together = [("farm", "user", "date")]
+
+
+class ReminderSequence(FarmScoped):
+    """A reusable chain of reminders: one lead plus followers offset forward by hours, days or weeks.
+    Using it on a start date creates one Task per step (see planner/sequences.py)."""
+    name = models.CharField(max_length=120)
+    area = models.CharField(max_length=10, default=Area.GENERAL)
+    notes = models.TextField(blank=True, help_text="Markdown, copied onto every reminder it creates")
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="+")
+    lead_title = models.CharField(max_length=200)
+    bed = models.ForeignKey("garden.Bed", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                            help_text="Every reminder in the sequence goes on this bed")
+    block = models.ForeignKey("garden.Block", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                              help_text="Or on this whole block")
+    lead_time = models.TimeField(null=True, blank=True)
+    lead_sunrise = models.BooleanField(default=False, help_text="Half an hour before sunrise on the day it is used")
+    notify_2h = models.BooleanField("Notify 2 hours before", default=False)
+    notify_1h = models.BooleanField("Notify 1 hour before", default=False)
+    notify_15m = models.BooleanField("Notify 15 minutes before", default=False)
+
+    class Meta:
+        ordering = ["name"]
+        unique_together = [("farm", "name")]
+
+    def __str__(self):
+        return self.name
+
+
+class SequenceStep(models.Model):
+    """A follower. Reach these only through their sequence (`seq.followers`), which is farm-scoped."""
+    class Unit(models.TextChoices):
+        HOURS = "HOURS", "Hours"
+        DAYS = "DAYS", "Days"
+        WEEKS = "WEEKS", "Weeks"
+
+    sequence = models.ForeignKey(ReminderSequence, on_delete=models.CASCADE, related_name="followers")
+    position = models.PositiveSmallIntegerField(default=0)
+    title = models.CharField(max_length=200)
+    delta_value = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    delta_unit = models.CharField(max_length=5, choices=Unit.choices, default=Unit.DAYS)
+    start_time = models.TimeField(null=True, blank=True, help_text="Required for days/weeks; hours are worked out from the lead")
+    sunrise = models.BooleanField(default=False, help_text="Half an hour before sunrise on that day, instead of a fixed time")
+    notify_2h = models.BooleanField("Notify 2 hours before", default=False)
+    notify_1h = models.BooleanField("Notify 1 hour before", default=False)
+    notify_15m = models.BooleanField("Notify 15 minutes before", default=False)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return f"{self.title} (+{self.delta_value} {self.delta_unit.lower()})"
+
+    def clean(self):
+        if self.delta_unit == self.Unit.HOURS:
+            self.start_time, self.sunrise = None, False
+        elif self.sunrise:
+            self.start_time = None
+        elif not self.start_time:
+            raise ValidationError({"start_time": "A time is needed for days and weeks."})

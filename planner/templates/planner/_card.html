@@ -4,7 +4,7 @@
     {% if show_area %}<span class="area" style="background:{{ t.area_color }}">{{ t.area_label }}</span>{% endif %}
     {% if t.due_date %}<span class="{% if t.is_overdue %}danger-text{% endif %}">📅 {{ t.due_date|date:"M j" }}{% if t.due_time %} {{ t.due_time|time:"g:i A" }}{% endif %}</span>{% endif %}
     {% if t.repeat_label %}<span class="pill">↻ {{ t.repeat_label }}</span>{% endif %}
-    {% if t.bed %}<span class="pill">🛏️ {{ t.bed.name }}</span>{% endif %}
+    {% if t.bed %}<span class="pill">🛏️ {{ t.bed.name }}</span>{% elif t.block %}<span class="pill">🟫 {{ t.block.name }}</span>{% endif %}
     {% if t.assignee %}<span class="pill">👤 {{ t.assignee.name }}</span>{% endif %}
     {% if t.visibility == 'private' %}<span class="pill">🔒</span>{% endif %}
     {% if t.secondary_areas %}<span class="pill">+ {{ t.secondary_areas }}</span>{% endif %}

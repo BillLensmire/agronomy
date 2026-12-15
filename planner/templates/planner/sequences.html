@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sequences · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page">{% include "planner/_subnav.html" %}
+  <div class="page-head"><h1>🔗 Reminder sequences</h1>
+    <div class="actions">{% if membership.can_edit %}<a class="btn primary" href="{{ fb }}planner/sequences/new/">＋ New sequence</a>{% endif %}</div></div>
+  <p class="muted">A sequence is a lead reminder plus follow-ups a number of hours, days or weeks later (e.g. spray, re-check 48 hours after, spray again in 2 weeks). Pick a start date and every reminder is created for you.</p>
+  <div class="table-wrap"><table class="plain">
+    <thead><tr><th>Sequence</th><th>Lead</th><th>Follow-ups</th><th></th></tr></thead>
+    {% for s in rows %}<tr>
+      <td><b>{{ s.name }}</b></td>
+      <td class="small">{{ s.lead_title }} · {% if s.lead_sunrise %}☀ ½ h before sunrise{% else %}{{ s.lead_time|time:"H:i" }} ({{ s.lead_time|time:"g:i A" }}){% endif %}</td>
+      <td class="small">{% for f in s.followers.all %}{{ f.title }} (+{{ f.delta_value }} {{ f.get_delta_unit_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td class="small">{% if membership.can_log %}<a class="btn small primary" href="{{ fb }}planner/sequences/{{ s.pk }}/use/">Use</a>{% endif %}
+        {% if membership.can_edit %}<a class="btn small" href="{{ fb }}planner/sequences/{{ s.pk }}/edit/">Edit</a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="4" class="muted">No sequences yet.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<div class="step-row panel" style="padding:10px 12px">
+  {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+  {% if f.non_field_errors %}<div class="errorbox">{{ f.non_field_errors }}</div>{% endif %}
+  <div class="row" style="align-items:flex-end">
+    <div class="field" style="flex:3 1 200px"><label>Title *</label>{{ f.title }}{{ f.title.errors }}</div>
+    <div class="field" style="flex:0 0 90px"><label>After *</label>{{ f.delta_value }}{{ f.delta_value.errors }}</div>
+    <div class="field" style="flex:0 0 110px"><label>Unit</label>{{ f.delta_unit }}</div>
+    <div class="field step-time" style="flex:0 0 120px"><label>Time *</label>{{ f.start_time }}{{ f.start_time.errors }}</div>
+    <div class="small muted" style="flex:1 1 140px" data-hours-note></div>
+    <div style="display:none">{{ f.DELETE }}</div>
+    <button type="button" class="btn step-up" title="Move up" aria-label="Move up">▲</button>
+    <button type="button" class="btn step-down" title="Move down" aria-label="Move down">▼</button>
+    <button type="button" class="btn step-remove" title="Remove this follower">✕ Remove</button>
+  </div>
+  <div class="row small" style="gap:14px;margin-top:6px">
+    <span class="muted">Notify:</span>
+    <label>{{ f.notify_2h }} 2 hours before</label><label>{{ f.notify_1h }} 1 hour before</label><label>{{ f.notify_15m }} 15 minutes before</label>
+  </div>
+</div>

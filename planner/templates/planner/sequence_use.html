@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Use {{ seq.name }} · {{ farm.name }}{% endblock %}
+{% block body %}
+<div class="page narrow">
+  <div class="page-head"><h1>🔗 {{ seq.name }}</h1></div>
+  <form method="post" class="stack-form panel">{% csrf_token %}
+    <div class="grid-fields">
+      {% for field in form.visible_fields %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+        {{ field }}{{ field.errors }}</div>{% endfor %}
+    </div>
+    <h3>Preview</h3>
+    <div id="seq-preview">{% include "planner/_sequence_preview.html" %}</div>
+    <div class="form-actions"><button class="primary big">Create reminders</button><a href="{{ fb }}planner/sequences/">Cancel</a></div>
+  </form>
+</div>
+<script>
+(() => {
+  const input = document.getElementById("id_base_date");
+  input.setAttribute("hx-get", "{{ fb }}planner/sequences/{{ seq.pk }}/preview/");
+  input.setAttribute("hx-trigger", "change, input");
+  input.setAttribute("hx-target", "#seq-preview");
+  input.setAttribute("name", "base_date");
+  if (window.htmx) htmx.process(input); else addEventListener("load", () => htmx.process(input));
+})();
+</script>
+{% endblock %}

@@ -1,6 +1,7 @@
 from django.urls import include, path
 
 from . import board_views as bv
+from . import sequence_views as sv
 from . import views
 
 planner_patterns = [
@@ -11,6 +12,12 @@ planner_patterns = [
     path("calendar/", bv.calendar_view, name="planner_calendar"),
     path("templates/", bv.templates, name="planner_templates"),
     path("templates/<int:pk>/subscribe/", bv.template_subscribe, name="template_subscribe"),
+    path("sequences/", sv.sequence_list, name="sequence_list"),
+    path("sequences/new/", sv.sequence_edit, name="sequence_new"),
+    path("sequences/<int:pk>/edit/", sv.sequence_edit, name="sequence_edit"),
+    path("sequences/<int:pk>/delete/", sv.sequence_delete, name="sequence_delete"),
+    path("sequences/<int:pk>/use/", sv.sequence_use, name="sequence_use"),
+    path("sequences/<int:pk>/preview/", sv.sequence_preview, name="sequence_preview"),
     path("cards/add/", bv.board_add, name="card_add"),
     path("cards/<int:pk>/move/", bv.move_card, name="card_move"),
     path("crop-windows/", bv.crop_windows, name="crop_windows"),

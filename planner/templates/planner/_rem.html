@@ -9,7 +9,7 @@
       {% if t.due_time %}<span>🕑 {{ t.due_time|time:"g:i A" }}</span>{% endif %}
       {% if t.repeat_label %}<span class="pill">↻ {{ t.repeat_label }}</span>{% endif %}
       {% if t.has_notifications %}<span class="alert-ico" title="Email alert set">⏰</span>{% endif %}
-      {% if t.bed %}<a class="pill" href="{{ fb }}garden/beds/{{ t.bed_id }}/">🛏️ {{ t.bed.name }}</a>{% endif %}
+      {% if t.bed %}<a class="pill" href="{{ fb }}garden/beds/{{ t.bed_id }}/">🛏️ {{ t.bed.name }}</a>{% elif t.block %}<span class="pill">🟫 {{ t.block.name }}</span>{% endif %}
       {% if t.visibility == 'private' %}<span class="pill">🔒 just me</span>{% endif %}
       {% if t.assignee %}<span class="pill">👤 {{ t.assignee.name }}</span>{% endif %}
       {% if t.source_type_id %}{% with u=t.source_url %}{% if u %}<a class="pill" href="{{ u }}">↗ source</a>{% endif %}{% endwith %}{% endif %}

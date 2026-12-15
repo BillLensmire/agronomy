@@ -9,6 +9,7 @@
     <a class="btn" href="{{ fb }}garden/log/">🌱 Quick Log</a>
     <a class="btn" href="{{ fb }}planner/calendar/">📅 Calendar</a>
     <a class="btn hide-sm" href="{{ fb }}planner/">🗂️ Boards</a>
+    <a class="btn" href="{{ fb }}planner/sequences/">🔗 Sequences</a>
     <label class="row small" style="gap:6px"><span class="switch"><input type="checkbox" {% if show_done %}checked{% endif %} onchange="const u=new URL(location);this.checked?u.searchParams.set('done','1'):u.searchParams.delete('done');location=u"><span class="slider"></span></span>Show Completed</label>
   </div>
 

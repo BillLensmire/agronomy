@@ -54,7 +54,7 @@ def _tz(farm):
 def digest_tasks(farm, user, today):
     """What a person sees in their digest: open tasks due by tomorrow that are theirs or nobody's."""
     qs = (Task.objects.visible_to(farm, user).filter(completed=False, due_date__lte=today + timedelta(days=1))
-          .filter(Q(assignee=user) | Q(assignee__isnull=True)).select_related("bed").order_by("due_date", "due_time"))
+          .filter(Q(assignee=user) | Q(assignee__isnull=True)).select_related("bed", "block").order_by("due_date", "due_time"))
     return decorate(qs, farm)
 
 

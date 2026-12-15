@@ -1,0 +1,6 @@
+{% if steps %}
+<table class="plain"><thead><tr><th>When</th><th>Reminder</th><th></th></tr></thead>
+{% for s in steps %}<tr><td>{{ s.due_date|date:"D M j, Y" }} · {{ s.due_time|time:"H:i" }} ({{ s.due_time|time:"g:i A" }}){% if s.sunrise %} ☀{% endif %}</td><td>{{ s.title }}{% if s.notify.0 or s.notify.1 or s.notify.2 %} 🔔{% endif %}</td><td class="small muted">{% if s.lead %}lead{% else %}{{ s.offset }}{% endif %}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">Pick a start date to see the dates.</p>{% endif %}
+{% if no_location %}<p class="small muted">Sunrise times are a 6:00 stand-in until you set a ZIP code or location in Farm settings.</p>{% endif %}
