@@ -40,7 +40,7 @@
     </section>
 
     <section class="panel">
-      <h2>👀 Recent observations</h2>
+      <h2>👀 Recent observations <a class="small" style="margin-left:auto" href="{{ fb }}garden/observations/">All observations →</a></h2>
       {% for o in recent_obs %}<div class="small"><a href="{{ fb }}garden/beds/{{ o.bed_id }}/">{{ o.bed.name }}</a> · {{ o.date|date:"M j" }} · {{ o.get_pyramid_level_display|truncatechars:30 }}{% if o.notes %} — {{ o.notes|truncatechars:60 }}{% endif %}</div>
       {% empty %}<p class="muted">None yet.</p>{% endfor %}
       <h2 style="margin-top:12px">🍬 Recent Brix</h2>
