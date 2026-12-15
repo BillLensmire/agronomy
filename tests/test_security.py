@@ -78,6 +78,7 @@ def test_browser_hardening_settings():
     assert settings.X_FRAME_OPTIONS == "DENY" and settings.SECURE_REFERRER_POLICY == "same-origin"
     assert settings.SECURE_CROSS_ORIGIN_OPENER_POLICY == "same-origin"
     assert settings.SESSION_COOKIE_AGE <= 60 * 60 * 24
+    assert settings.SESSION_SAVE_EVERY_REQUEST  # sliding idle timeout
 
 
 def test_hsts_never_preloads_or_includes_subdomains():
@@ -249,3 +250,15 @@ def test_the_public_dev_secret_key_is_refused_in_production():
     r = subprocess.run([sys.executable, "-c", "import regenagro.settings"], env=env, cwd=settings.BASE_DIR,
                        capture_output=True, text=True)
     assert r.returncode != 0 and "SECRET_KEY must be long and random" in r.stderr
+
+
+@pytest.mark.django_db
+def test_session_expiry_slides_with_activity(client):
+    from django.contrib.sessions.models import Session
+    from django.utils import timezone
+    from datetime import timedelta
+    client.force_login(User.objects.create_user("slide@x.test", "pw-12345-long-x"))
+    key = client.session.session_key
+    Session.objects.filter(session_key=key).update(expire_date=timezone.now() + timedelta(hours=1))
+    client.get("/accounts/profile/")
+    assert Session.objects.get(session_key=key).expire_date > timezone.now() + timedelta(hours=20)
