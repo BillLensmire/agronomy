@@ -12,7 +12,7 @@ The reminder list is the daily driver. It works like U-Pick Manager's list.
 * **New reminders default to Personal, visibility Just me.** Pick another area (or filter the list by one) to share with the farm.
 * **Just me** reminders are never shown to anyone else on the farm: not on the list, the boards or the calendar.
 * **21 days ahead:** the list always shows today and the next 20 days, empty or not, so you can type a quick reminder under any day.
-* **Alerts:** a phone notification and/or an email 2 h, 1 h or 15 min before a reminder that has a time.
+* **Alerts:** a phone notification and/or an email 2 h, 1 h or 15 min before a reminder that has a time. The phone notification shows the reminder's notes (if any) plus the time, bed and farm, so you can often read it without opening the app.
   Choose the channels on your profile page (see [Phone app & notifications](/help/app/)).
 * **Import .ics:** drop a calendar file (from Google/Apple/Outlook) onto the list. Repeats are kept, and
   importing the same file twice doesn't duplicate anything.

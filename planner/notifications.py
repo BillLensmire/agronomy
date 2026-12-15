@@ -46,7 +46,10 @@ def send(n: TaskNotification) -> bool:
     path = f"{t.farm.base_url}reminders/{t.pk}/edit/"
     body = (f"Reminder: {t.title}\nDue: {when:%a %b %-d, %Y at %-I:%M %p}\nFarm: {t.farm.name}\n"
             + (f"\n{t.notes}\n" if t.notes else ""))
-    push_body = f"{when:%-I:%M %p}" + (f" · bed {t.bed.name}" if t.bed_id else "") + f" · {t.farm.name}"
+    details = f"{when:%-I:%M %p}" + (f" · bed {t.bed.name}" if t.bed_id else "") + f" · {t.farm.name}"
+    # Lead with the reminder's own text, like a message preview; the phone cuts it to fit.
+    note = " ".join((t.notes or "").split())
+    push_body = f"{note[:160]}{'…' if len(note) > 160 else ''}\n{details}" if note else details
     try:
         notify_user(n.user, f"⏰ {t.title}", push_body, path, tag=f"task-{t.pk}",
                     email_subject=f"⏰ {t.title} ({n.get_kind_display()})", email_body=body, urgency="high")
