@@ -11,4 +11,22 @@
       {% if t %}<a class="danger-text" style="margin-left:auto" href="{{ fb }}reminders/{{ t.pk }}/delete/">Delete…</a>{% endif %}</div>
   </form>
 </div>
+<script>
+(() => {
+  const t = document.getElementById("id_due_time");
+  if (!t) return;
+  const bar = document.createElement("div");
+  bar.className = "row"; bar.style.cssText = "gap:4px;margin-top:4px";
+  const paint = () => bar.querySelectorAll("[data-pick]").forEach((b) => b.classList.toggle("primary", b.dataset.pick === t.value.slice(0, 5)));
+  [["8am", "08:00"], ["Noon", "12:00"], ["5pm", "17:00"]].forEach(([label, v]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn small"; b.textContent = label; b.dataset.pick = v;
+    b.addEventListener("click", () => { t.value = v; paint(); });
+    bar.appendChild(b);
+  });
+  t.insertAdjacentElement("afterend", bar);
+  t.addEventListener("input", paint);
+  paint();
+})();
+</script>
 {% endblock %}
