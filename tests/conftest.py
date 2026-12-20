@@ -25,7 +25,7 @@ def farm_b(db):
 
 
 def _user(email, farm=None, role=None, **extra):
-    u = User.objects.create_user(email, "pw-12345!", **extra)
+    u = User.objects.create_user(email, None, username=email.replace("@", "_"), **extra)
     if farm:
         Membership.objects.create(user=u, farm=farm, role=role)
     return u

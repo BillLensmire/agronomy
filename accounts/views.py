@@ -3,22 +3,30 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.core import signing
+from django.core.mail import send_mail
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from . import invites
-from .forms import AcceptInviteForm, FarmForm, InviteForm, NewFarmForm, ProfileForm
+from . import invites, loginlinks
+from .forms import (AcceptInviteForm, ChooseUsernameForm, EmailChangeForm, FarmForm, InviteForm, LoginRequestForm,
+                    NewFarmForm, ProfileForm)
 from .models import Farm, Invitation, InvitationEvent, Membership, PushSubscription, Role, User
 from .permissions import farm_role
+
+
+BACKEND = "accounts.throttle.ThrottledModelBackend"
 
 
 @login_required
 def home(request):
     """Go to the last farm used; otherwise list farms."""
+    if not request.user.username:
+        return redirect("/accounts/username/")
     farms = my_farms(request.user)
     last = request.user.last_farm
     # App-icon shortcuts (PWA manifest) land on a page of the last farm used.
@@ -194,15 +202,118 @@ def accept_invite(request, token):
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
-                invites.accept(inv, User.objects.create_user(inv.email, form.cleaned_data["password1"],
-                                                             display_name=form.cleaned_data["display_name"]))
-                user = User.objects.get(email=inv.email)
+                user = User.objects.create_user(inv.email, None, username=form.cleaned_data["username"],
+                                                display_name=form.cleaned_data["display_name"])
+                invites.accept(inv, user)
         except invites.AlreadyUsed:
             return render(request, "accounts/invite_invalid.html", {"inv": inv}, status=410)
-        login(request, user, backend="accounts.throttle.ThrottledModelBackend")
+        except IntegrityError:  # the username (or email) was taken a moment ago
+            form.add_error("username", "That username is taken. Please choose another.")
+            return render(request, "accounts/accept_invite.html", {"inv": inv, "form": form})
+        login(request, user, backend=BACKEND)
         messages.success(request, f"Welcome to {inv.farm.name}!")
         return redirect(inv.farm.base_url)
     return render(request, "accounts/accept_invite.html", {"inv": inv, "form": form})
+
+
+def login_request(request):
+    """Ask for a sign-in link by username. The answer is the same whether or not the username exists."""
+    next_url = loginlinks.safe_next(request, request.POST.get("next") or request.GET.get("next", ""))
+    if request.user.is_authenticated and request.method == "GET":
+        return redirect(next_url or "/")
+    form = LoginRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        loginlinks.request_link(form.cleaned_data["username"], request, next_url)
+        return render(request, "accounts/message.html", {
+            "title": "Check your email",
+            "text": "If that username exists, a sign-in link is on its way to the email address on the account. "
+                    "It works once and expires in 15 minutes."})
+    return render(request, "accounts/login.html", {"form": form, "next": next_url})
+
+
+def signin(request, token):
+    """The emailed link. GET only shows a button (mail scanners open links); the POST uses the link up."""
+    next_url = loginlinks.safe_next(request, request.POST.get("next") or request.GET.get("next", ""))
+    if request.method == "POST":
+        user = loginlinks.consume(token)
+        if user is None:
+            return render(request, "accounts/link_invalid.html", status=410)
+        login(request, user, backend=BACKEND)
+        if not user.username:
+            return redirect("/accounts/username/")
+        return redirect(next_url or "/")
+    if not loginlinks.is_valid(token):
+        return render(request, "accounts/link_invalid.html", status=410)
+    return render(request, "accounts/signin_confirm.html", {"next": next_url})
+
+
+@login_required
+def choose_username(request):
+    """Accounts made before usernames existed pick one here, once, right after their first link sign-in."""
+    if request.user.username:
+        return redirect("/")
+    form = ChooseUsernameForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        request.user.username = form.cleaned_data["username"]
+        try:
+            request.user.save(update_fields=["username"])
+        except IntegrityError:
+            request.user.username = None
+            form.add_error("username", "That username is taken. Please choose another.")
+        else:
+            messages.success(request, f"Your username is {request.user.username}. Use it to sign in next time.")
+            return redirect("/")
+    return render(request, "accounts/form_page.html", {
+        "form": form, "title": "Choose your username",
+        "intro": "You'll sign in with this username; we email a one-time link to your address. It can't be changed later."})
+
+
+EMAIL_SALT = "accounts.email-change"
+EMAIL_MAX_AGE = 60 * 60
+
+
+@login_required
+@require_POST
+def email_change(request):
+    """Step 1: a confirmation link goes to the NEW address. The email changes only when it is opened."""
+    form = EmailChangeForm(request.POST, user=request.user)
+    if form.is_valid():
+        new = form.cleaned_data["email"]
+        token = signing.dumps({"uid": request.user.pk, "email": new}, salt=EMAIL_SALT)
+        try:
+            send_mail("Confirm your new RegenAgro email",
+                      f"Open this link while signed in to RegenAgro to use this address for your account "
+                      f"(valid for one hour):\n{settings.SITE_URL}/accounts/email/confirm/{token}/\n",
+                      settings.DEFAULT_FROM_EMAIL, [new], fail_silently=False)
+            messages.success(request, f"A confirmation link was sent to {new}. Your email changes when you open it.")
+        except Exception:
+            messages.error(request, "The confirmation email could not be sent. Try again later.")
+    else:
+        messages.error(request, " ".join(e for errs in form.errors.values() for e in errs))
+    return redirect("/accounts/profile/")
+
+
+@login_required
+def email_confirm(request, token):
+    """Step 2: the signed link, opened by the signed-in owner of the account."""
+    try:
+        data = signing.loads(token, salt=EMAIL_SALT, max_age=EMAIL_MAX_AGE)
+    except signing.BadSignature:
+        return render(request, "accounts/message.html", {"title": "Link not valid", "text": "This link has expired or is not valid. "
+                      "Ask for a new one from your profile.", "link": "/accounts/profile/"}, status=410)
+    if data.get("uid") != request.user.pk:
+        raise PermissionDenied("This link belongs to another account.")
+    new = data["email"]
+    if request.method == "POST":
+        if User.objects.filter(email__iexact=new).exclude(pk=request.user.pk).exists():
+            messages.error(request, "That address now belongs to another account.")
+        else:
+            request.user.email = new
+            request.user.save(update_fields=["email"])
+            messages.success(request, f"Your email is now {new}.")
+        return redirect("/accounts/profile/")
+    return render(request, "accounts/message.html", {"title": "Confirm your new email", "text": f"Use {new} for your account?",
+                                                      "post_button": "Yes, change my email"})
 
 
 @login_required
@@ -215,7 +326,8 @@ def profile(request):
     from core import notify, webpush
     return render(request, "accounts/profile.html", {
         "form": form, "farms": my_farms(request.user),
-        "memberships": Membership.objects.filter(user=request.user).select_related("farm"), "vapid_key": webpush.vapid().public_key_b64,
+        "memberships": Membership.objects.filter(user=request.user).select_related("farm"),
+        "email_form": EmailChangeForm(user=request.user), "vapid_key": webpush.vapid().public_key_b64,
         "devices": request.user.push_subscriptions.all(), "email_on": notify.email_configured()})
 
 

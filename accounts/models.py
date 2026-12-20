@@ -1,8 +1,10 @@
 import hashlib
+import re
 import secrets
 from datetime import timedelta
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
@@ -10,30 +12,58 @@ from django.utils.text import slugify
 from core import crypto
 
 
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{2,29}$")
+RESERVED_USERNAMES = {"admin", "administrator", "root", "support", "system", "staff", "regenagro", "claude", "agronomist",
+                      "noreply", "postmaster", "webmaster", "anonymous", "null", "none"}
+
+
+def normalize_username(value) -> str:
+    return (value or "").strip().lower()
+
+
+def validate_username(value):
+    """Rules for a username (case-insensitive; stored lowercase). Uniqueness is checked by the caller/form."""
+    value = normalize_username(value)
+    if not USERNAME_RE.match(value):
+        raise ValidationError("Use 3 to 30 letters, digits, dots, dashes or underscores, starting with a letter or digit.")
+    if value in RESERVED_USERNAMES:
+        raise ValidationError("That username is reserved.")
+
+
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
-    def _create(self, email, password, **extra):
+    def _create(self, email, password, username=None, **extra):
         if not email:
             raise ValueError("Email is required")
         email = self.normalize_email(email).lower()
-        user = self.model(email=email, username=email, **extra)
-        user.set_password(password)
+        user = self.model(email=email, username=normalize_username(username) or None, **extra)
+        user.set_password(password)  # None makes an unusable password: people sign in with an emailed link
         user.save(using=self._db)
         return user
 
-    def create_user(self, email, password=None, **extra):
+    def create_user(self, email, password=None, username=None, **extra):
         extra.setdefault("is_staff", False)
         extra.setdefault("is_superuser", False)
-        return self._create(email, password, **extra)
+        return self._create(email, password, username, **extra)
 
-    def create_superuser(self, email, password=None, **extra):
+    def create_superuser(self, username=None, email=None, password=None, **extra):
+        """Called by `createsuperuser` (username, email, password): the superuser keeps a password for /admin/."""
         extra.update(is_staff=True, is_superuser=True, is_core_curator=True)
-        return self._create(email, password, **extra)
+        return self._create(email, password, username, **extra)
+
+    def get_by_natural_key(self, username):
+        return self.get(username=normalize_username(username))
 
 
 class User(AbstractUser):
-    """Signs in with email. Core Curators edit the shared Core Library; superusers manage farms."""
+    """Signs in with a username and an emailed link. Core Curators edit the shared Core Library; superusers manage farms.
+
+    `username` is chosen once (when accepting an invitation, or at first sign-in for older accounts) and not changed
+    by the person afterwards. It is stored lowercase, so it is unique regardless of case. NULL until chosen.
+    """
+    username = models.CharField(max_length=30, unique=True, null=True, blank=True, validators=[validate_username],
+                                help_text="3 to 30 letters, digits, dots, dashes or underscores. Cannot be changed later.")
     email = models.EmailField(unique=True)
     display_name = models.CharField(max_length=120, blank=True)
     is_core_curator = models.BooleanField(default=False, help_text="May edit the shared Core Library.")
@@ -42,16 +72,20 @@ class User(AbstractUser):
     alert_push = models.BooleanField("Reminder alerts on my phone (push)", default=True,
                                      help_text="Needs notifications turned on in the app on each phone or computer.")
 
-    USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
+    USERNAME_FIELD = "username"
+    REQUIRED_FIELDS = ["email"]
     objects = UserManager()
 
     def __str__(self):
-        return self.display_name or self.email
+        return self.display_name or self.username or self.email
+
+    def save(self, *args, **kwargs):
+        self.username = normalize_username(self.username) or None
+        super().save(*args, **kwargs)
 
     @property
     def name(self):
-        return self.display_name or self.first_name or self.email.split("@")[0]
+        return self.display_name or self.first_name or self.username or self.email.split("@")[0]
 
     def can_curate(self):
         return self.is_core_curator or self.is_superuser
@@ -284,3 +318,28 @@ class LoginFailure(models.Model):
     username = models.CharField(max_length=254, db_index=True)
     ip = models.GenericIPAddressField(null=True, blank=True)
     timestamp = models.DateTimeField(default=timezone.now, db_index=True)
+
+
+def _link_expiry():
+    return timezone.now() + timedelta(minutes=15)
+
+
+class LoginLink(models.Model):
+    """A single-use sign-in link emailed to a user. Only the SHA-256 of the token is stored (STANDARD.md B.1)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="login_links")
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    created = models.DateTimeField(default=timezone.now, db_index=True)
+    expires = models.DateTimeField(default=_link_expiry)
+    used_at = models.DateTimeField(null=True, blank=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+
+    @staticmethod
+    def hash_token(token: str) -> str:
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    @classmethod
+    def issue(cls, user, ip=None):
+        """Make a link for `user`, killing any older unused ones. Returns (link, raw_token)."""
+        cls.objects.filter(user=user, used_at=None, expires__gt=timezone.now()).update(expires=timezone.now())
+        raw = _token()
+        return cls.objects.create(user=user, token_hash=cls.hash_token(raw), ip=ip), raw

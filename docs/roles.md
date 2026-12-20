@@ -8,7 +8,7 @@
 | **Owner** | + farm settings (frost dates, Anthropic API key) and members. |
 | **Core Curator** (site-wide) | Edit Core Library items, recipes, materials, tank mixes and crops; review suggestions. |
 
-* **Invite-only.** Owners invite people by email from *Members*. The link is valid for 14 days.
+* **Invite-only.** Owners invite people by email from *Members*. The link is valid for 14 days. The person chooses a unique **username** when they accept; after that they sign in by typing the username and opening the one-time link we email them (valid 15 minutes). There are no passwords.
 * Every farm's records are private to that farm. Only Core content is shared.
 * **Suggest to Core:** if a library item, recipe or tank mix would help everyone, a manager can suggest it, and a curator reviews it.
 * **Curators** publish farm recipes, tank mixes, materials and crops to Core (see *Managing Core content*).

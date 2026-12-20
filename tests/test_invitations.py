@@ -23,7 +23,7 @@ def actions(inv):
 
 
 def test_creating_a_farm_sends_no_email(client, db):
-    admin = User.objects.create_superuser("admin@site.test", "pw-12345!")
+    admin = User.objects.create_superuser(username="siteadmin", email="admin@site.test", password="pw-12345!")
     client.force_login(admin)
     r = client.post("/accounts/farms/new/", {"name": "Green Acres"})
     farm = Farm.objects.get(name="Green Acres")
@@ -110,7 +110,7 @@ def test_accepting_is_logged(client, users, farm_a):
     inv, _ = invites.create(farm_a, "join@x.test", Role.HELPER, users["owner"])
     invites.send(inv, users["owner"])
     client.post(f"/accounts/invite/{link_token(mail.outbox[-1])}/", {
-        "display_name": "Jo", "password1": "Long-pass-987!", "password2": "Long-pass-987!"})
+        "display_name": "Jo", "username": "joiner"})
     inv.refresh_from_db()
     assert inv.status == "accepted" and actions(inv)[-1] == "accepted"
     assert Membership.objects.get(user__email="join@x.test", farm=farm_a).role == Role.HELPER
@@ -143,10 +143,10 @@ def test_invitation_works_once(client, users, farm_a):
     inv, _ = invites.create(farm_a, "single@x.test", Role.HELPER, users["owner"])
     invites.send(inv, users["owner"])
     url = f"/accounts/invite/{link_token(mail.outbox[-1])}/"
-    body = {"display_name": "Jo", "password1": "Long-pass-987!", "password2": "Long-pass-987!"}
+    body = {"display_name": "Jo", "username": "single"}
     assert client.post(url, body).status_code == 302
     client.logout()
-    assert client.post(url, {**body, "display_name": "Evil"}).status_code == 410
+    assert client.post(url, {**body, "username": "evil"}).status_code == 410
     assert User.objects.filter(email="single@x.test").count() == 1
 
 

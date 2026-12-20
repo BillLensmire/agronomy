@@ -2,30 +2,14 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
-from .throttle import ThrottledAuthenticationForm
 
 urlpatterns = [
-    path("login/", auth_views.LoginView.as_view(template_name="accounts/login.html", authentication_form=ThrottledAuthenticationForm), name="login"),
+    path("login/", views.login_request, name="login"),
+    path("signin/<str:token>/", views.signin, name="signin"),
+    path("username/", views.choose_username, name="choose_username"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
-    path("password/change/", auth_views.PasswordChangeView.as_view(
-        template_name="accounts/form_page.html", success_url="/accounts/profile/",
-        extra_context={"title": "Change password"}), name="password_change"),
-    path("password/reset/", auth_views.PasswordResetView.as_view(
-        template_name="accounts/form_page.html", email_template_name="accounts/password_reset_email.txt",
-        extra_context={"title": "Reset your password",
-                       "intro": "Enter your email; we'll send a link to choose a new password."}),
-         name="password_reset"),
-    path("password/reset/sent/", auth_views.PasswordResetDoneView.as_view(
-        template_name="accounts/message.html",
-        extra_context={"title": "Check your email", "text": "If that address has an account, a reset link is on its way."}),
-         name="password_reset_done"),
-    path("password/reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
-        template_name="accounts/form_page.html", extra_context={"title": "Choose a new password"}),
-         name="password_reset_confirm"),
-    path("password/reset/done/", auth_views.PasswordResetCompleteView.as_view(
-        template_name="accounts/message.html",
-        extra_context={"title": "Password changed", "text": "You can sign in now.", "link": "/accounts/login/"}),
-         name="password_reset_complete"),
+    path("email/change/", views.email_change, name="email_change"),
+    path("email/confirm/<str:token>/", views.email_confirm, name="email_confirm"),
     path("invite/<str:token>/", views.accept_invite, name="accept_invite"),
     path("profile/", views.profile, name="profile"),
     path("push/subscribe/", views.push_subscribe, name="push_subscribe"),

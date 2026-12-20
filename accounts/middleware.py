@@ -25,6 +25,8 @@ class FarmMiddleware:
         if m:
             if not request.user.is_authenticated:
                 return redirect(f"/accounts/login/?next={request.path}")
+            if not request.user.username:  # an account from before usernames: pick one first
+                return redirect("/accounts/username/")
             farm = Farm.objects.filter(slug=m.group("slug")).first()
             if farm is None:
                 raise Http404("No such farm")

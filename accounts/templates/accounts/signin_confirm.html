@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block topbar %}{% endblock %}
+{% block body %}
+<div class="auth-box">
+  <h1>🌱 Sign in to RegenAgro</h1>
+  <form method="post" class="stack-form">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="primary big" type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}

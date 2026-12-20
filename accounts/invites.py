@@ -48,7 +48,8 @@ def send(inv: Invitation, by=None) -> bool:
         send_mail(
             f"You're invited to {inv.farm.name} on RegenAgro",
             f"{who} invited you to join {inv.farm.name} as {inv.get_role_display()}.\n\n"
-            f"Accept the invitation and set your password here (valid until {expires:%B %-d}):\n"
+            f"Accept the invitation and choose your username here (valid until {expires:%B %-d}).\n"
+            f"After that you sign in with your username: we email you a one-time link each time.\n"
             f"{inv.accept_url()}\n",
             settings.DEFAULT_FROM_EMAIL, [inv.email], fail_silently=False)
     except Exception as e:  # SMTP refusals, timeouts, bad config: record them, don't break the page

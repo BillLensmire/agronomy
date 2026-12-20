@@ -29,10 +29,10 @@ unattended-upgrades), creates the database role with a random password, copies t
 
 Then:
 ```bash
-sudo -u www-data sh -c 'cd /var/www/regenagro && venv/bin/python manage.py createsuperuser'
+sudo -u www-data sh -c 'cd /var/www/regenagro && venv/bin/python manage.py createsuperuser'   # asks username, email, password
 sudo -u www-data sh -c 'cd /var/www/regenagro && venv/bin/python manage.py seed_core'
 ```
-Open `https://garden.firedotsoftware.com`, sign in, and create your farm under **My farms → New farm**.
+Open `https://garden.firedotsoftware.com`, type your username and open the link emailed to you (needs SMTP, below; the password is only for `/admin/`), and create your farm under **My farms → New farm**.
 Then invite people from the farm's **Users** page.
 
 Options (set on the command line): `SKIP_SSL=1` (plain HTTP while DNS is not ready), `SKIP_FIREWALL=1`,
@@ -52,7 +52,7 @@ Options (set on the command line): `SKIP_SSL=1` (plain HTTP while DNS is not rea
 **Keep `FIELD_ENCRYPTION_KEY` safe** (in a password manager). Without it, stored Anthropic API keys cannot be decrypted.
 
 ## 3. Email
-Invitations, password resets and reminder alerts need SMTP. A free tier of Brevo, Postmark or Mailgun is enough.
+Invitations, sign-in links and reminder alerts need SMTP. If a pre-existing account has no username yet, run `manage.py send_login_link <email>` once; it picks its username after opening the link. A free tier of Brevo, Postmark or Mailgun is enough.
 Verify the sending domain (SPF/DKIM DNS records) so mail isn't marked as spam. In `.env` set `EMAIL_HOST`,
 `EMAIL_PORT=465`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_SSL=True` (port 587 with
 `EMAIL_USE_TLS=1` also works), then `sudo systemctl restart regenagro regenagro-worker`.
@@ -91,8 +91,8 @@ service files and restarts both services. For planned downtime use `sudo ./deplo
 The rules the install applies, and how to check them:
 
 * **App**: `DEBUG` off, no default secret key, hosts and origins from `.env`, HTTPS-only cookies and HSTS (one year,
-  no preload, no subdomains), 12-character passwords, lockout after 5 failed sign-ins in 15 minutes (per email
-  address, including `/admin/`), invitation links stored only as hashes, an activity log (**📜** on the farm page, owners only).
+  no preload, no subdomains), passwordless sign-in by single-use emailed link (15 minutes, 5 requests per hour per user), and for the superuser
+  12-character passwords with lockout after 5 failed `/admin/` sign-ins in 15 minutes, invitation links stored only as hashes, an activity log (**📜** on the farm page, owners only).
 * **nginx**: version hidden, security headers, throttled sign-in (5/min per address), site-wide rate limit, unknown
   host names and bare-IP requests dropped.
 * **Services**: gunicorn and the worker run as `www-data` in a systemd sandbox. The only writable folder is `/var/lib/regenagro`.

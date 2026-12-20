@@ -1,7 +1,6 @@
 from django import forms
-from django.contrib.auth.password_validation import validate_password
 
-from .models import Farm, Role, User
+from .models import Farm, Role, User, normalize_username, validate_username
 
 
 class FarmForm(forms.ModelForm):
@@ -48,21 +47,52 @@ class InviteForm(forms.Form):
                                   help_text="Untick to only create the link; you can send it (or copy it) later.")
 
 
+def _clean_free_username(value):
+    value = normalize_username(value)
+    validate_username(value)
+    if User.objects.filter(username=value).exists():
+        raise forms.ValidationError("That username is taken. Please choose another.")
+    return value
+
+
+class LoginRequestForm(forms.Form):
+    username = forms.CharField(max_length=254, label="Username")
+
+
 class AcceptInviteForm(forms.Form):
     display_name = forms.CharField(max_length=120, label="Your name")
-    password1 = forms.CharField(widget=forms.PasswordInput, label="Password")
-    password2 = forms.CharField(widget=forms.PasswordInput, label="Password again")
+    username = forms.CharField(max_length=30, label="Choose a username",
+                               help_text="3 to 30 letters, digits, dots, dashes or underscores. You sign in with it, "
+                                         "and can't change it later.")
 
-    def clean(self):
-        data = super().clean()
-        if data.get("password1") != data.get("password2"):
-            raise forms.ValidationError("The two passwords differ.")
-        if data.get("password1"):
-            validate_password(data["password1"])
-        return data
+    def clean_username(self):
+        return _clean_free_username(self.cleaned_data["username"])
+
+
+class ChooseUsernameForm(forms.Form):
+    username = forms.CharField(max_length=30, label="Choose a username",
+                               help_text="3 to 30 letters, digits, dots, dashes or underscores. You sign in with it, "
+                                         "and can't change it later.")
+
+    def clean_username(self):
+        return _clean_free_username(self.cleaned_data["username"])
+
+
+class EmailChangeForm(forms.Form):
+    email = forms.EmailField(label="New email address")
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("That address belongs to another account.")
+        return email
 
 
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ["display_name", "email", "alert_push", "alert_email"]
+        fields = ["display_name", "alert_push", "alert_email"]

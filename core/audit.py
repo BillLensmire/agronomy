@@ -17,7 +17,7 @@ from django.db.models.signals import post_delete, post_save, pre_save
 PROJECT_APPS = ["core", "accounts", "library", "garden", "inputs", "planner", "environment",
                 "agronomist", "knowledge", "trials", "alerts"]
 EXCLUDE = {
-    "core.auditlog", "core.job", "accounts.loginfailure", "accounts.pushsubscription", "accounts.invitationevent",
+    "core.auditlog", "core.job", "accounts.loginfailure", "accounts.pushsubscription", "accounts.invitationevent", "accounts.loginlink",
     "environment.sensorreading", "environment.weatherdaily", "agronomist.aiusage", "agronomist.chatmessage",
     "library.chunk", "planner.tasknotification", "planner.digestlog", "alerts.alert", "knowledge.extractionrun",
 }

@@ -7,7 +7,7 @@
   <div class="table-wrap"><table class="plain">
     <thead><tr><th>Person</th><th>Role</th><th>Joined</th><th>Last sign-in</th><th></th></tr></thead>
     {% for m in members %}
-    <tr><td>{{ m.user.name }}{% if m.user == user %} <span class="chip">you</span>{% endif %} <span class="muted small">{{ m.user.email }}</span></td>
+    <tr><td>{{ m.user.name }}{% if m.user == user %} <span class="chip">you</span>{% endif %} <span class="muted small">{% if m.user.username %}@{{ m.user.username }} · {% endif %}{{ m.user.email }}</span></td>
       <td><form method="post" action="{{ fb }}members/{{ m.pk }}/" class="row">{% csrf_token %}<input type="hidden" name="action" value="role">
         <select name="role" onchange="this.form.submit()" aria-label="Role of {{ m.user.email }}">{% for v, l in roles %}<option value="{{ v }}" {% if m.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></td>
       <td class="small muted">{{ m.created|date:"M j, Y" }}</td>

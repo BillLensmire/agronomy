@@ -13,9 +13,8 @@ User = get_user_model()
 
 # B.3: URLs an anonymous visitor may open. Keep this short; each entry says why.
 PUBLIC = {
-    "login": "the sign-in page",
-    "password_reset": "start a password reset", "password_reset_done": "reset: confirmation page",
-    "password_reset_confirm": "reset: emailed link (token checked)", "password_reset_complete": "reset: done page",
+    "login": "the sign-in page (asks for a link by username; same answer for any username)",
+    "signin": "emailed sign-in link (single-use token, hashed; GET only shows a button)",
     "accept_invite": "invitation link (single-use token, hashed)",
     "manifest": "PWA manifest", "service_worker": "PWA service worker", "offline": "PWA offline page",
     "help": "user documentation", "help_page": "user documentation",
@@ -67,7 +66,7 @@ def test_public_entries_are_all_real_url_names():
 
 def test_logout_needs_post(client, db):
     """B.6."""
-    client.force_login(User.objects.create_user("u@x.test", "pw-12345-long-x"))
+    client.force_login(User.objects.create_user("u@x.test", None, username="uuser"))
     assert client.get("/accounts/logout/").status_code == 405
 
 
@@ -95,26 +94,25 @@ def test_password_validators_and_hosts():
     assert "*" not in settings.ALLOWED_HOSTS and "*" not in settings.CSRF_TRUSTED_ORIGINS
 
 
-# ---- B.2: lockout ------------------------------------------------------------------------------------------
-def test_lockout_after_repeated_failures_even_for_the_right_password(client, db):
-    User.objects.create_user("lock@x.test", "Right-pass-12345!")
+# ---- B.2: lockout (password sign-in remains only for the superuser at /admin/) ------------------------------
+def test_admin_password_lockout_even_for_the_right_password(client, db):
+    User.objects.create_superuser(username="boss", email="boss@x.test", password="Right-pass-12345!")
     for _ in range(settings.LOGIN_MAX_FAILURES):
-        client.post("/accounts/login/", {"username": "lock@x.test", "password": "wrong"})
-    r = client.post("/accounts/login/", {"username": "lock@x.test", "password": "Right-pass-12345!"})
-    assert r.status_code == 200 and "Too many failed" in r.content.decode()
+        client.post("/admin/login/", {"username": "boss", "password": "wrong"})
+    client.post("/admin/login/", {"username": "boss", "password": "Right-pass-12345!"})
     assert "_auth_user_id" not in client.session
 
 
-def test_lockout_covers_the_admin_login_and_unknown_users(client, db):
-    User.objects.create_superuser("boss@x.test", "Right-pass-12345!")
-    for _ in range(settings.LOGIN_MAX_FAILURES):
-        client.post("/admin/login/", {"username": "boss@x.test", "password": "wrong"})
-    client.post("/admin/login/", {"username": "boss@x.test", "password": "Right-pass-12345!"})
-    assert "_auth_user_id" not in client.session
-    for _ in range(settings.LOGIN_MAX_FAILURES + 2):  # unknown usernames are counted the same way
-        client.post("/accounts/login/", {"username": "ghost@x.test", "password": "x"})
-    r = client.post("/accounts/login/", {"username": "ghost@x.test", "password": "x"})
-    assert "Too many failed" in r.content.decode()
+def test_admin_password_login_works_by_username(client, db):
+    User.objects.create_superuser(username="boss", email="boss@x.test", password="Right-pass-12345!")
+    client.post("/admin/login/", {"username": "Boss", "password": "Right-pass-12345!"})
+    assert "_auth_user_id" in client.session
+
+
+def test_the_sign_in_page_takes_no_password(client, db):
+    User.objects.create_user("pw@x.test", "Right-pass-12345!", username="pwuser")
+    r = client.post("/accounts/login/", {"username": "pwuser", "password": "Right-pass-12345!"})
+    assert "_auth_user_id" not in client.session and "password" not in client.get("/accounts/login/").content.decode().lower()
 
 
 # ---- C ------------------------------------------------------------------------------------------------------
@@ -127,7 +125,7 @@ def test_csv_formula_text_is_neutralised():
 
 def test_oversized_upload_is_refused_before_parsing(client, db, settings):
     settings.MAX_UPLOAD_BYTES = 1000
-    r = client.post("/accounts/login/", {"username": "a", "password": "b" * 5000})
+    r = client.post("/accounts/login/", {"username": "a", "x": "b" * 5000})
     assert r.status_code == 413
 
 
@@ -189,17 +187,17 @@ def test_secrets_never_reach_the_audit_log(db):
 
 def test_login_and_failures_are_logged_once_per_streak(client, db):
     from core.models import AuditLog
-    User.objects.create_user("log@x.test", "Right-pass-12345!")
+    User.objects.create_superuser(username="logger", email="log@x.test", password="Right-pass-12345!")
     for _ in range(settings.LOGIN_MAX_FAILURES + 2):
-        client.post("/accounts/login/", {"username": "log@x.test", "password": "wrong"})
+        client.post("/admin/login/", {"username": "logger", "password": "wrong"})
     actions = list(AuditLog.objects.values_list("action", flat=True))
     assert actions.count("login_failed") == 1 and actions.count("lockout") == 1
 
 
 def test_successful_login_and_logout_are_logged(client, db):
     from core.models import AuditLog
-    User.objects.create_user("in@x.test", "Right-pass-12345!")
-    client.post("/accounts/login/", {"username": "in@x.test", "password": "Right-pass-12345!"})
+    u = User.objects.create_user("in@x.test", None, username="inuser")
+    client.force_login(u)
     client.post("/accounts/logout/")
     got = set(AuditLog.objects.filter(user_email="in@x.test").values_list("action", flat=True))
     assert {"login", "logout"} <= got
@@ -257,7 +255,7 @@ def test_session_expiry_slides_with_activity(client):
     from django.contrib.sessions.models import Session
     from django.utils import timezone
     from datetime import timedelta
-    client.force_login(User.objects.create_user("slide@x.test", "pw-12345-long-x"))
+    client.force_login(User.objects.create_user("slide@x.test", None, username="slider"))
     key = client.session.session_key
     Session.objects.filter(session_key=key).update(expire_date=timezone.now() + timedelta(hours=1))
     client.get("/accounts/profile/")

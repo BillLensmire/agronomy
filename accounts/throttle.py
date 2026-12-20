@@ -1,4 +1,5 @@
-"""Per-username account lockout (STANDARD.md B.2). Drop into an app, e.g. core/throttle.py.
+"""Per-username account lockout (STANDARD.md B.2) for password sign-in, which now exists only at /admin/ (superuser).
+Everyone else signs in with an emailed link (accounts/loginlinks.py, limited to 5 links per user per hour).
 
 nginx limits login requests per IP; this limits guesses per username, which also stops an
 attack spread across many addresses. Failures are stored in the database so every gunicorn
@@ -14,7 +15,6 @@ Needs this model in the app's models.py (then makemigrations):
 
 Needs in settings: LOGIN_MAX_FAILURES, LOGIN_LOCKOUT_MINUTES, BEHIND_HTTPS_PROXY,
 AUTHENTICATION_BACKENDS = ["<app>.throttle.ThrottledModelBackend"].
-Use ThrottledAuthenticationForm as the login view's authentication_form.
 Audit logging of failures/lockouts is optional here; see STANDARD.md section D.
 """
 
@@ -23,9 +23,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.signals import user_logged_in, user_login_failed
-from django.core.exceptions import ValidationError
 from django.dispatch import receiver
 from django.utils import timezone
 
@@ -70,19 +68,6 @@ class ThrottledModelBackend(ModelBackend):
         if is_locked(username):
             return None
         return super().authenticate(request, username=username, password=password, **kwargs)
-
-
-class ThrottledAuthenticationForm(AuthenticationForm):
-    """Same lockout, with an honest message instead of "wrong password"."""
-
-    def clean(self):
-        username = self.cleaned_data.get("username")
-        if is_locked(username):
-            raise ValidationError(
-                f"Too many failed log-in attempts. Try again in about {minutes_remaining(username)} minute(s).",
-                code="locked",
-            )
-        return super().clean()
 
 
 @receiver(user_login_failed)

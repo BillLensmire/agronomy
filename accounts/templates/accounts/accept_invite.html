@@ -3,7 +3,7 @@
 {% block body %}
 <div class="auth-box">
   <h1>🌱 Join {{ inv.farm.name }}</h1>
-  <p class="muted">You're invited as <b>{{ inv.get_role_display }}</b>. Your sign-in email is <b>{{ inv.email }}</b>.</p>
+  <p class="muted">You're invited as <b>{{ inv.get_role_display }}</b>. Sign-in links will be emailed to <b>{{ inv.email }}</b>.</p>
   <form method="post" class="stack-form">{% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}

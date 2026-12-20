@@ -13,4 +13,4 @@ venv/bin/python manage.py migrate --noinput
 venv/bin/python manage.py worker &
 WORKER=$!
 trap 'kill $WORKER 2>/dev/null' EXIT
-venv/bin/python manage.py runserver "${1:-127.0.0.1:8000}"
+venv/bin/python manage.py runserver "${1:-127.0.0.1:8080}"

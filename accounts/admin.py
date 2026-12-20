@@ -7,14 +7,16 @@ from .models import Farm, Invitation, InvitationEvent, Membership, User
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ["email"]
-    list_display = ["email", "display_name", "is_core_curator", "is_superuser", "is_active"]
+    list_display = ["username", "email", "display_name", "is_core_curator", "is_superuser", "is_active"]
     list_filter = ["is_core_curator", "is_superuser", "is_active"]
-    search_fields = ["email", "display_name"]
+    search_fields = ["username", "email", "display_name"]
     fieldsets = (
-        (None, {"fields": ("email", "password", "display_name")}),
+        (None, {"fields": ("username", "email", "password", "display_name")}),
         ("Roles", {"fields": ("is_active", "is_core_curator", "is_staff", "is_superuser")}),
     )
-    add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "password1", "password2")}),)
+
+    def has_add_permission(self, request):
+        return False  # people join by invitation; the first superuser is made with `createsuperuser`
 
 
 class MembershipInline(admin.TabularInline):

@@ -37,7 +37,9 @@ Hypotheses and recommendations from the agronomist are `LogDraft`s a Manager mus
 ## Security (app-hardening standard)
 Rules live in the shared `app-hardening` project (`STANDARD.md`, kept next to this repo); `deploy/` is that kit (don't edit its scripts, put app
 steps in `deploy/local-*.sh`). Production is native (nginx + gunicorn + `regenagro-worker` under systemd, PostgreSQL + pgvector);
-Docker is only the dev database. Sign-in lockout is `accounts/throttle.py`; `core/audit.py` writes `AuditLog` for signed-in
+Docker is only the dev database. Nobody has a password except the superuser (at `/admin/`, locked out by `accounts/throttle.py`). Everyone signs in by
+username with a single-use, 15-minute emailed link (`accounts/loginlinks.py`, `LoginLink`, hashed; usernames are lowercase, unique, fixed
+once chosen); `manage.py send_login_link <email>` bootstraps an account that has no username yet; `core/audit.py` writes `AuditLog` for signed-in
 changes (never secrets: add secret-looking field names to `SECRET`, exclude noisy models in `EXCLUDE`); invitation links are
 stored as hashes (`Invitation.new_token`). Turn user text into HTML only with `core/markdown.render`. A new URL must refuse
 anonymous visitors or be added to `PUBLIC` in `tests/test_security.py` with a reason. Run `check.sh .` from `app-hardening`.
