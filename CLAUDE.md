@@ -41,7 +41,7 @@ Docker is only the dev database. Nobody has a password except the superuser (at 
 username with a single-use, 15-minute emailed link (`accounts/loginlinks.py`, `LoginLink`, hashed; usernames are lowercase, unique, fixed
 once chosen); `manage.py send_login_link <email>` bootstraps an account that has no username yet; `core/audit.py` writes `AuditLog` for signed-in
 changes (never secrets: add secret-looking field names to `SECRET`, exclude noisy models in `EXCLUDE`); invitation links are
-stored as hashes (`Invitation.new_token`). Turn user text into HTML only with `core/markdown.render`. A new URL must refuse
+stored as hashes (`Invitation.new_token`). Privacy: only a superuser sees other people's emails or superuser accounts (`mask_email`/`person` filters in `core/templatetags/agro.py`, `_visible_memberships` in `accounts/views.py`); never show another user's email in a new template. Turn user text into HTML only with `core/markdown.render`. A new URL must refuse
 anonymous visitors or be added to `PUBLIC` in `tests/test_security.py` with a reason. Run `check.sh .` from `app-hardening`.
 
 ## Testing

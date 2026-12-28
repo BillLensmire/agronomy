@@ -17,6 +17,7 @@ from .forms import (AcceptInviteForm, ChooseUsernameForm, EmailChangeForm, FarmF
                     NewFarmForm, ProfileForm)
 from .models import Farm, Invitation, InvitationEvent, Membership, PushSubscription, Role, User
 from .permissions import farm_role
+from core.templatetags.agro import mask_emails, person_name
 
 
 BACKEND = "accounts.throttle.ThrottledModelBackend"
@@ -73,12 +74,23 @@ def _users_url(request):
     return f"{request.farm.base_url}members/"
 
 
+def _shown(request, email):
+    """Only a superuser sees full email addresses; owners see j***@domain."""
+    return mask_emails(email, request.user)
+
+
 def _send_message(request, inv, ok):
     if ok:
-        messages.success(request, f"Invitation emailed to {inv.email}.")
+        messages.success(request, f"Invitation emailed to {_shown(request, inv.email)}.")
     else:
-        messages.error(request, f"The email to {inv.email} failed ({inv.last_error}). "
+        messages.error(request, f"The email to {_shown(request, inv.email)} failed ({mask_emails(inv.last_error, request.user)}). "
                                 f"You can retry, or copy the link and send it yourself.")
+
+
+def _visible_memberships(request):
+    """Owners never see superuser accounts; superusers see everyone."""
+    q = Membership.objects.filter(farm=request.farm)
+    return q if request.user.is_superuser else q.filter(user__is_superuser=False)
 
 
 @farm_role(Role.OWNER)
@@ -92,23 +104,25 @@ def members(request, farm):
         email = form.cleaned_data["email"].lower()
         role = form.cleaned_data["role"]
         user = User.objects.filter(email=email).first()
+        if user and user.is_superuser and not request.user.is_superuser:
+            user = None  # superuser accounts are invisible to owners: handled like any new address
         if user:
             Membership.objects.update_or_create(user=user, farm=request.farm, defaults={"role": role})
-            messages.success(request, f"{email} already has an account and was added as {Role(role).label}.")
+            messages.success(request, f"{_shown(request, email)} already has an account and was added as {Role(role).label}.")
         else:
             inv, created = invites.create(request.farm, email, role, request.user)
             if form.cleaned_data["send_now"]:
                 _send_message(request, inv, invites.send(inv, request.user))
             elif created:
-                messages.success(request, f"Invitation for {email} created, not emailed. Its link, shown only now: "
+                messages.success(request, f"Invitation for {_shown(request, email)} created, not emailed. Its link, shown only now: "
                                           f"{inv.accept_url()}")
             else:
-                messages.info(request, f"{email} already has an open invitation (shown below).")
+                messages.info(request, f"{_shown(request, email)} already has an open invitation (shown below).")
         return redirect(_users_url(request))
     invitations = Invitation.objects.filter(farm=request.farm)
     return render(request, "accounts/members.html", {
         "form": form,
-        "members": Membership.objects.filter(farm=request.farm).select_related("user").order_by("user__email"),
+        "members": _visible_memberships(request).select_related("user").order_by("user__username"),
         "invites": invitations.filter(accepted_at=None, cancelled_at=None).select_related("invited_by"),
         "events": InvitationEvent.objects.filter(invitation__farm=request.farm)
                   .select_related("invitation", "by")[:100],
@@ -119,7 +133,8 @@ def members(request, farm):
 @require_POST
 @farm_role(Role.OWNER)
 def member_update(request, farm, pk):
-    m = get_object_or_404(Membership, pk=pk, farm=request.farm)
+    m = get_object_or_404(_visible_memberships(request), pk=pk)
+    who = m.user.email if request.user.is_superuser else (m.user.username or "that user")
     action = request.POST.get("action")
     owners = Membership.objects.filter(farm=request.farm, role=Role.OWNER)
     if action == "remove":
@@ -127,7 +142,7 @@ def member_update(request, farm, pk):
             messages.error(request, "A farm needs at least one owner.")
         else:
             m.delete()
-            messages.success(request, f"{m.user.email} removed.")
+            messages.success(request, f"{who} removed.")
     elif action == "role" and request.POST.get("role") in Role.values:
         new = request.POST["role"]
         if m.role == Role.OWNER and new != Role.OWNER and owners.count() == 1:
@@ -135,7 +150,7 @@ def member_update(request, farm, pk):
         else:
             m.role = new
             m.save()
-            messages.success(request, f"{m.user.email} is now {Role(new).label}.")
+            messages.success(request, f"{who} is now {Role(new).label}.")
     return redirect(_users_url(request))
 
 
@@ -160,7 +175,7 @@ def invite_link(request, farm, pk):
     inv.new_token()
     inv.save(update_fields=["token_hash"])
     invites._log(inv, invites.Action.RENEWED, request.user, "new link made (not emailed)")
-    messages.success(request, f"New link for {inv.email}, shown only now (the previous link no longer works): {inv.accept_url()}")
+    messages.success(request, f"New link for {_shown(request, inv.email)}, shown only now (the previous link no longer works): {inv.accept_url()}")
     return redirect(_users_url(request))
 
 
@@ -171,7 +186,7 @@ def invite_update(request, farm, pk):
     role = request.POST.get("role")
     if role in Role.values and role != inv.role:
         invites.set_role(inv, role, request.user)
-        messages.success(request, f"The invitation for {inv.email} is now for {Role(role).label}.")
+        messages.success(request, f"The invitation for {_shown(request, inv.email)} is now for {Role(role).label}.")
     return redirect(_users_url(request))
 
 
@@ -180,7 +195,7 @@ def invite_update(request, farm, pk):
 def invite_cancel(request, farm, pk):
     inv = _open_invite(request, pk)
     invites.cancel(inv, request.user)
-    messages.success(request, f"Invitation for {inv.email} cancelled; its link no longer works.")
+    messages.success(request, f"Invitation for {_shown(request, inv.email)} cancelled; its link no longer works.")
     return redirect(_users_url(request))
 
 
@@ -395,6 +410,21 @@ def audit_log(request, farm):
     model = request.GET.get("model", "").strip()
     if model:
         qs = qs.filter(model__icontains=model)
+    if not request.user.is_superuser:  # superuser accounts are invisible to owners
+        hidden = [str(pk) for pk in User.objects.filter(is_superuser=True).values_list("pk", flat=True)]
+        qs = qs.exclude(model="accounts.User", object_id__in=hidden)
+    qs = qs.select_related("user")
     page = Paginator(qs, 50).get_page(request.GET.get("page"))
+    for e in page:
+        e.who = ("system" if not e.user_email else mask_emails(e.user_email, request.user)) if request.user.is_superuser else (
+            person_name(e.user, request.user) if e.user else ("Administrator" if e.user_email in _superuser_emails() else "former member"))
+        if not request.user.is_superuser:
+            e.object_repr = mask_emails(e.object_repr, request.user)
+            e.detail = mask_emails(e.detail, request.user)
+            e.changes = {k: [mask_emails(v[0], request.user), mask_emails(v[1], request.user)] for k, v in (e.changes or {}).items()}
     actions = list(AuditLog.objects.filter(farm_id=request.farm.pk).order_by().values_list("action", flat=True).distinct())
     return render(request, "accounts/audit.html", {"page": page, "actions": actions, "action": action, "model": model})
+
+
+def _superuser_emails():
+    return set(User.objects.filter(is_superuser=True).values_list("email", flat=True))

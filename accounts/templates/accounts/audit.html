@@ -11,7 +11,7 @@
     <thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>IP</th></tr></thead>
     {% for e in page %}
     <tr><td class="small muted">{{ e.timestamp|date:"M j, Y H:i" }}</td>
-      <td class="small">{{ e.user_email|default:"system" }}</td>
+      <td class="small">{{ e.who }}</td>
       <td><span class="chip">{{ e.action }}</span> <span class="small">{{ e.model }} {{ e.object_repr }}</span></td>
       <td class="small muted">{% if e.changes %}<details><summary>{{ e.changes|length }} field{{ e.changes|length|pluralize }}</summary>
         {% for k, v in e.changes.items %}<div><b>{{ k }}</b>: {{ v.0|default_if_none:"∅" }} → {{ v.1|default_if_none:"∅" }}</div>{% endfor %}</details>{% endif %}{{ e.detail }}</td>

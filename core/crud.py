@@ -43,7 +43,7 @@ def scope_form_fields(form, farm):
         elif issubclass(model, (CoreOrFarm, FarmScoped)):
             f.queryset = scoped_queryset(model, farm)
         elif model.__name__ == "User":
-            f.queryset = model.objects.filter(memberships__farm=farm)
+            f.queryset = model.objects.filter(memberships__farm=farm, is_superuser=False)
 
 
 def style_widgets(form):

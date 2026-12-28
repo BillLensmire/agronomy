@@ -47,3 +47,35 @@ def field(form, name):
         return form[name]
     except KeyError:
         return None
+
+
+# ---- privacy: only a superuser sees everyone's email address and superuser accounts --------------------------
+import re as _re
+
+_EMAIL = _re.compile(r"([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+
+
+def mask_emails(text, viewer):
+    """Full text for a superuser; otherwise every email address becomes j***@domain."""
+    if text is None or getattr(viewer, "is_superuser", False):
+        return text
+    return _EMAIL.sub(lambda m: f"{m.group(1)}***@{m.group(2)}", str(text))
+
+
+def person_name(person, viewer):
+    """A person's name; superuser accounts show as 'Administrator' to everyone who is not a superuser."""
+    if person is None:
+        return ""
+    if person.is_superuser and not getattr(viewer, "is_superuser", False):
+        return "Administrator"
+    return person.name
+
+
+@register.filter
+def mask_email(text, viewer):
+    return mask_emails(text, viewer)
+
+
+@register.filter
+def person(person_obj, viewer):
+    return person_name(person_obj, viewer)

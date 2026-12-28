@@ -147,7 +147,7 @@ class UseForm(forms.Form):
         super().__init__(*args, **kwargs)
         from accounts.models import User
         self.fields["area"].choices = area_choices(farm)
-        self.fields["assignee"].queryset = User.objects.filter(memberships__farm=farm)
+        self.fields["assignee"].queryset = User.objects.filter(memberships__farm=farm, is_superuser=False)
         style_widgets(self)
 
 

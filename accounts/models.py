@@ -77,7 +77,7 @@ class User(AbstractUser):
     objects = UserManager()
 
     def __str__(self):
-        return self.display_name or self.username or self.email
+        return self.display_name or self.username or "Member"
 
     def save(self, *args, **kwargs):
         self.username = normalize_username(self.username) or None
@@ -85,7 +85,7 @@ class User(AbstractUser):
 
     @property
     def name(self):
-        return self.display_name or self.first_name or self.username or self.email.split("@")[0]
+        return self.display_name or self.first_name or self.username or "Member"
 
     def can_curate(self):
         return self.is_core_curator or self.is_superuser
