@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import re
 import secrets
 from datetime import timedelta
@@ -332,14 +333,37 @@ class LoginLink(models.Model):
     expires = models.DateTimeField(default=_link_expiry)
     used_at = models.DateTimeField(null=True, blank=True)
     ip = models.GenericIPAddressField(null=True, blank=True)
+    # The same sign-in as a short code to type into an installed app (phones open emailed links in the browser, whose
+    # session an installed PWA may not share). Keyed hash only (the code is short); `attempts` caps wrong guesses.
+    code_hash = models.CharField(max_length=64, blank=True, editable=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L
+    CODE_LENGTH = 8
+    MAX_ATTEMPTS = 5
 
     @staticmethod
     def hash_token(token: str) -> str:
         return hashlib.sha256(token.encode()).hexdigest()
 
+    @staticmethod
+    def hash_code(user_id, code: str) -> str:
+        from django.conf import settings
+        return hmac.new(settings.SECRET_KEY.encode(), f"login-code:{user_id}:{code}".encode(), hashlib.sha256).hexdigest()
+
+    @classmethod
+    def normalize_code(cls, text) -> str:
+        """Upper-case and drop spaces/dashes. Returns "" unless it is a well-formed code."""
+        code = re.sub(r"[\s-]", "", str(text or "")).upper()
+        ok = len(code) == cls.CODE_LENGTH and all(c in cls.CODE_ALPHABET for c in code)
+        return code if ok else ""
+
     @classmethod
     def issue(cls, user, ip=None):
-        """Make a link for `user`, killing any older unused ones. Returns (link, raw_token)."""
+        """Make a link for `user`, killing any older unused ones. Returns (link, raw_token); `link.raw_code` has the code."""
         cls.objects.filter(user=user, used_at=None, expires__gt=timezone.now()).update(expires=timezone.now())
         raw = _token()
-        return cls.objects.create(user=user, token_hash=cls.hash_token(raw), ip=ip), raw
+        code = "".join(secrets.choice(cls.CODE_ALPHABET) for _ in range(cls.CODE_LENGTH))
+        link = cls.objects.create(user=user, token_hash=cls.hash_token(raw), code_hash=cls.hash_code(user.pk, code), ip=ip)
+        link.raw_code = code
+        return link, raw

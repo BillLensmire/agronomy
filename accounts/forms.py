@@ -59,6 +59,11 @@ class LoginRequestForm(forms.Form):
     username = forms.CharField(max_length=254, label="Username")
 
 
+class LoginCodeForm(forms.Form):
+    username = forms.CharField(max_length=254, label="Username")
+    code = forms.CharField(max_length=20, label="Code from the email")
+
+
 class AcceptInviteForm(forms.Form):
     display_name = forms.CharField(max_length=120, label="Your name")
     username = forms.CharField(max_length=30, label="Choose a username",

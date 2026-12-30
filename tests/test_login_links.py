@@ -26,7 +26,7 @@ def jo(farm_a):
 def test_known_and_unknown_usernames_get_the_same_answer(client, jo):
     a = client.post("/accounts/login/", {"username": "Jo_Farm"})
     b = client.post("/accounts/login/", {"username": "nobody"})
-    strip = lambda r: re.sub(rb'[A-Za-z0-9]{32,}', b"", r.content)  # CSRF tokens differ per page
+    strip = lambda r: re.sub(rb'value="[^"]*"', b"", re.sub(rb'[A-Za-z0-9]{32,}', b"", r.content))  # CSRF tokens differ per page
     assert a.status_code == b.status_code == 200 and strip(a) == strip(b)
     assert len(mail.outbox) == 1 and mail.outbox[0].to == ["jo@x.test"]
 
@@ -168,3 +168,76 @@ def test_email_change_link_works_only_for_its_own_account_and_not_for_taken_addr
     url = re.search(r"(/accounts/email/confirm/\S+/)", mail.outbox[-1].body).group(1)
     c.logout()
     assert login(users["viewer"]).get(url).status_code == 403
+
+
+# ---- typed code (for installed PWAs) ----------------------------------------------------------------------------
+def code_from(message):
+    return re.search(r"code on the sign-in screen: ([A-Z0-9]{4}-[A-Z0-9]{4})", message.body).group(1)
+
+
+def test_code_signs_in_once_and_kills_the_link(client, jo):
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    code, tok = code_from(mail.outbox[0]), token_from(mail.outbox[0])
+    r = client.post("/accounts/login/code/", {"username": "Jo_Farm", "code": code.lower().replace("-", " "), "next": "/f/farm-a/"})
+    assert r.status_code == 302 and r["Location"] == "/f/farm-a/" and client.session["_auth_user_id"] == str(jo.pk)
+    client.post("/accounts/logout/")
+    assert client.post("/accounts/login/code/", {"username": "jo_farm", "code": code}).status_code == 400
+    assert client.post(f"/accounts/signin/{tok}/").status_code == 410
+
+
+def test_link_use_kills_the_code(client, jo):
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    client.post(f"/accounts/signin/{token_from(mail.outbox[0])}/")
+    client.post("/accounts/logout/")
+    assert client.post("/accounts/login/code/", {"username": "jo_farm", "code": code_from(mail.outbox[0])}).status_code == 400
+
+
+def test_code_is_stored_only_as_a_keyed_hash(client, jo):
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    code = code_from(mail.outbox[0]).replace("-", "")
+    link = LoginLink.objects.get()
+    assert code not in str(link.__dict__) and link.code_hash == LoginLink.hash_code(jo.pk, code)
+    assert link.code_hash != __import__("hashlib").sha256(code.encode()).hexdigest()
+
+
+def test_wrong_guesses_burn_the_link_even_for_the_right_code(client, jo):
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    code = code_from(mail.outbox[0])
+    for _ in range(LoginLink.MAX_ATTEMPTS):
+        assert client.post("/accounts/login/code/", {"username": "jo_farm", "code": "AAAA-AAAA"}).status_code == 400
+    assert client.post("/accounts/login/code/", {"username": "jo_farm", "code": code}).status_code == 400
+    assert "_auth_user_id" not in client.session
+
+
+def test_every_code_failure_looks_the_same(client, jo):
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    strip = lambda r: re.sub(rb'value="[^"]*"', b"", re.sub(rb'[A-Za-z0-9]{32,}', b"", r.content))
+    a = client.post("/accounts/login/code/", {"username": "jo_farm", "code": "AAAA-AAAA"})
+    b = client.post("/accounts/login/code/", {"username": "nobody", "code": "AAAA-AAAA"})
+    c = client.post("/accounts/login/code/", {"username": "jo_farm", "code": "x"})
+    d = client.post("/accounts/login/code/", {"username": "", "code": ""})
+    assert {r.status_code for r in (a, b, c, d)} == {400} and len({strip(r) for r in (a, b, c, d)}) == 1
+
+
+def test_code_does_not_work_for_another_user_or_after_expiry(client, jo, farm_a):
+    other = User.objects.create_user("k@x.test", None, username="kay_farm")
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    code = code_from(mail.outbox[0])
+    assert client.post("/accounts/login/code/", {"username": "kay_farm", "code": code}).status_code == 400
+    LoginLink.objects.update(expires=timezone.now() - timedelta(seconds=1))
+    assert client.post("/accounts/login/code/", {"username": "jo_farm", "code": code}).status_code == 400
+
+
+def test_code_needs_post_csrf_and_rejects_foreign_next(client, jo):
+    from django.test import Client
+    client.post("/accounts/login/", {"username": "jo_farm"})
+    code = code_from(mail.outbox[0])
+    strict = Client(enforce_csrf_checks=True)
+    assert strict.post("/accounts/login/code/", {"username": "jo_farm", "code": code}).status_code == 403
+    r = client.post("/accounts/login/code/", {"username": "jo_farm", "code": code, "next": "https://evil.example/"})
+    assert r["Location"] == "/"
+
+
+def test_code_page_escapes_what_was_typed(client, jo):
+    r = client.post("/accounts/login/code/", {"username": '"><script>x</script>', "code": "AAAA-AAAA"})
+    assert b"<script>x" not in r.content

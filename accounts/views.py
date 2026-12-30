@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from . import invites, loginlinks
-from .forms import (AcceptInviteForm, ChooseUsernameForm, EmailChangeForm, FarmForm, InviteForm, LoginRequestForm,
+from .forms import (AcceptInviteForm, ChooseUsernameForm, EmailChangeForm, FarmForm, InviteForm, LoginCodeForm, LoginRequestForm,
                     NewFarmForm, ProfileForm)
 from .models import Farm, Invitation, InvitationEvent, Membership, PushSubscription, Role, User
 from .permissions import farm_role
@@ -239,11 +239,28 @@ def login_request(request):
     form = LoginRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         loginlinks.request_link(form.cleaned_data["username"], request, next_url)
-        return render(request, "accounts/message.html", {
-            "title": "Check your email",
-            "text": "If that username exists, a sign-in link is on its way to the email address on the account. "
-                    "It works once and expires in 15 minutes."})
+        return render(request, "accounts/login_code.html", {
+            "form": LoginCodeForm(initial={"username": form.cleaned_data["username"]}), "next": next_url, "sent": True})
     return render(request, "accounts/login.html", {"form": form, "next": next_url})
+
+
+def login_code(request):
+    """Type the emailed code (for an installed app, where the emailed link would open in the browser instead)."""
+    next_url = loginlinks.safe_next(request, request.POST.get("next") or request.GET.get("next", ""))
+    if request.user.is_authenticated and request.method == "GET":
+        return redirect(next_url or "/")
+    form = LoginCodeForm(request.POST or None)
+    if request.method == "POST":
+        user = loginlinks.consume_code(request.POST.get("username", ""), request.POST.get("code", ""), request) \
+            if form.is_valid() else None
+        if user is not None:
+            login(request, user, backend=BACKEND)
+            return redirect("/accounts/username/" if not user.username else (next_url or "/"))
+        # One answer for every failure (wrong, expired, used up, unknown user).
+        form = LoginCodeForm(initial={"username": request.POST.get("username", "")[:254]})
+        return render(request, "accounts/login_code.html", {
+            "form": form, "next": next_url, "failed": True}, status=400)
+    return render(request, "accounts/login_code.html", {"form": form, "next": next_url})
 
 
 def signin(request, token):

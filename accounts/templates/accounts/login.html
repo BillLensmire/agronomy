@@ -10,6 +10,7 @@
     <button class="primary big" type="submit">Email me a sign-in link</button>
     <p class="small muted">We'll send a one-time link to the email address on your account. It expires in 15 minutes.</p>
   </form>
+  <p class="small" style="margin-top:16px"><a href="{% url 'login_code' %}{% if next %}?next={{ next|urlencode }}{% endif %}">I have a code from the email</a></p>
   <p class="small muted" style="margin-top:16px">RegenAgro is invitation-only. Ask your farm's owner for an invitation.</p>
 </div>
 {% endblock %}

@@ -14,6 +14,7 @@ User = get_user_model()
 # B.3: URLs an anonymous visitor may open. Keep this short; each entry says why.
 PUBLIC = {
     "login": "the sign-in page (asks for a link by username; same answer for any username)",
+    "login_code": "type the emailed sign-in code (keyed hash, 5 tries per link, same failure for every cause)",
     "signin": "emailed sign-in link (single-use token, hashed; GET only shows a button)",
     "accept_invite": "invitation link (single-use token, hashed)",
     "manifest": "PWA manifest", "service_worker": "PWA service worker", "offline": "PWA offline page",

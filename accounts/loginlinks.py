@@ -3,6 +3,7 @@
 Nobody has a password (except the superuser, for /admin/). A link is bound to one user, single use, and only its hash
 is stored. Asking for a new link kills the older ones. The page that asks never says whether the username exists.
 """
+import hmac
 import logging
 from datetime import timedelta
 from urllib.parse import quote
@@ -14,6 +15,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from core import audit
 from core.audit import client_ip
+
+from django.db.models import F
 
 from .models import LoginLink, User, normalize_username
 
@@ -39,7 +42,8 @@ def send_link(user, request=None, next_url="") -> bool:
         send_mail(
             "Your RegenAgro sign-in link",
             f"Hello {user.name},\n\nOpen this link to sign in to RegenAgro. It works once and expires in 15 minutes:\n"
-            f"{url}\n\nIf you didn't ask for it, ignore this email: nobody can sign in without the link.\n",
+            f"{url}\n\nOr, in the installed app, enter this code on the sign-in screen: "
+            f"{link.raw_code[:4]}-{link.raw_code[4:]}\n\nIf you didn't ask for it, ignore this email: nobody can sign in without the link.\n",
             settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
     except Exception as e:  # SMTP trouble must not change what the visitor sees
         log.warning("Sign-in link to user %s failed: %s", user.pk, e)
@@ -75,3 +79,29 @@ def consume(token):
 def is_valid(token) -> bool:
     return LoginLink.objects.filter(token_hash=LoginLink.hash_token(token), used_at__isnull=True,
                                     expires__gt=timezone.now()).exists()
+
+
+def consume_code(username, code, request=None):
+    """Sign in with the emailed code instead of the link. Returns the User or None, and never says why it failed.
+
+    Guessing is capped per link, not per address: the code is checked only against that user's one live link; every try
+    (right or wrong) is counted before it is compared; after MAX_ATTEMPTS the link is dead. With 5 links an hour per
+    user that is at most 25 guesses an hour against 31^8 (~8.5e11) codes. Compared in constant time.
+    """
+    name = normalize_username(username)[:30]
+    clean = LoginLink.normalize_code(code)
+    user = User.objects.filter(username=name, is_active=True).first() if name else None
+    now = timezone.now()
+    link = (LoginLink.objects.filter(user=user, used_at__isnull=True, expires__gt=now, attempts__lt=LoginLink.MAX_ATTEMPTS)
+            .order_by("-created").first()) if user else None
+    # Same work whether or not the user or link exists, so timing does not reveal accounts.
+    expected = LoginLink.hash_code(user.pk if user else 0, clean or "x") if not link else link.code_hash
+    got = LoginLink.hash_code(user.pk if user else 0, clean or "invalid")
+    counted = bool(link) and LoginLink.objects.filter(
+        pk=link.pk, used_at__isnull=True, attempts__lt=LoginLink.MAX_ATTEMPTS).update(attempts=F("attempts") + 1) == 1
+    match = hmac.compare_digest(expected, got) and bool(clean) and counted and link.code_hash != ""
+    if match and LoginLink.objects.filter(pk=link.pk, used_at__isnull=True, expires__gt=timezone.now()).update(used_at=now) == 1:
+        audit.record("login_code_used", request=request, user=user, detail=f"user {user.username}")
+        return user
+    audit.record("login_code_failed", request=request, user=user, detail=f"user {name or '(blank)'}"[:100])
+    return None
